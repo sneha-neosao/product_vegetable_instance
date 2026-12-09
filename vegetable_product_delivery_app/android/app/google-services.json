@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "446721074557",
+    "project_id": "nsdeliverysystem",
+    "storage_bucket": "nsdeliverysystem.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:446721074557:android:3b60dafb2945ff09975814",
+        "android_client_info": {
+          "package_name": "com.nsdelivery.customer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnDpNfKwURpRhZu8dbywsb2sv-0QPNRU4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:446721074557:android:1f27cb4d2868cd6e975814",
+        "android_client_info": {
+          "package_name": "com.nsdelivery.delivery"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnDpNfKwURpRhZu8dbywsb2sv-0QPNRU4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
