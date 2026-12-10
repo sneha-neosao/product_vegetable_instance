@@ -400,7 +400,7 @@ class _SelectLocationScreenContentState
                         if (Navigator.of(context).canPop()) {
                           Navigator.of(context).pop();
                         } else {
-                          context.goNamed(AppRoute.home.name);
+                          context.goNamed(AppRoute.profile.name);
                         }
                       },
                       onLocationSelected: _onLocationSelectedFromSearch,

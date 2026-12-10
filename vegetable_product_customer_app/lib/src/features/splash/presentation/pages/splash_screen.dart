@@ -47,7 +47,7 @@ class _SplashScreenState extends State<SplashScreen> {
           if (!mounted) return;
           if (state is SplashAuthenticatedState ||
               (state is SplashLoadedState && state.isLoggedIn)) {
-            context.goNamed(AppRoute.home.name);
+            context.goNamed(AppRoute.profile.name);
           } else if (state is SplashUnauthenticatedState ||
               (state is SplashLoadedState && !state.isLoggedIn)) {
             context.goNamed(AppRoute.login.name);

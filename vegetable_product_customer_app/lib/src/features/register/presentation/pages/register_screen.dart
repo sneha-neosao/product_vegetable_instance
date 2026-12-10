@@ -158,7 +158,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 AppColor.deliveryGreen,
                 message,
               );
-              context.goNamed(AppRoute.home.name);
+              context.goNamed(AppRoute.profile.name);
             }
           } else if (state is RegisterFailureState) {
             appSnackBar(

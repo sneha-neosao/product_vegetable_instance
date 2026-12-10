@@ -1,4 +1,4 @@
-package com.example.vegetable_product_app
+package com.nsdelivery.customer
 
 import io.flutter.embedding.android.FlutterActivity
 

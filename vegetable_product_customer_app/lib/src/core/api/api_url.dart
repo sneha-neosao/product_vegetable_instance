@@ -29,7 +29,6 @@ class ApiUrl {
 
   static const profile = "/web/profile";
 
-  static const home = "/web/home";
 }
 
 

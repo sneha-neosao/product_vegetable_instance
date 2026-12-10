@@ -118,7 +118,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
             if (isExist) {
               await SessionManager.saveVerifyOtpSession(state.data);
               if (context.mounted) {
-                context.goNamed(AppRoute.home.name);
+                context.goNamed(AppRoute.profile.name);
               }
             } else {
               if (context.mounted) {

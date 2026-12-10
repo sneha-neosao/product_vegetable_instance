@@ -62,10 +62,6 @@ void configureDepedencies() {
   getIt.registerLazySingleton<WalletSummaryUseCase>(() => WalletSummaryUseCase(getIt<Repository>()));
   getIt.registerFactory<WalletSummaryBloc>(() => WalletSummaryBloc(getIt<WalletSummaryUseCase>()));
 
-  /// Home
-  getIt.registerLazySingleton<HomeUseCase>(() => HomeUseCase(getIt<Repository>()));
-  getIt.registerFactory<HomeBloc>(() => HomeBloc(getIt<HomeUseCase>()));
-
   /// Profile
   getIt.registerLazySingleton<ProfileDetailsUseCase>(() => ProfileDetailsUseCase(getIt<Repository>()));
   getIt.registerFactory<ProfileDetailsBloc>(() => ProfileDetailsBloc(getIt<ProfileDetailsUseCase>()));
