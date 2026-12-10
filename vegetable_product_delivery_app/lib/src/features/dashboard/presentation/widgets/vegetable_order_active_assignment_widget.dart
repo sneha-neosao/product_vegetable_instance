@@ -1,7 +1,7 @@
 import 'package:vegetable_product_delivery_app/src/core/session/session_manager.dart';
 import 'package:vegetable_product_delivery_app/src/core/theme/app_color.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/bloc/order_start_assignment_bloc/order_start_assignment_bloc.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
+import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/vegetable_grocery_order_models/order_current_assignment_reponse.dart';
 import 'package:vegetable_product_delivery_app/src/routes/app_route_path.dart';
 import 'package:flutter/material.dart';
@@ -94,7 +94,6 @@ class _VegetableOrderActiveAssignmentWidgetState extends State<VegetableOrderAct
             'assignmentUuid': widget.uuid,
             'order': widget.order,
             'orderUuid': widget.order?.uuId,
-            'deliveryType': 'vegetable',
           },
         );
         if (mounted) {

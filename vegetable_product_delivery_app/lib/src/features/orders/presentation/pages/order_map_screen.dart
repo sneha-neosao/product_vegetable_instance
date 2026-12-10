@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:ui' as ui;
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
+import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order.dart';
 import 'package:vegetable_product_delivery_app/src/core/theme/app_color.dart';
 import 'package:go_router/go_router.dart';
 import 'package:geolocator/geolocator.dart';
@@ -32,7 +32,6 @@ class _OrderMapScreenState extends State<OrderMapScreen> with TickerProviderStat
   Order? _selectedOrder; // tracks which stop marker was tapped
   int _selectedStopIndex = 0;
   BitmapDescriptor? _userMarkerIcon;
-  String? _deliveryType;
 
   AnimationController? _markerAnimController;
   LatLng? _oldLocation;
@@ -90,9 +89,6 @@ class _OrderMapScreenState extends State<OrderMapScreen> with TickerProviderStat
         return;
       }
 
-      final session = await SessionManager.getUserSession();
-      final deliveryType = session?.data?.deliveryBoy?.deliveryType;
-
       final socketService = getIt<TrackingSocketService>();
       if (socketService.isConnected) {
         logger.i("OrderMapScreen: Centralized socket already connected.");
@@ -112,8 +108,6 @@ class _OrderMapScreenState extends State<OrderMapScreen> with TickerProviderStat
   Future<void> _initMapData() async {
     try {
       _userMarkerIcon = await _loadMarkerIcon();
-      final session = await SessionManager.getUserSession();
-      _deliveryType = session?.data?.deliveryBoy?.deliveryType;
     } catch (e) {
       debugPrint('Failed to load map data: $e');
     }
@@ -295,7 +289,7 @@ class _OrderMapScreenState extends State<OrderMapScreen> with TickerProviderStat
       // If vegetable delivery and single order, path starts from Delivery Boy's live location.
       // Otherwise, path starts from the Store.
       final String origin;
-      if (_deliveryType?.toLowerCase() != 'food' && validOrders.length == 1 && _currentPosition != null) {
+      if (validOrders.length == 1 && _currentPosition != null) {
         origin = "${_currentPosition!.latitude},${_currentPosition!.longitude}";
         debugPrint("Path Origin: Delivery Boy Live Location (Vegetable Single Order)");
       } else {

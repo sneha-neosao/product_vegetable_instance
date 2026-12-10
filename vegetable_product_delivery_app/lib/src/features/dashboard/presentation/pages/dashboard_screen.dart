@@ -6,13 +6,11 @@ import 'package:vegetable_product_delivery_app/src/core/session/session_manager.
 import 'package:vegetable_product_delivery_app/src/core/theme/app_color.dart';
 import 'package:vegetable_product_delivery_app/src/features/dashboard/bloc/app_update_bloc/app_update_bloc.dart';
 import 'package:vegetable_product_delivery_app/src/features/dashboard/bloc/online_status_bloc/online_status_bloc.dart';
-import 'package:vegetable_product_delivery_app/src/features/orders/bloc/order_list_bloc/order_list_bloc.dart';
 import 'package:vegetable_product_delivery_app/src/features/bulk_orders/bloc/current_assignment_orders_bloc/current_assignment_orders_bloc.dart';
 import 'package:vegetable_product_delivery_app/src/features/dashboard/presentation/widgets/info_card_widget.dart';
 import 'package:vegetable_product_delivery_app/src/features/dashboard/presentation/widgets/order_history_overview_widget.dart';
 import 'package:vegetable_product_delivery_app/src/features/dashboard/presentation/widgets/wallet_card_widget.dart';
 import 'package:vegetable_product_delivery_app/src/features/dashboard/presentation/widgets/vegetable_order_active_assignment_widget.dart';
-import 'package:vegetable_product_delivery_app/src/features/dashboard/presentation/widgets/food_order_active_assignment_widget.dart';
 import 'package:vegetable_product_delivery_app/src/features/widgets/snackbar_widget.dart';
 import 'package:vegetable_product_delivery_app/src/features/widgets/app_update_dialog_widget.dart';
 import 'package:vegetable_product_delivery_app/src/features/widgets/maintenance_dialog_widget.dart';
@@ -20,7 +18,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
+import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order.dart';
 import 'package:vegetable_product_delivery_app/src/core/api/api_url.dart';
 import 'package:vegetable_product_delivery_app/src/core/services/socket_connect_service.dart';
 
@@ -39,7 +37,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   String? _userPhone;
   String? _userEmail;
   String? _userImageUrl;
-  String? _deliveryType;
   int? _deliveryBoyId;
 
   StreamSubscription<RemoteMessage>? _notificationSubscription;
@@ -60,8 +57,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   late final DashboardBloc _dashboardBloc;
   late final OrderCurrentAssignmentBloc _orderCurrentAssignmentBloc;
   late final CurrentAssignmentOrdersBloc _currentAssignmentOrdersBloc;
-  late final FoodOrderCurrentAssignmentBloc _foodOrderCurrentAssignmentBloc;
-  late final OrderListBloc _orderListBloc;
   late final OrderStartAssignmentBloc _orderStartAssignmentBloc;
   late final OrderAssignmentBloc _orderAssignmentBloc;
   late final AppUpdateBloc _appUpdateBloc;
@@ -78,8 +73,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     _dashboardBloc.add(DashboardGetEvent());
     _orderCurrentAssignmentBloc = getIt<OrderCurrentAssignmentBloc>();
     _currentAssignmentOrdersBloc = getIt<CurrentAssignmentOrdersBloc>();
-    _foodOrderCurrentAssignmentBloc = getIt<FoodOrderCurrentAssignmentBloc>();
-    _orderListBloc = getIt<OrderListBloc>();
     _orderStartAssignmentBloc = getIt<OrderStartAssignmentBloc>();
     _orderAssignmentBloc = getIt<OrderAssignmentBloc>();
     _appUpdateBloc = getIt<AppUpdateBloc>();
@@ -139,17 +132,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
   Future<void> _refreshDashboardAndAssignments() async {
     if (!mounted) return;
-    if (_deliveryType == null) {
-      final session = await SessionManager.getUserSession();
-      _deliveryType = session?.data?.deliveryBoy?.deliveryType;
-    }
     _dashboardBloc.add(DashboardGetEvent());
-    if (_deliveryType?.toLowerCase() == "food") {
-      _foodOrderCurrentAssignmentBloc.add(const FoodOrderCurrentAssignmentGetEvent());
-      _orderListBloc.add(const GetOrderListEvent(page: 1));
-    } else {
-      _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
-    }
+    _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
   }
 
   @override
@@ -170,19 +154,13 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         _userPhone = deliveryBoy.phone;
         _userEmail = deliveryBoy.email;
         _userImageUrl = deliveryBoy.profileImage;
-        _deliveryType = deliveryBoy.deliveryType;
         _deliveryBoyId = deliveryBoy.id;
         if (deliveryBoy.isAvailable != null) {
           _isOnline = deliveryBoy.isAvailable!;
         }
       });
 
-      if (_deliveryType?.toLowerCase() == "food") {
-        _foodOrderCurrentAssignmentBloc.add(const FoodOrderCurrentAssignmentGetEvent());
-        _orderListBloc.add(const GetOrderListEvent(page: 1));
-      } else {
-        _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
-      }
+      _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
     }
   }
 
@@ -216,8 +194,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         BlocProvider(create: (_) => _dashboardBloc),
         BlocProvider(create: (_) => _orderCurrentAssignmentBloc),
         BlocProvider(create: (_) => _currentAssignmentOrdersBloc),
-        BlocProvider(create: (_) => _foodOrderCurrentAssignmentBloc),
-        BlocProvider(create: (_) => _orderListBloc),
         BlocProvider(create: (_) => _orderStartAssignmentBloc),
         BlocProvider(create: (_) => _orderAssignmentBloc),
         BlocProvider(create: (_) => _appUpdateBloc),
@@ -329,21 +305,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               }
             },
           ),
-          BlocListener<FoodOrderCurrentAssignmentBloc, FoodOrderCurrentAssignmentState>(
-            listener: (context, state) {
-              if (state is FoodOrderCurrentAssignmentSuccessState) {
-                final activeFood = state.data.data;
-                if (activeFood != null && activeFood.uuId.isNotEmpty) {
-                  getIt<TrackingSocketService>().syncActiveOrders([activeFood.uuId]);
-                } else {
-                  getIt<TrackingSocketService>().syncActiveOrders([]);
-                }
-              }
-              if (state is FoodOrderCurrentAssignmentFailureState) {
-                appSnackBar(context, AppColor.bright_red, state.message);
-              }
-            },
-          ),
           BlocListener<OrderStartAssignmentBloc, OrderStartAssignmentState>(
             listener: (context, state) async {
               if (state is OrderStartAssignmentLoadingState) {
@@ -358,45 +319,37 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                       : 'Assignment updated successfully',
                 );
                 
-                if (_deliveryType?.toLowerCase() != "food") {
-                  final assignmentUuid = state.data.data?.assignmentUuid;
-                  final updatedOrders = state.data.data?.updatedOrders ?? [];
-                  final orderUuids = updatedOrders
-                      .map((o) => o.uuId)
-                      .where((id) => id.isNotEmpty)
-                      .toList();
-                  final targetOrders = orderUuids.isNotEmpty
-                      ? orderUuids
-                      : (assignmentUuid != null && assignmentUuid.isNotEmpty
-                          ? [assignmentUuid]
-                          : <String>[]);
+                final assignmentUuid = state.data.data?.assignmentUuid;
+                final updatedOrders = state.data.data?.updatedOrders ?? [];
+                final orderUuids = updatedOrders
+                    .map((o) => o.uuId)
+                    .where((id) => id.isNotEmpty)
+                    .toList();
+                final targetOrders = orderUuids.isNotEmpty
+                    ? orderUuids
+                    : (assignmentUuid != null && assignmentUuid.isNotEmpty
+                        ? [assignmentUuid]
+                        : <String>[]);
 
-                  if (targetOrders.isNotEmpty) {
-                    final session = await SessionManager.getUserSession();
-                    final boyId = _deliveryBoyId ?? session?.data?.deliveryBoy?.id;
-                    if (boyId != null) {
-                      getIt<TrackingSocketService>().acceptDelivery(
-                        deliveryId: boyId,
-                        orderIds: targetOrders,
-                      );
-                    }
-                  }
-
-                  // At the same time call the /orders/current-assignment/orders api in background
-                  if (assignmentUuid != null && assignmentUuid.isNotEmpty) {
-                    _currentAssignmentOrdersBloc.add(
-                      CurrentAssignmentOrdersGetEvent(assignmentUuid, 1, 100),
+                if (targetOrders.isNotEmpty) {
+                  final session = await SessionManager.getUserSession();
+                  final boyId = _deliveryBoyId ?? session?.data?.deliveryBoy?.id;
+                  if (boyId != null) {
+                    getIt<TrackingSocketService>().acceptDelivery(
+                      deliveryId: boyId,
+                      orderIds: targetOrders,
                     );
                   }
                 }
 
-                // Refresh current assignment and dashboard stats
-                if (_deliveryType?.toLowerCase() == "food") {
-                  _foodOrderCurrentAssignmentBloc.add(const FoodOrderCurrentAssignmentGetEvent());
-                  _orderListBloc.add(const GetOrderListEvent(page: 1));
-                } else {
-                  _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
+                if (assignmentUuid != null && assignmentUuid.isNotEmpty) {
+                  _currentAssignmentOrdersBloc.add(
+                    CurrentAssignmentOrdersGetEvent(assignmentUuid, 1, 100),
+                  );
                 }
+
+                // Refresh current assignment and dashboard stats
+                _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
                 _dashboardBloc.add(DashboardGetEvent());
               } else if (state is OrderStartAssignmentFailureState) {
                 setState(() => _isStartingAssignment = false);
@@ -445,22 +398,10 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 }
 
                 // Refresh current assignment and dashboard stats
-                if (_deliveryType?.toLowerCase() == "food") {
-                  _foodOrderCurrentAssignmentBloc.add(const FoodOrderCurrentAssignmentGetEvent());
-                  _orderListBloc.add(const GetOrderListEvent(page: 1));
-                } else {
-                  _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
-                }
+                _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
                 _dashboardBloc.add(DashboardGetEvent());
               } else if (state is OrderAssignmentFailureState) {
                 setState(() => _isStartingAssignment = false);
-                appSnackBar(context, AppColor.bright_red, state.message);
-              }
-            },
-          ),
-          BlocListener<OrderListBloc, OrderListState>(
-            listener: (context, state) {
-              if (state is OrderListFailureState) {
                 appSnackBar(context, AppColor.bright_red, state.message);
               }
             },
@@ -480,39 +421,36 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           BlocListener<CurrentAssignmentOrdersBloc, CurrentAssignmentOrdersState>(
             listener: (context, state) {
               if (state is CurrentAssignmentOrdersSuccessState) {
-                if (_deliveryType?.toLowerCase() != "food") {
-                  final orders = state.data.data;
-                  if (orders.isNotEmpty) {
-                    final orderIds = orders.map((o) => o.uuId).toList();
+                final orders = state.data.data;
+                if (orders.isNotEmpty) {
+                  final orderIds = orders.map((o) => o.uuId).toList();
                     
-                    SessionManager.getAuthToken().then((token) async {
-                      if (token != null && token.isNotEmpty) {
-                        final session = await SessionManager.getUserSession();
-                        final deliveryId = _deliveryBoyId ?? session?.data?.deliveryBoy?.id;
-                        if (deliveryId == null) {
-                          logger.w("DashboardScreen: Delivery boy ID is missing.");
-                          return;
-                        }
-                        final wsUrl = "${ApiUrl.socketUrl}?token=$token";
-                        // final wsUrl = "http://192.168.1.28:8023?token=$token";
-                        
-                        logger.i("DashboardScreen: Connecting to Socket for Bulk/Mart at $wsUrl");
-                        final socketService = getIt<TrackingSocketService>();
-                        await socketService.startTracking(
-                          socketUrl: wsUrl,
-                          jwtToken: token,
-                        );
-                        
-                        logger.i("DashboardScreen: Sending delivery:accepted for vegetable orders: $orderIds");
-                        socketService.acceptDelivery(
-                          deliveryId: deliveryId,
-                          orderIds: orderIds,
-                        );
-                      } else {
-                        logger.w("DashboardScreen: Auth token is empty, cannot connect socket.");
+                  SessionManager.getAuthToken().then((token) async {
+                    if (token != null && token.isNotEmpty) {
+                      final session = await SessionManager.getUserSession();
+                      final deliveryId = _deliveryBoyId ?? session?.data?.deliveryBoy?.id;
+                      if (deliveryId == null) {
+                        logger.w("DashboardScreen: Delivery boy ID is missing.");
+                        return;
                       }
-                    });
-                  }
+                      final wsUrl = "${ApiUrl.socketUrl}?token=$token";
+                        
+                      logger.i("DashboardScreen: Connecting to Socket for Bulk/Mart at $wsUrl");
+                      final socketService = getIt<TrackingSocketService>();
+                      await socketService.startTracking(
+                        socketUrl: wsUrl,
+                        jwtToken: token,
+                      );
+                        
+                      logger.i("DashboardScreen: Sending delivery:accepted for vegetable orders: $orderIds");
+                      socketService.acceptDelivery(
+                        deliveryId: deliveryId,
+                        orderIds: orderIds,
+                      );
+                    } else {
+                      logger.w("DashboardScreen: Auth token is empty, cannot connect socket.");
+                    }
+                  });
                 }
               }
             },
@@ -555,12 +493,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                         onRefresh: () async {
                           _profileBloc.add(ProfileGetEvent());
                           _dashboardBloc.add(DashboardGetEvent());
-                          if (_deliveryType?.toLowerCase() == "food") {
-                            _foodOrderCurrentAssignmentBloc.add(const FoodOrderCurrentAssignmentGetEvent());
-                            _orderListBloc.add(const GetOrderListEvent(page: 1));
-                          } else {
-                            _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
-                          }
+                          _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
                           // Give it a little time to show the indicator
                           await Future.delayed(const Duration(seconds: 1));
                         },
@@ -632,9 +565,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
                               const SizedBox(height: 20),
 
-                              // Active Assignment Banner (Vegetable/Grocery/Mart)
-                              if (_deliveryType?.toLowerCase() != "food")
-                                BlocBuilder<OrderCurrentAssignmentBloc, OrderCurrentAssignmentState>(
+                              // Active Assignment Banner
+                              BlocBuilder<OrderCurrentAssignmentBloc, OrderCurrentAssignmentState>(
                                   builder: (context, state) {
                                     if (state is OrderCurrentAssignmentLoadingState) {
                                       return _buildShimmerBanner();
@@ -667,31 +599,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                             order: order,
                                           );
                                         },
-                                      );
-                                    }
-
-                                    return const SizedBox.shrink();
-                                  },
-                                ),
-
-                              // Active Assignment Banner (Food)
-                              if (_deliveryType?.toLowerCase() == "food")
-                                BlocBuilder<FoodOrderCurrentAssignmentBloc, FoodOrderCurrentAssignmentState>(
-                                  builder: (context, state) {
-                                    if (state is FoodOrderCurrentAssignmentLoadingState) {
-                                      return _buildShimmerBanner();
-                                    }
-
-                                    if (state is FoodOrderCurrentAssignmentSuccessState) {
-                                      final activeOrder = state.data.data;
-                                      if (activeOrder == null) return const SizedBox.shrink();
-
-                                      return FoodOrderActiveAssignmentWidget(
-                                        orderCount: 1, // Single order assignment usually for food
-                                        assignmentStatus: activeOrder.assignmentStatus,
-                                        orderStatus: activeOrder.orderStatus,
-                                        uuid: activeOrder.uuId,
-                                        paymentMode: activeOrder.paymentMode,
                                       );
                                     }
 

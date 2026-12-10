@@ -7,12 +7,10 @@ import 'package:vegetable_product_delivery_app/src/core/session/session_manager.
 import 'package:vegetable_product_delivery_app/src/core/theme/app_color.dart';
 import 'package:vegetable_product_delivery_app/src/features/widgets/snackbar_widget.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/vegetable_grocery_order_models/order_current_assignment_reponse.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
+import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order.dart';
 import 'package:vegetable_product_delivery_app/src/features/bulk_orders/bloc/current_assignment_orders_bloc/current_assignment_orders_bloc.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/bloc/order_current_assignment_bloc/order_current_assignment_bloc.dart';
-import 'package:vegetable_product_delivery_app/src/features/orders/bloc/order_list_bloc/order_list_bloc.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/bloc/order_status_update_bloc/order_status_update_bloc.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/vegetable_grocery_order_models/current_assignment_order_list_response.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

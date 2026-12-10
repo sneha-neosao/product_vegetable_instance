@@ -5,7 +5,6 @@ enum AppRoute {
   dashboard(path: "/dashboard_screen"),
   orders(path: "/orders_screen"),
   autoAssignOrderDetails(path: "/auto_assign_order_details_screen"),
-  orderDetails(path: "/order_details_screen"),
   delivered(path: "/delivered_screen"),
   cancelled(path: "/cancelled_screen"),
   rejected(path: "/rejected_screen"),

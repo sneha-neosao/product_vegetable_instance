@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:ui' as ui;
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
+import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order.dart';
 import 'package:vegetable_product_delivery_app/src/core/theme/app_color.dart';
 import 'package:go_router/go_router.dart';
 import 'package:geolocator/geolocator.dart';
@@ -78,9 +78,6 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
         logger.e("MapScreen: Auth token is missing.");
         return;
       }
-
-      final session = await SessionManager.getUserSession();
-      final deliveryType = session?.data?.deliveryBoy?.deliveryType;
 
       final socketService = getIt<TrackingSocketService>();
       if (socketService.isConnected) {

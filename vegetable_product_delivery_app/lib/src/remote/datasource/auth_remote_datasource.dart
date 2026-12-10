@@ -9,7 +9,6 @@ import 'package:vegetable_product_delivery_app/src/features/login/domain/login_u
 import 'package:vegetable_product_delivery_app/src/features/bulk_orders/domain/usecase/current_assignment_order_list_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_assignment_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_details_usecase.dart';
-import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_list_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_start_assignment_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_status_update_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/history/domain/usecase/today_delivered_history_usecase.dart';
@@ -21,12 +20,10 @@ import 'package:vegetable_product_delivery_app/src/remote/models/auth_model/fire
 import 'package:vegetable_product_delivery_app/src/remote/models/common_response.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/dashboard_model/dashboard_response.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/online_status_model/online_status_response.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/current_food_assignment_response.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/vegetable_grocery_order_models/current_assignment_order_list_response.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/vegetable_grocery_order_models/order_assignment_response.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/vegetable_grocery_order_models/order_current_assignment_reponse.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order_details_response.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/today_delivered_history_response.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/vegetable_grocery_order_models/order_start_assignment_response.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/vegetable_grocery_order_models/order_status_update_response.dart';
@@ -48,8 +45,6 @@ sealed class RemoteDataSource {
   Future<FirebaseTokenUpdateResponse> firebase_token_update(FirebaseTokenUpdateParams params, String token);
 
   /// Orders
-  Future<OrdersListResponse> order_list(OrderListParams params, String token);
-
   Future<OrderDetailsResponse> order_details(OrderDetailsParams params, String token);
 
   Future<OrderAssignmentResponse> order_assignment(OrderAssignmentParams params, String token);
@@ -61,8 +56,6 @@ sealed class RemoteDataSource {
   Future<OrderStartAssignmentResponse> order_start_assignment(OrderStartAssignmentParams params, String token);
 
   Future<CurrentAssignmentOrderListResponse> current_assignment_orders(CurrentAssignmentOrderListParams params, String token);
-
-  Future<CurrentFoodAssignmentResponse> food_order_current_assignment(String token);
 
   Future<TodayDeliveredHistoryResponse> today_delivered_history(TodayDeliveredHistoryParams params, String token);
 
@@ -175,35 +168,6 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       );
 
       final respData = FirebaseTokenUpdateResponse.fromJson(response);
-      return respData;
-    } on EmptyException {
-      throw AuthException();
-    } catch (e) {
-      logger.e(e);
-      if (e.toString() == noElement) {
-        throw AuthException();
-      }
-      if (e is ApiException) {
-        throw e; // rethrow as-is
-      }
-      throw ServerException();
-    }
-  }
-
-  @override
-  Future<OrdersListResponse> order_list(OrderListParams params,String token) async {
-    try {
-      final response = await _helper.execute(
-        method: Method.get,
-        url: ApiUrl.orderList,
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $token',
-          },
-        ),
-      );
-
-      final respData = OrdersListResponse.fromJson(response);
       return respData;
     } on EmptyException {
       throw AuthException();
@@ -387,36 +351,6 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       );
 
       final respData = CurrentAssignmentOrderListResponse.fromJson(response);
-      return respData;
-    } on EmptyException {
-      throw AuthException();
-    } catch (e) {
-      logger.e(e);
-      if (e.toString() == noElement) {
-        throw AuthException();
-      }
-      if (e is ApiException) {
-        throw e; // rethrow as-is
-      }
-      throw ServerException();
-    }
-  }
-
-  @override
-  Future<CurrentFoodAssignmentResponse> food_order_current_assignment(String token) async {
-    try {
-
-      final response = await _helper.execute(
-        method: Method.get,
-        url: ApiUrl.foodCurrentAssignment,
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $token',
-          },
-        ),
-      );
-
-      final respData = CurrentFoodAssignmentResponse.fromJson(response);
       return respData;
     } on EmptyException {
       throw AuthException();

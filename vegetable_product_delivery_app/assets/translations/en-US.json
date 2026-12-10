@@ -1,5 +1,5 @@
 {
-  "get_started_title_part1": "Fresh Food &",
+  "get_started_title_part1": "Fresh Vegetables &",
   "get_started_title_part2": "Groceries",
   "get_started_title_part3": "Delivered to",
   "get_started_title_part4": "Your Doorstep",
@@ -120,8 +120,6 @@
   "please_select_profile_image": "Please select profile image",
   "store": "Store",
   "store_address": "Store Address",
-  "restaurant": "Restaurant",
-  "restaurant_address": "Restaurant Address",
   "customer": "Customer",
   "delivery_address": "Delivery Address",
   "release": "Release",

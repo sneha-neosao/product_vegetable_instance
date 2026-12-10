@@ -1,5 +1,5 @@
 import 'package:vegetable_product_delivery_app/src/features/map/presentation/pages/map_screen.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
+import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/vegetable_grocery_order_models/order_current_assignment_reponse.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -49,32 +49,6 @@ class AppRouteConf {
                 order: map['order'] as Order?,
                 orderUuid: map['orderUuid'] as String?,
                 assignmentUuid: map['assignmentUuid'] as String?,
-                fetchAssignmentFirst: map['fetchAssignmentFirst'] as bool? ?? false,
-                deliveryType: map['deliveryType'] as String?,
-              ),
-            );
-          }
-          final order = state.extra as Order?;
-          return _fadePage(AutoAssignOrderDetailsScreen(order: order));
-        },
-      ),
-      GoRoute(
-        path: AppRoute.orderDetails.path,
-        name: AppRoute.orderDetails.name,
-        pageBuilder: (context, state) {
-          if (state.extra is Order) {
-            return _fadePage(AutoAssignOrderDetailsScreen(order: state.extra as Order));
-          } else if (state.extra is String) {
-            return _fadePage(AutoAssignOrderDetailsScreen(orderUuid: state.extra as String));
-          } else if (state.extra is Map) {
-            final map = state.extra as Map;
-            return _fadePage(
-              AutoAssignOrderDetailsScreen(
-                order: map['order'] as Order?,
-                orderUuid: map['orderUuid'] as String?,
-                assignmentUuid: map['assignmentUuid'] as String?,
-                fetchAssignmentFirst: map['fetchAssignmentFirst'] as bool? ?? false,
-                deliveryType: map['deliveryType'] as String?,
               ),
             );
           }

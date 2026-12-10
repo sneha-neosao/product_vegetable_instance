@@ -13,8 +13,6 @@ class ApiUrl {
 
   static const firebaseTokenUpdate = "/profile/update-firebase-token";
 
-  static const orderList = "/orders/list";
-
   static const todayDeliveredHistory = "/orders/today-delivered-history";
 
   static const orderDetails = "/orders/detail";
@@ -28,8 +26,6 @@ class ApiUrl {
   static const orderStartAssignment = "/orders/start";
 
   static const currentAssignmentOrders = "/orders/current-assignment/orders";
-
-  static const foodCurrentAssignment = "/food-orders/current-assignment";
 
   static const profile = "/profile/details";
 

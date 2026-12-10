@@ -8,7 +8,6 @@ import '../utils/failure_converter.dart';
 /// session for managing the data locally
 class SessionManager {
   static final ValueNotifier<String?> autoAssignModeNotifier = ValueNotifier<String?>(null);
-  static final ValueNotifier<String?> deliveryTypeNotifier = ValueNotifier<String?>(null);
   static final ValueNotifier<int> refreshDashboardNotifier = ValueNotifier<int>(0);
 
   static void refreshDashboard() {
@@ -53,7 +52,6 @@ class SessionManager {
   static Future<void> saveUserSession(LoginResponse value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString("userSession", value.toRawJson());
-    deliveryTypeNotifier.value = value.data?.deliveryBoy?.deliveryType;
   }
 
   static Future<LoginResponse?> getUserSession() async {
@@ -61,9 +59,6 @@ class SessionManager {
     final raw = prefs.getString("userSession");
     if (raw == null) return null;
     final session = LoginResponse.fromRawJson(raw);
-    if (deliveryTypeNotifier.value != session.data?.deliveryBoy?.deliveryType) {
-      deliveryTypeNotifier.value = session.data?.deliveryBoy?.deliveryType;
-    }
     return session;
   }
 
@@ -117,7 +112,6 @@ class SessionManager {
     
     final success = await prefs.clear();
     autoAssignModeNotifier.value = null;
-    deliveryTypeNotifier.value = null;
     
     // Restore credentials
     if (username != null && password != null) {

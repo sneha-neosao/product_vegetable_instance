@@ -62,11 +62,11 @@ class OrderItemsListview extends StatelessWidget {
                               child: Image.network(
                                 item.images.first,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
-                                    const Icon(Icons.restaurant, color: AppColor.darkOrange, size: 24),
+                                  errorBuilder: (_, __, ___) =>
+                                      const Icon(Icons.shopping_basket_rounded, color: AppColor.darkOrange, size: 24),
                               ),
                             )
-                          : const Icon(Icons.restaurant, color: AppColor.darkOrange, size: 24),
+                            : const Icon(Icons.shopping_basket_rounded, color: AppColor.darkOrange, size: 24),
                     ),
                     12.wS,
                     Expanded(
@@ -91,26 +91,6 @@ class OrderItemsListview extends StatelessWidget {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
-                            ),
-                          ],
-                          if (item.addonData.isNotEmpty) ...[
-                            4.hS,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: item.addonData.map((addon) {
-                                final num totalAddonPrice = addon.price * item.quantity;
-                                final String priceText = item.quantity > 1
-                                    ? '+₹${addon.price} x ${item.quantity} = ₹$totalAddonPrice'
-                                    : '+₹$totalAddonPrice';
-                                return Text(
-                                  '• ${addon.categoryTitle}: ${addon.subCategoryTitle} ($priceText)',
-                                  style: TextStyle(
-                                    color: Colors.grey.shade600,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                );
-                              }).toList(),
                             ),
                           ],
                         ],

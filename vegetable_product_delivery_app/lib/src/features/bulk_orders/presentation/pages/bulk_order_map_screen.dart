@@ -6,9 +6,8 @@ import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:async';
-import 'package:vegetable_product_delivery_app/src/core/session/session_manager.dart';
 import 'package:vegetable_product_delivery_app/src/core/theme/app_color.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
+import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order.dart';
 import 'package:vegetable_product_delivery_app/src/routes/app_route_path.dart';
 
 class BulkOrderMapScreen extends StatefulWidget {
@@ -38,7 +37,6 @@ class _BulkOrderMapScreenState extends State<BulkOrderMapScreen> with TickerProv
   Order? _selectedOrder;   // tracks which stop marker was tapped
   int _selectedStopIndex = 0;
   BitmapDescriptor? _userMarkerIcon;
-  String? _deliveryType;
 
   AnimationController? _markerAnimController;
   LatLng? _oldLocation;
@@ -81,8 +79,6 @@ class _BulkOrderMapScreenState extends State<BulkOrderMapScreen> with TickerProv
   Future<void> _initMapData() async {
     try {
       _userMarkerIcon = await _loadMarkerIcon();
-      final session = await SessionManager.getUserSession();
-      _deliveryType = session?.data?.deliveryBoy?.deliveryType;
     } catch (e) {
       debugPrint('Failed to load map data: $e');
     }
@@ -260,13 +256,11 @@ class _BulkOrderMapScreenState extends State<BulkOrderMapScreen> with TickerProv
       return;
     }
 
-    // ORIGIN LOGIC:
-    // If vegetable delivery and single order, path starts from Delivery Boy's live location.
-    // Otherwise, path starts from the Store.
+    // For a single delivery, route from the delivery boy's live location.
     final String origin;
-    if (_deliveryType?.toLowerCase() != 'food' && widget.deliveryLocations.length == 1 && _currentPosition != null) {
+    if (widget.deliveryLocations.length == 1 && _currentPosition != null) {
       origin = '${_currentPosition!.latitude},${_currentPosition!.longitude}';
-      debugPrint("Bulk Path Origin: Delivery Boy Live Location (Vegetable Single Order)");
+      debugPrint("Bulk Path Origin: Delivery Boy Live Location (Single Order)");
     } else {
       origin = '${widget.storeLocation.latitude},${widget.storeLocation.longitude}';
       debugPrint("Bulk Path Origin: Store Location");

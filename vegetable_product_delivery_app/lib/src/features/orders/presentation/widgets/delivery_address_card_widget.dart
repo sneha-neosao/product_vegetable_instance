@@ -8,7 +8,6 @@ class DeliveryAddressCardWidget extends StatelessWidget {
   final String? pickupName;
   final String? pickupAddress;
   final String? pickupPhone;
-  final bool isVendor;
   final String customerName;
   final String customerPhone;
   final String deliveryAddress;
@@ -21,7 +20,6 @@ class DeliveryAddressCardWidget extends StatelessWidget {
     this.pickupName,
     this.pickupAddress,
     this.pickupPhone,
-    this.isVendor = false,
     required this.customerName,
     required this.customerPhone,
     required this.deliveryAddress,
@@ -49,7 +47,7 @@ class DeliveryAddressCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final String effectivePickupAddress = pickupAddress?.trim().isNotEmpty == true
         ? pickupAddress!.trim()
-        : (isVendor ? 'restaurant_address'.tr() : 'store_address'.tr());
+        : 'store_address'.tr();
 
     final String? effectiveSubtitleName = (pickupName?.trim().isNotEmpty == true &&
             pickupName!.trim().toLowerCase() != effectivePickupAddress.toLowerCase())
@@ -89,7 +87,7 @@ class DeliveryAddressCardWidget extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    isVendor ? Icons.restaurant_rounded : Icons.store_rounded,
+                    Icons.store_rounded,
                     color: AppColor.darkOrange,
                     size: 14,
                   ),
@@ -114,7 +112,7 @@ class DeliveryAddressCardWidget extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── Top Section: Store / Restaurant ──
+                  // ── Top Section: Store ──
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

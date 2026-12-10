@@ -18,30 +18,25 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   bool _showBottomNav = true;
   int _lastSelectedIndex = -1;
-  String? _deliveryType;
   String? _autoAssignMode;
 
   @override
   void initState() {
     super.initState();
     _loadSessionInfo();
-    SessionManager.deliveryTypeNotifier.addListener(_onDeliveryInfoChanged);
     SessionManager.autoAssignModeNotifier.addListener(_onDeliveryInfoChanged);
   }
 
   @override
   void dispose() {
-    SessionManager.deliveryTypeNotifier.removeListener(_onDeliveryInfoChanged);
     SessionManager.autoAssignModeNotifier.removeListener(_onDeliveryInfoChanged);
     super.dispose();
   }
 
   Future<void> _loadSessionInfo() async {
-    final session = await SessionManager.getUserSession();
     final mode = await SessionManager.getAutoAssignMode();
     if (mounted) {
       setState(() {
-        _deliveryType = session?.data?.deliveryBoy?.deliveryType;
         _autoAssignMode = mode;
       });
     }
@@ -50,21 +45,16 @@ class _MainScreenState extends State<MainScreen> {
   void _onDeliveryInfoChanged() {
     if (mounted) {
       setState(() {
-        _deliveryType = SessionManager.deliveryTypeNotifier.value ?? _deliveryType;
         _autoAssignMode = SessionManager.autoAssignModeNotifier.value ?? _autoAssignMode;
       });
     }
   }
 
   List<BottomNavItem> _getActiveNavItems() {
-    final bool isFood = _deliveryType?.toLowerCase() == 'food';
     final normalizedMode = (_autoAssignMode ?? '').trim().toLowerCase().replaceAll('_', '-');
     final bool isAutoAssign = normalizedMode == 'auto-assign';
 
-    // In case of food, hide orders tab.
-    // In case of vegetable auto-assign, hide orders tab.
-    // In case of vegetable slot-wise, orders tab is visible.
-    final bool showOrders = !isFood && !isAutoAssign;
+    final bool showOrders = !isAutoAssign;
 
     if (showOrders) {
       return const [

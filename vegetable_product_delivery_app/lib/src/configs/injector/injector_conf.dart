@@ -7,13 +7,10 @@ import 'package:vegetable_product_delivery_app/src/features/dashboard/domain/use
 import 'package:vegetable_product_delivery_app/src/features/history/domain/usecase/today_delivered_history_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/login/domain/login_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/login/domain/logout_usecase.dart';
-import 'package:vegetable_product_delivery_app/src/features/orders/bloc/food_order_current_assignment_bloc/food_order_current_assignment_bloc.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/bloc/order_assignment_bloc/order_assignment_bloc.dart';
-import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/food_order_current_assignment_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_assignment_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_current_assignment_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_details_usecase.dart';
-import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_list_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_start_assignment_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/domain/usecase/order_status_update_usecase.dart';
 import 'package:vegetable_product_delivery_app/src/features/profile/domain/usecase/delete_account_usecase.dart';
@@ -65,14 +62,6 @@ void configureDepedencies() {
 
   getIt.registerFactory(
         () => AuthLoginFormBloc(),
-  );
-
-  getIt.registerLazySingleton(
-        () => OrderListUseCase(getIt<AuthRepositoryImpl>()),
-  );
-
-  getIt.registerFactory(
-        () => OrderListBloc(getIt<OrderListUseCase>()),
   );
 
   getIt.registerLazySingleton(
@@ -170,13 +159,6 @@ void configureDepedencies() {
   getIt.registerLazySingleton(
         () => TrackingSocketService(),
   );
-  getIt.registerLazySingleton(
-        () => FoodOrderCurrentAssignmentUseCase(getIt<AuthRepositoryImpl>()),
-  );
-  getIt.registerFactory(
-        () => FoodOrderCurrentAssignmentBloc(getIt<FoodOrderCurrentAssignmentUseCase>()),
-  );
-
   getIt.registerLazySingleton(
         () => AppUpdateUseCase(getIt<AuthRepositoryImpl>()),
   );

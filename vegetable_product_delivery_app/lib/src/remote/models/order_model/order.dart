@@ -1,38 +1,4 @@
-import 'dart:convert';
-import 'order_list_response.dart';
-
-class CurrentFoodAssignmentResponse {
-  final int status;
-  final String message;
-  final AssignmentOrder? data;
-
-  CurrentFoodAssignmentResponse({
-    required this.status,
-    required this.message,
-    this.data,
-  });
-
-  factory CurrentFoodAssignmentResponse.fromRawJson(String str) =>
-      CurrentFoodAssignmentResponse.fromJson(json.decode(str));
-
-  String toRawJson() => json.encode(toJson());
-
-  factory CurrentFoodAssignmentResponse.fromJson(Map<String, dynamic> json) {
-    return CurrentFoodAssignmentResponse(
-      status: json["status"] ?? 0,
-      message: json["message"] ?? "",
-      data: json["data"] != null ? AssignmentOrder.fromJson(json["data"]) : null,
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    "status": status,
-    "message": message,
-    "data": data?.toJson(),
-  };
-}
-
-class AssignmentOrder {
+class Order {
   final int id;
   final String uuId;
   final String orderStatus;
@@ -47,20 +13,20 @@ class AssignmentOrder {
   final String deliveryName;
   final String deliveryPhone;
   final String deliveryPincode;
-  final double? deliveryLat;
-  final double? deliveryLng;
-  final double? storeLatitude;
-  final double? storeLongitude;
-  final String? slotStartTime;
-  final String? slotEndTime;
+  final String slotStartTime;
+  final String slotEndTime;
   final String deliveryDate;
   final bool isAssigned;
   final int assignedDeliveryBoyId;
   final String assignedDeliveryBoyName;
   final String assignedDeliveryBoyPhone;
   final String assignmentStatus;
+  final double deliveryLat;
+  final double deliveryLng;
+  final double? storeLatitude;
+  final double? storeLongitude;
 
-  AssignmentOrder({
+  Order({
     required this.id,
     required this.uuId,
     required this.orderStatus,
@@ -75,21 +41,21 @@ class AssignmentOrder {
     required this.deliveryName,
     required this.deliveryPhone,
     required this.deliveryPincode,
-    this.deliveryLat,
-    this.deliveryLng,
-    this.storeLatitude,
-    this.storeLongitude,
-    this.slotStartTime,
-    this.slotEndTime,
+    required this.slotStartTime,
+    required this.slotEndTime,
     required this.deliveryDate,
     required this.isAssigned,
     required this.assignedDeliveryBoyId,
     required this.assignedDeliveryBoyName,
     required this.assignedDeliveryBoyPhone,
     required this.assignmentStatus,
+    required this.deliveryLat,
+    required this.deliveryLng,
+    this.storeLatitude,
+    this.storeLongitude,
   });
 
-  factory AssignmentOrder.fromJson(Map<String, dynamic> json) => AssignmentOrder(
+  factory Order.fromJson(Map<String, dynamic> json) => Order(
     id: json["id"] ?? 0,
     uuId: json["uu_id"] ?? "",
     orderStatus: json["order_status"] ?? "",
@@ -104,26 +70,18 @@ class AssignmentOrder {
     deliveryName: json["delivery_name"] ?? "",
     deliveryPhone: json["delivery_phone"] ?? "",
     deliveryPincode: json["delivery_pincode"] ?? "",
-    deliveryLat: (json["delivery_lat"] != null)
-        ? (json["delivery_lat"] as num).toDouble()
-        : null,
-    deliveryLng: (json["delivery_lng"] != null)
-        ? (json["delivery_lng"] as num).toDouble()
-        : null,
-    storeLatitude: (json["store_latitude"] != null)
-        ? (json["store_latitude"] as num).toDouble()
-        : null,
-    storeLongitude: (json["store_longitude"] != null)
-        ? (json["store_longitude"] as num).toDouble()
-        : null,
-    slotStartTime: json["slot_start_time"],
-    slotEndTime: json["slot_end_time"],
+    slotStartTime: json["slot_start_time"] ?? "",
+    slotEndTime: json["slot_end_time"] ?? "",
     deliveryDate: json["delivery_date"] ?? "",
     isAssigned: json["is_assigned"] ?? false,
     assignedDeliveryBoyId: json["assigned_delivery_boy_id"] ?? 0,
     assignedDeliveryBoyName: json["assigned_delivery_boy_name"] ?? "",
     assignedDeliveryBoyPhone: json["assigned_delivery_boy_phone"] ?? "",
     assignmentStatus: json["assignment_status"] ?? "",
+    deliveryLat: (json["delivery_lat"] ?? 0).toDouble(),
+    deliveryLng: (json["delivery_lng"] ?? 0).toDouble(),
+    storeLatitude: (json["store_latitude"] != null) ? (json["store_latitude"] as num).toDouble() : null,
+    storeLongitude: (json["store_longitude"] != null) ? (json["store_longitude"] as num).toDouble() : null,
   );
 
   Map<String, dynamic> toJson() => {
@@ -141,10 +99,6 @@ class AssignmentOrder {
     "delivery_name": deliveryName,
     "delivery_phone": deliveryPhone,
     "delivery_pincode": deliveryPincode,
-    "delivery_lat": deliveryLat,
-    "delivery_lng": deliveryLng,
-    "store_latitude": storeLatitude,
-    "store_longitude": storeLongitude,
     "slot_start_time": slotStartTime,
     "slot_end_time": slotEndTime,
     "delivery_date": deliveryDate,
@@ -153,34 +107,9 @@ class AssignmentOrder {
     "assigned_delivery_boy_name": assignedDeliveryBoyName,
     "assigned_delivery_boy_phone": assignedDeliveryBoyPhone,
     "assignment_status": assignmentStatus,
+    "delivery_lat": deliveryLat,
+    "delivery_lng": deliveryLng,
+    "store_latitude": storeLatitude,
+    "store_longitude": storeLongitude,
   };
-
-  Order toOrder() => Order(
-    id: id,
-    uuId: uuId,
-    orderStatus: orderStatus,
-    paymentMode: paymentMode,
-    paymentStatus: paymentStatus,
-    grandTotal: grandTotal,
-    platformCharges: platformCharges,
-    totalItems: totalItems,
-    customerName: customerName,
-    customerContact: customerContact,
-    deliveryAddress: deliveryAddress,
-    deliveryName: deliveryName,
-    deliveryPhone: deliveryPhone,
-    deliveryPincode: deliveryPincode,
-    slotStartTime: slotStartTime ?? '',
-    slotEndTime: slotEndTime ?? '',
-    deliveryDate: deliveryDate,
-    isAssigned: isAssigned,
-    assignedDeliveryBoyId: assignedDeliveryBoyId,
-    assignedDeliveryBoyName: assignedDeliveryBoyName,
-    assignedDeliveryBoyPhone: assignedDeliveryBoyPhone,
-    assignmentStatus: assignmentStatus,
-    deliveryLat: deliveryLat ?? 0.0,
-    deliveryLng: deliveryLng ?? 0.0,
-    storeLatitude: storeLatitude,
-    storeLongitude: storeLongitude,
-  );
 }

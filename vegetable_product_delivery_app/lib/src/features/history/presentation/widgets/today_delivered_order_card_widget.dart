@@ -1,5 +1,4 @@
 import 'package:vegetable_product_delivery_app/src/core/extensions/integer_sizedbox_extension.dart';
-import 'package:vegetable_product_delivery_app/src/core/session/session_manager.dart';
 import 'package:vegetable_product_delivery_app/src/core/theme/app_color.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/today_delivered_history_response.dart';
 import 'package:vegetable_product_delivery_app/src/routes/app_route_path.dart';
@@ -38,19 +37,10 @@ class TodayDeliveredOrderCardWidget extends StatelessWidget {
     return GestureDetector(
       onTap: onTap ??
           () {
-            final deliveryType = SessionManager.deliveryTypeNotifier.value?.toLowerCase();
-            final isFood = deliveryType == 'food';
-            if (isFood) {
-              context.push(
-                AppRoute.orderDetails.path,
-                extra: order.toOrder(),
-              );
-            } else {
-              context.push(
-                AppRoute.bulkOrderDetails.path,
-                extra: order.toOrder(),
-              );
-            }
+            context.push(
+              AppRoute.bulkOrderDetails.path,
+              extra: order.toOrder(),
+            );
           },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),

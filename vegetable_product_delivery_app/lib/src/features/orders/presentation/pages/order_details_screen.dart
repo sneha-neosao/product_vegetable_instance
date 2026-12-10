@@ -1,5 +1,4 @@
 import 'package:vegetable_product_delivery_app/src/configs/injector/injector_conf.dart';
-import 'package:vegetable_product_delivery_app/src/core/api/api_url.dart';
 import 'package:vegetable_product_delivery_app/src/core/extensions/integer_sizedbox_extension.dart';
 import 'package:vegetable_product_delivery_app/src/core/services/notification_service.dart';
 import 'package:vegetable_product_delivery_app/src/core/services/socket_connect_service.dart';
@@ -7,7 +6,6 @@ import 'package:vegetable_product_delivery_app/src/core/session/session_manager.
 import 'package:vegetable_product_delivery_app/src/core/theme/app_color.dart';
 import 'package:vegetable_product_delivery_app/src/core/utils/logger.dart';
 import 'package:vegetable_product_delivery_app/src/features/bulk_orders/bloc/current_assignment_orders_bloc/current_assignment_orders_bloc.dart';
-import 'package:vegetable_product_delivery_app/src/features/orders/bloc/food_order_current_assignment_bloc/food_order_current_assignment_bloc.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/bloc/order_assignment_bloc/order_assignment_bloc.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/bloc/order_status_update_bloc/order_status_update_bloc.dart';
 import 'package:vegetable_product_delivery_app/src/features/orders/bloc/order_details_bloc/order_details_bloc.dart';
@@ -19,7 +17,7 @@ import 'package:vegetable_product_delivery_app/src/features/orders/presentation/
 import 'package:vegetable_product_delivery_app/src/features/orders/presentation/widgets/status_history_card.dart';
 import 'package:vegetable_product_delivery_app/src/features/widgets/snackbar_widget.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order_details_response.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
+import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order.dart';
 import 'package:vegetable_product_delivery_app/src/routes/app_route_path.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -30,27 +28,20 @@ class AutoAssignOrderDetailsScreen extends StatefulWidget {
   final Order? order;
   final String? orderUuid;
   final String? assignmentUuid;
-  final bool fetchAssignmentFirst;
-  final String? deliveryType;
 
   const AutoAssignOrderDetailsScreen({
     super.key,
     this.order,
     this.orderUuid,
     this.assignmentUuid,
-    this.fetchAssignmentFirst = false,
-    this.deliveryType,
   });
 
   @override
   State<AutoAssignOrderDetailsScreen> createState() => _AutoAssignOrderDetailsScreenState();
 }
 
-typedef OrderDetailsScreen = AutoAssignOrderDetailsScreen;
-
 class _AutoAssignOrderDetailsScreenState extends State<AutoAssignOrderDetailsScreen> {
   late final OrderDetailsBloc _orderDetailsBloc;
-  FoodOrderCurrentAssignmentBloc? _foodAssignmentBloc;
   CurrentAssignmentOrdersBloc? _currentAssignmentOrdersBloc;
   Order? _order;
   String? _orderUuid;
@@ -71,25 +62,19 @@ class _AutoAssignOrderDetailsScreenState extends State<AutoAssignOrderDetailsScr
       _currentAssignmentOrdersBloc!.add(
         CurrentAssignmentOrdersGetEvent(widget.assignmentUuid!, 1, 10),
       );
-    } else if (widget.fetchAssignmentFirst) {
-      _fetchingAssignment = true;
-      _foodAssignmentBloc = getIt<FoodOrderCurrentAssignmentBloc>();
-      _foodAssignmentBloc!.add(const FoodOrderCurrentAssignmentGetEvent());
     }
   }
 
   @override
   void dispose() {
     _orderDetailsBloc.close();
-    _foodAssignmentBloc?.close();
     _currentAssignmentOrdersBloc?.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.fetchAssignmentFirst &&
-        (widget.assignmentUuid == null || widget.assignmentUuid!.isEmpty) &&
+    if ((widget.assignmentUuid == null || widget.assignmentUuid!.isEmpty) &&
         _order == null &&
         (_orderUuid == null || _orderUuid!.isEmpty)) {
       return Scaffold(
@@ -136,9 +121,6 @@ class _AutoAssignOrderDetailsScreenState extends State<AutoAssignOrderDetailsScr
                   } else if (widget.assignmentUuid != null && _currentAssignmentOrdersBloc != null) {
                     setState(() => _fetchingAssignment = true);
                     _currentAssignmentOrdersBloc!.add(CurrentAssignmentOrdersGetEvent(widget.assignmentUuid!, 1, 10));
-                  } else if (widget.fetchAssignmentFirst && _foodAssignmentBloc != null) {
-                    setState(() => _fetchingAssignment = true);
-                    _foodAssignmentBloc!.add(const FoodOrderCurrentAssignmentGetEvent());
                   }
                   await Future.delayed(const Duration(seconds: 1));
                 },
@@ -177,9 +159,6 @@ class _AutoAssignOrderDetailsScreenState extends State<AutoAssignOrderDetailsScr
                           onPressed: () {
                             if (retryUuid.isNotEmpty) {
                               _orderDetailsBloc.add(OrderDetailsGetEvent(retryUuid));
-                            } else if (widget.fetchAssignmentFirst && _foodAssignmentBloc != null) {
-                              setState(() => _fetchingAssignment = true);
-                              _foodAssignmentBloc!.add(const FoodOrderCurrentAssignmentGetEvent());
                             }
                           },
                           style: ElevatedButton.styleFrom(
@@ -230,7 +209,6 @@ class _AutoAssignOrderDetailsScreenState extends State<AutoAssignOrderDetailsScr
               return _OrderDetailsView(
                 orderDetails: orderDetails,
                 fallbackOrder: fallbackOrder,
-                deliveryType: widget.deliveryType,
               );
             }
             return const SizedBox.shrink();
@@ -240,27 +218,6 @@ class _AutoAssignOrderDetailsScreenState extends State<AutoAssignOrderDetailsScr
     );
 
     final listeners = [
-      if (_foodAssignmentBloc != null)
-        BlocListener<FoodOrderCurrentAssignmentBloc, FoodOrderCurrentAssignmentState>(
-          listener: (context, state) {
-            if (state is FoodOrderCurrentAssignmentSuccessState) {
-              final activeOrder = state.data.data;
-              if (activeOrder != null && activeOrder.uuId.isNotEmpty) {
-                setState(() {
-                  _fetchingAssignment = false;
-                  _order = activeOrder.toOrder();
-                  _orderUuid = activeOrder.uuId;
-                });
-                _orderDetailsBloc.add(OrderDetailsGetEvent(activeOrder.uuId));
-              } else {
-                setState(() => _fetchingAssignment = false);
-              }
-            } else if (state is FoodOrderCurrentAssignmentFailureState) {
-              setState(() => _fetchingAssignment = false);
-              appSnackBar(context, AppColor.bright_red, state.message);
-            }
-          },
-        ),
       if (_currentAssignmentOrdersBloc != null)
         BlocListener<CurrentAssignmentOrdersBloc, CurrentAssignmentOrdersState>(
           listener: (context, state) {
@@ -283,8 +240,6 @@ class _AutoAssignOrderDetailsScreenState extends State<AutoAssignOrderDetailsScr
     final Widget rootWidget = MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _orderDetailsBloc),
-        if (_foodAssignmentBloc != null)
-          BlocProvider.value(value: _foodAssignmentBloc!),
         if (_currentAssignmentOrdersBloc != null)
           BlocProvider.value(value: _currentAssignmentOrdersBloc!),
         BlocProvider(
@@ -324,12 +279,10 @@ const double _kCollapseScrollRange = 90.0;
 class _OrderDetailsView extends StatefulWidget {
   final OrderDetails orderDetails;
   final Order fallbackOrder;
-  final String? deliveryType;
 
   const _OrderDetailsView({
     required this.orderDetails,
     required this.fallbackOrder,
-    this.deliveryType,
   });
 
   @override
@@ -549,33 +502,15 @@ class _OrderDetailsViewState extends State<_OrderDetailsView> {
             ? fallbackOrder.deliveryAddress
             : 'address_not_available'.tr());
 
-    final bool isVendor = orderDetails.vendorId != null;
-
-    final String? pickupName = isVendor
-        ? (orderDetails.restaurantName?.isNotEmpty == true
-            ? orderDetails.restaurantName
-            : orderDetails.pickupDetails?.name)
-        : (orderDetails.storeName?.isNotEmpty == true
-            ? orderDetails.storeName
-            : orderDetails.pickupDetails?.name);
-
-    final String pickupAddress = isVendor
-        ? (orderDetails.restaurantAddress?.isNotEmpty == true
-            ? orderDetails.restaurantAddress!
-            : (orderDetails.pickupDetails?.address.isNotEmpty == true
-                ? orderDetails.pickupDetails!.address
-                : ''))
-        : (orderDetails.storeAddress?.isNotEmpty == true
-            ? orderDetails.storeAddress!
-            : (orderDetails.pickupDetails?.address.isNotEmpty == true
-                ? orderDetails.pickupDetails!.address
-                : ''));
-
-    final String? pickupPhone = isVendor
-        ? (orderDetails.restaurantPhone?.isNotEmpty == true
-            ? orderDetails.restaurantPhone
-            : orderDetails.pickupDetails?.phone)
-        : orderDetails.pickupDetails?.phone;
+    final String? pickupName = orderDetails.storeName?.isNotEmpty == true
+        ? orderDetails.storeName
+        : orderDetails.pickupDetails?.name;
+    final String pickupAddress = orderDetails.storeAddress?.isNotEmpty == true
+        ? orderDetails.storeAddress!
+        : (orderDetails.pickupDetails?.address.isNotEmpty == true
+            ? orderDetails.pickupDetails!.address
+            : '');
+    final String? pickupPhone = orderDetails.pickupDetails?.phone;
 
     final double statusBarH = MediaQuery.of(context).padding.top;
     final double topShift = statusBarH * _progress;
@@ -680,9 +615,7 @@ class _OrderDetailsViewState extends State<_OrderDetailsView> {
                             ),
                             child: ClipOval(
                               child: Image.asset(
-                                widget.deliveryType?.toLowerCase() == 'food'
-                                    ? 'assets/images/food_plate_img.png'
-                                    : 'assets/images/vege_grocery_plate_img.png',
+                                'assets/images/vege_grocery_plate_img.png',
                                 width: 100,
                                 height: 100,
                                 fit: BoxFit.contain,
@@ -786,7 +719,6 @@ class _OrderDetailsViewState extends State<_OrderDetailsView> {
                   16.hS,
                   // Delivery address card
                   DeliveryAddressCardWidget(
-                    isVendor: isVendor,
                     pickupName: pickupName,
                     pickupAddress: pickupAddress,
                     pickupPhone: pickupPhone,
@@ -860,7 +792,7 @@ class _OrderDetailsViewState extends State<_OrderDetailsView> {
       ),
 
         // ── Sticky bottom area ─────────────────────────────────────────────
-        // AUTO-ASSIGN ORDER DETAILS (Vegetable Auto-assign & Food):
+        // AUTO-ASSIGN ORDER DETAILS
         //   PREPARING / PREPAIRING (not accepted, not released) → ACCEPT and RELEASE buttons
         //   DEL_ACCEPTED / ACCEPTED → inactive PICKED UP button
         //   READY_FOR_PICKUP       → active   PICKED UP button
@@ -998,9 +930,7 @@ class _OrderDetailsViewState extends State<_OrderDetailsView> {
                       size: 14, color: Color(0xFFCA8A04)),
                   const SizedBox(width: 6),
                   Text(
-                    widget.deliveryType?.toLowerCase() == 'food'
-                        ? 'Waiting for restaurant to mark order ready...'
-                        : 'Waiting for store to mark order ready...',
+                    'Waiting for store to mark order ready...',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey.shade600,

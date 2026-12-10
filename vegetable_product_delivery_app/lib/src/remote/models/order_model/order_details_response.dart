@@ -34,7 +34,6 @@ class OrderDetailsResponse {
 class OrderDetails {
   final int id;
   final String uuId;
-  final int? vendorId;
   final num totalAmount;
   final num grandTotal;
   final num platformCharges;
@@ -69,11 +68,6 @@ class OrderDetails {
   final String? storeAddress;
   final double? storeLatitude;
   final double? storeLongitude;
-  final String? restaurantName;
-  final String? restaurantAddress;
-  final double? restaurantLatitude;
-  final double? restaurantLongitude;
-  final String? restaurantPhone;
   final PickupDetails? pickupDetails;
   final DeliveryDetails? deliveryDetails;
   final List<Item> items;
@@ -82,7 +76,6 @@ class OrderDetails {
   OrderDetails({
     required this.id,
     required this.uuId,
-    this.vendorId,
     required this.totalAmount,
     required this.grandTotal,
     required this.platformCharges,
@@ -117,11 +110,6 @@ class OrderDetails {
     this.storeAddress,
     this.storeLatitude,
     this.storeLongitude,
-    this.restaurantName,
-    this.restaurantAddress,
-    this.restaurantLatitude,
-    this.restaurantLongitude,
-    this.restaurantPhone,
     this.pickupDetails,
     this.deliveryDetails,
     required this.items,
@@ -131,7 +119,6 @@ class OrderDetails {
   factory OrderDetails.fromJson(Map<String, dynamic> json) => OrderDetails(
     id: json["id"] ?? 0,
     uuId: json["uu_id"] ?? "",
-    vendorId: json["vendor_id"],
     totalAmount: json["total_amount"] ?? 0,
     grandTotal: json["grand_total"] ?? 0,
     platformCharges: json["platform_charges"] ?? 0,
@@ -166,11 +153,6 @@ class OrderDetails {
     storeAddress: json["store_address"]?.toString(),
     storeLatitude: (json["store_latitude"] as num?)?.toDouble(),
     storeLongitude: (json["store_longitude"] as num?)?.toDouble(),
-    restaurantName: json["restaurant_name"]?.toString(),
-    restaurantAddress: json["restaurant_address"]?.toString(),
-    restaurantLatitude: (json["restaurant_latitude"] as num?)?.toDouble(),
-    restaurantLongitude: (json["restaurant_longitude"] as num?)?.toDouble(),
-    restaurantPhone: json["restaurant_phone"]?.toString(),
     pickupDetails: json["pickup_details"] != null
         ? PickupDetails.fromJson(json["pickup_details"])
         : null,
@@ -188,7 +170,6 @@ class OrderDetails {
   Map<String, dynamic> toJson() => {
     "id": id,
     "uu_id": uuId,
-    "vendor_id": vendorId,
     "total_amount": totalAmount,
     "grand_total": grandTotal,
     "platform_charges": platformCharges,
@@ -223,11 +204,6 @@ class OrderDetails {
     "store_address": storeAddress,
     "store_latitude": storeLatitude,
     "store_longitude": storeLongitude,
-    "restaurant_name": restaurantName,
-    "restaurant_address": restaurantAddress,
-    "restaurant_latitude": restaurantLatitude,
-    "restaurant_longitude": restaurantLongitude,
-    "restaurant_phone": restaurantPhone,
     "pickup_details": pickupDetails?.toJson(),
     "delivery_details": deliveryDetails?.toJson(),
     "items": items.map((x) => x.toJson()).toList(),
@@ -327,7 +303,6 @@ class Item {
   final int quantity;
   final num price;
   final num totalPrice;
-  final List<AddonData> addonData;
 
   Item({
     required this.productId,
@@ -349,7 +324,6 @@ class Item {
     required this.quantity,
     required this.price,
     required this.totalPrice,
-    this.addonData = const [],
   });
 
   factory Item.fromJson(Map<String, dynamic> json) => Item(
@@ -372,9 +346,6 @@ class Item {
     quantity: json["quantity"] ?? 0,
     price: json["price"] ?? 0,
     totalPrice: json["total_price"] ?? 0,
-    addonData: (json["addon_data"] as List? ?? [])
-        .map((x) => AddonData.fromJson(x ?? {}))
-        .toList(),
   );
 
   String get displayName {
@@ -422,39 +393,6 @@ class Item {
     "quantity": quantity,
     "price": price,
     "total_price": totalPrice,
-    "addon_data": addonData.map((x) => x.toJson()).toList(),
-  };
-}
-
-class AddonData {
-  final int id;
-  final String uuId;
-  final String categoryTitle;
-  final String subCategoryTitle;
-  final num price;
-
-  AddonData({
-    required this.id,
-    required this.uuId,
-    required this.categoryTitle,
-    required this.subCategoryTitle,
-    required this.price,
-  });
-
-  factory AddonData.fromJson(Map<String, dynamic> json) => AddonData(
-    id: json["id"] ?? 0,
-    uuId: json["uu_id"] ?? "",
-    categoryTitle: json["category_title"] ?? "",
-    subCategoryTitle: json["sub_category_title"] ?? "",
-    price: json["price"] ?? 0,
-  );
-
-  Map<String, dynamic> toJson() => {
-    "id": id,
-    "uu_id": uuId,
-    "category_title": categoryTitle,
-    "sub_category_title": subCategoryTitle,
-    "price": price,
   };
 }
 

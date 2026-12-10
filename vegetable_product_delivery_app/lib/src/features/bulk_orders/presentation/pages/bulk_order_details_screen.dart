@@ -14,7 +14,7 @@ import 'package:vegetable_product_delivery_app/src/features/orders/presentation/
 import 'package:vegetable_product_delivery_app/src/features/orders/presentation/widgets/status_history_card.dart';
 import 'package:vegetable_product_delivery_app/src/features/widgets/snackbar_widget.dart';
 import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order_details_response.dart';
-import 'package:vegetable_product_delivery_app/src/remote/models/order_model/food_order_model/order_list_response.dart';
+import 'package:vegetable_product_delivery_app/src/remote/models/order_model/order.dart';
 import 'package:vegetable_product_delivery_app/src/routes/app_route_path.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -400,33 +400,15 @@ class _OrderDetailsViewState extends State<_OrderDetailsView> {
             ? fallbackOrder!.deliveryAddress
             : 'address_not_available'.tr());
 
-    final bool isVendor = orderDetails.vendorId != null;
-
-    final String? pickupName = isVendor
-        ? (orderDetails.restaurantName?.isNotEmpty == true
-            ? orderDetails.restaurantName
-            : orderDetails.pickupDetails?.name)
-        : (orderDetails.storeName?.isNotEmpty == true
-            ? orderDetails.storeName
-            : orderDetails.pickupDetails?.name);
-
-    final String pickupAddress = isVendor
-        ? (orderDetails.restaurantAddress?.isNotEmpty == true
-            ? orderDetails.restaurantAddress!
-            : (orderDetails.pickupDetails?.address.isNotEmpty == true
-                ? orderDetails.pickupDetails!.address
-                : ''))
-        : (orderDetails.storeAddress?.isNotEmpty == true
-            ? orderDetails.storeAddress!
-            : (orderDetails.pickupDetails?.address.isNotEmpty == true
-                ? orderDetails.pickupDetails!.address
-                : ''));
-
-    final String? pickupPhone = isVendor
-        ? (orderDetails.restaurantPhone?.isNotEmpty == true
-            ? orderDetails.restaurantPhone
-            : orderDetails.pickupDetails?.phone)
-        : orderDetails.pickupDetails?.phone;
+    final String? pickupName = orderDetails.storeName?.isNotEmpty == true
+        ? orderDetails.storeName
+        : orderDetails.pickupDetails?.name;
+    final String pickupAddress = orderDetails.storeAddress?.isNotEmpty == true
+        ? orderDetails.storeAddress!
+        : (orderDetails.pickupDetails?.address.isNotEmpty == true
+            ? orderDetails.pickupDetails!.address
+            : '');
+    final String? pickupPhone = orderDetails.pickupDetails?.phone;
 
     final double statusBarH = MediaQuery.of(context).padding.top;
     final double topShift = statusBarH * _progress;
@@ -589,7 +571,6 @@ class _OrderDetailsViewState extends State<_OrderDetailsView> {
                         final bool isAutoAssign = autoAssignMode == 'auto-assign';
 
                         return DeliveryAddressCardWidget(
-                          isVendor: isVendor,
                           pickupName: pickupName,
                           pickupAddress: pickupAddress,
                           pickupPhone: pickupPhone,

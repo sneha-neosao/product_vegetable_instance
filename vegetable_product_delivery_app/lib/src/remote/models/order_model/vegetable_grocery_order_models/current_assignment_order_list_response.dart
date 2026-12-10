@@ -1,5 +1,5 @@
 import 'dart:convert';
-import '../food_order_model/order_list_response.dart';
+import '../order.dart';
 
 class CurrentAssignmentOrderListResponse {
   final int status;

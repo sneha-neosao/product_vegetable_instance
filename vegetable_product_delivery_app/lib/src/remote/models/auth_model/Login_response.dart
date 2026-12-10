@@ -76,7 +76,6 @@ class DeliveryBoy {
   String? phone;
   String? email;
   String? vehicleType;
-  String? deliveryType;
   String? vehicleNumber;
   bool? isActive;
   bool? isAvailable;
@@ -89,7 +88,6 @@ class DeliveryBoy {
     required this.phone,
     required this.email,
     required this.vehicleType,
-    required this.deliveryType,
     required this.vehicleNumber,
     required this.isActive,
     required this.isAvailable,
@@ -108,7 +106,6 @@ class DeliveryBoy {
     phone: json["phone"] ?? "",
     email: json["email"] ?? "",
     vehicleType: json["vehicle_type"] ?? "",
-    deliveryType: json["delivery_type"] ?? "",
     vehicleNumber: json["vehicle_number"] ?? "",
     isActive: json["is_active"] ?? false,
     isAvailable: json["is_available"] ?? false,
@@ -122,7 +119,6 @@ class DeliveryBoy {
     "phone": phone,
     "email": email,
     "vehicle_type": vehicleType,
-    "delivery_type": deliveryType,
     "vehicle_number": vehicleNumber,
     "is_active": isActive,
     "is_available": isAvailable,
