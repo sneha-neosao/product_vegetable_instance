@@ -40,26 +40,23 @@ final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
   print('A bg message just showed up :  ${message.messageId}');
 }
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
 }
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ✅ Initialize Firebase safely with timeout
-  try {
-    await Firebase.initializeApp().timeout(const Duration(seconds: 3));
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-    NoficationService.initNotificationListener();
-  } catch (e) {
-    print("⚠️ Firebase initialization failed or timed out: $e");
-  }
+  await Firebase.initializeApp();
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  NoficationService.initNotificationListener();
 
   // ✅ Fetch FCM Token asynchronously without blocking app launch
   NoficationService.getToken().timeout(const Duration(seconds: 3)).then((token) {
