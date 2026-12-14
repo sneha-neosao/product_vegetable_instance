@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../widgets/shimmer_placeholder.dart';
 import '../../bloc/grocery_category/grocery_category_bloc.dart';
 import '../../bloc/grocery_category/grocery_category_event.dart';
 import '../../bloc/grocery_category/grocery_category_state.dart';
+
 import 'package:vegetable_product_app/remote/models/category_model/grocery_category_model.dart';
+
 import '../../../../routes/app_route_path.dart';
 import '../../../../core/utils/responsive_utils.dart';
 
@@ -45,8 +48,12 @@ class _Section2GroceriesState extends State<Section2Groceries> {
   void _triggerLoadMore() {
     if (widget.searchQuery.isNotEmpty) return;
     final state = context.read<GroceryCategoryBloc>().state;
-    if (state is GroceryCategoryLoaded && state.hasMore && !state.isLoadingMore) {
-      context.read<GroceryCategoryBloc>().add(const LoadMoreGroceryCategoriesEvent());
+    if (state is GroceryCategoryLoaded &&
+        state.hasMore &&
+        !state.isLoadingMore) {
+      context.read<GroceryCategoryBloc>().add(
+        const LoadMoreGroceryCategoriesEvent(),
+      );
     }
   }
 
@@ -54,7 +61,8 @@ class _Section2GroceriesState extends State<Section2Groceries> {
   Widget build(BuildContext context) {
     return BlocBuilder<GroceryCategoryBloc, GroceryCategoryState>(
       builder: (context, state) {
-        if (state is GroceryCategoryLoading || state is GroceryCategoryInitial) {
+        if (state is GroceryCategoryLoading ||
+            state is GroceryCategoryInitial) {
           return _buildShimmerLoading();
         }
 
@@ -69,9 +77,11 @@ class _Section2GroceriesState extends State<Section2Groceries> {
 
         if (widget.searchQuery.isNotEmpty) {
           items = items
-              .where((item) => (item.categoryName ?? '')
-                  .toLowerCase()
-                  .contains(widget.searchQuery.toLowerCase()))
+              .where(
+                (item) => (item.categoryName ?? '').toLowerCase().contains(
+                  widget.searchQuery.toLowerCase(),
+                ),
+              )
               .toList();
         }
 
@@ -80,9 +90,11 @@ class _Section2GroceriesState extends State<Section2Groceries> {
         }
 
         // Dynamic Main Category Name
-        final String sectionTitle = items.first.mainCategoryName ?? "Grocery & Vegetables";
-        final bool showShimmerCard = state is GroceryCategoryLoaded &&
-            (state.hasMore || state.isLoadingMore) &&
+        final String sectionTitle =
+            items.first.mainCategoryName ?? "Grocery & Vegetables";
+        final bool showShimmerCard =
+            state is GroceryCategoryLoaded &&
+            state.isLoadingMore &&
             widget.searchQuery.isEmpty;
 
         return Column(
@@ -100,87 +112,17 @@ class _Section2GroceriesState extends State<Section2Groceries> {
               ),
             ),
             SizedBox(height: 16.h),
-            SizedBox(
-              height: 170.h,
-              child: ListView.builder(
-                controller: _scrollController,
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: 12.w),
-                itemCount: items.length + (showShimmerCard ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index == items.length) {
-                    _triggerLoadMore();
-                    return const _SingleGroceryCategoryShimmerItem();
-                  }
-
-                  final cat = items[index];
-
-                  return GestureDetector(
-                    onTap: () {
-                      context.push(
-                        AppRoutePath.grocerySubCategory,
-                        extra: cat,
-                      );
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 110.w,
-                            height: 120.w,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12.w),
-                              color: Colors.white,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.08),
-                                  blurRadius: 5,
-                                  spreadRadius: 1,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: cat.categoryImage != null && cat.categoryImage!.isNotEmpty
-                                ? Image.network(
-                                    cat.categoryImage!,
-                                    fit: BoxFit.cover,
-                                    loadingBuilder: (context, child, progress) {
-                                      if (progress == null) return child;
-                                      return ShimmerPlaceholder.rounded(
-                                        height: 100.w,
-                                        width: 120.w,
-                                        borderRadius: 12.w,
-                                      );
-                                    },
-                                    errorBuilder: (context, error, stackTrace) => const Icon(
-                                      Icons.image,
-                                      color: Colors.grey,
-                                    ),
-                                  )
-                                : const Icon(Icons.image, color: Colors.grey),
-                          ),
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            width: 100.w,
-                            child: Text(
-                              cat.categoryName ?? '',
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black87,
-                              ),
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+            SingleChildScrollView(
+              controller: _scrollController,
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final cat in items) _buildCategoryItem(context, cat),
+                  if (showShimmerCard)
+                    const _SingleGroceryCategoryShimmerItem(),
+                ],
               ),
             ),
           ],
@@ -202,19 +144,81 @@ class _Section2GroceriesState extends State<Section2Groceries> {
           ),
         ),
         SizedBox(height: 16.h),
-        SizedBox(
-          height: 155.h,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: 12.w),
-            itemCount: 4,
-            physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) {
-              return const _SingleGroceryCategoryShimmerItem();
-            },
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 12.w),
+          physics: const NeverScrollableScrollPhysics(),
+          child: Row(
+            children: List.generate(
+              4,
+              (_) => const _SingleGroceryCategoryShimmerItem(),
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCategoryItem(BuildContext context, GroceryCategoryModel cat) {
+    return GestureDetector(
+      onTap: () {
+        context.push(AppRoutePath.grocerySubCategory, extra: cat);
+      },
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8.w),
+        child: Column(
+          children: [
+            Container(
+              width: 110.w,
+              height: 120.w,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.w),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 5,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: cat.categoryImage != null && cat.categoryImage!.isNotEmpty
+                  ? Image.network(
+                      cat.categoryImage!,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return ShimmerPlaceholder.rounded(
+                          height: 100.w,
+                          width: 120.w,
+                          borderRadius: 12.w,
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(Icons.image, color: Colors.grey),
+                    )
+                  : const Icon(Icons.image, color: Colors.grey),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: 100.w,
+              child: Text(
+                cat.categoryName ?? '',
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

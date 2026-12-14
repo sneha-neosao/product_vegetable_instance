@@ -1025,12 +1025,24 @@ class _GroceryProductCardState extends State<GroceryProductCard> {
                     ),
                   ),
 
-                  // Tag Badge (Top Left) - Only shown if tag is present from API
-                  if (widget.tags.isNotEmpty && (widget.tags.first.tagName ?? '').trim().isNotEmpty)
+                  if (widget.tags.isNotEmpty)
                     Positioned(
                       top: 0,
                       left: 0,
-                      child: _buildCompactTagBadge(widget.tags.first),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: widget.tags
+                            .where((tag) =>
+                                tag.tagName != null &&
+                                tag.tagName!.trim().isNotEmpty)
+                            .take(2)
+                            .map((tag) => Padding(
+                                  padding: EdgeInsets.only(bottom: 2.h),
+                                  child: _buildCompactTagBadge(tag),
+                                ))
+                            .toList(),
+                      ),
                     ),
 
                   // Wishlist Icon (Top Right)
