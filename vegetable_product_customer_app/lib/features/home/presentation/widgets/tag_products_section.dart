@@ -46,7 +46,7 @@ class TagProductsSection extends StatelessWidget {
               ),
               SizedBox(height: 12.h),
               _buildProducts(context, tag.products),
-              SizedBox(height: 22.h),
+              SizedBox(height: 16.h),
             ],
           ],
         );

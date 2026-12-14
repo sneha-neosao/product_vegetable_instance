@@ -1225,14 +1225,14 @@ class _HomeBody extends StatelessWidget {
         CategoryCards(searchQuery: searchQuery),
 
         if (showFoodSection) ...[
-          SizedBox(height: 22.h),
+          SizedBox(height: 16.h),
           Section1Mind(searchQuery: searchQuery),
         ],
 
         if (showGrocerySection) ...[
-          SizedBox(height: 24.h),
+          SizedBox(height: 16.h),
           Section2Groceries(searchQuery: searchQuery),
-          SizedBox(height: 22.h),
+          SizedBox(height: 16.h),
         ],
 
         const TagProductsSection(),
