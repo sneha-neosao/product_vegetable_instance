@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "446721074557",
-    "project_id": "nsdeliverysystem",
-    "storage_bucket": "nsdeliverysystem.firebasestorage.app"
+    "project_number": "984455562587",
+    "project_id": "veg-cartn",
+    "storage_bucket": "veg-cartn.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:446721074557:android:3b60dafb2945ff09975814",
+        "mobilesdk_app_id": "1:984455562587:android:7cce931062ae9a426f867e",
         "android_client_info": {
-          "package_name": "com.nsdelivery.customer"
+          "package_name": "com.vegcartn"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCnDpNfKwURpRhZu8dbywsb2sv-0QPNRU4"
+          "current_key": "AIzaSyB3wwRZKzSWTrT-IT9_G5oaR8eiariq4Qc"
         }
       ],
       "services": {
