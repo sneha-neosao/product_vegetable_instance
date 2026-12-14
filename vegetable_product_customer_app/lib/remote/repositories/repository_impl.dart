@@ -32,6 +32,7 @@ import '../models/category_model/grocery_category_model.dart';
 import '../models/category_model/homeTab_model.dart';
 import '../models/category_model/home_sections_response.dart';
 import '../models/category_model/mainCategory_model.dart';
+import '../models/category_model/tag_products_model.dart';
 import '../models/order_model/food_order_model.dart';
 import '../models/order_model/food_rating_model.dart';
 import '../models/order_model/order_model.dart';
@@ -68,6 +69,7 @@ import '../../features/food_category/data/domain/usecase/search_web_vendors_usec
 import '../../features/grocery_subCtegory/usecases/get_category_filters_usecase.dart';
 import '../../features/grocery_subCtegory/usecases/get_category_products_usecase.dart';
 import '../../features/grocery_subCtegory/usecases/homePage_usecase.dart';
+import '../../features/home/domain/usecase/get_tag_products_usecase.dart';
 import '../../features/home/domain/usecase/get_grocery_categories_usecase.dart';
 import '../../features/mainCetegories/domain/usecase/mainCategories_usecase.dart';
 import '../../features/orders/domain/usecase/food_order_usecases.dart';
@@ -116,6 +118,7 @@ abstract class Repository {
     double? longitude,
   });
   Future<Either<Failure, HomePageModel>> fetchHomePageData(HomePageParams params);
+  Future<Either<Failure, HomeTagProductsResponse>> fetchTagProducts(GetTagProductsParams params);
   Future<Either<Failure, CategoryProductsResponse>> fetchCategoryProducts(GetCategoryProductsParams params);
   Future<Either<Failure, CategoryFiltersResponse>> fetchCategoryFilters(GetCategoryFiltersParams params);
   Future<Either<Failure, List<SubCategoryModel>>> fetchSubCategoriesByCategory(String categorySlug);
@@ -449,6 +452,22 @@ class AuthRepositoryImpl implements Repository {
       final data = await remoteDataSource.fetchHomePageData(params);
       if (data.status == 200 || data.status == 201) return Right(data);
       return Left(ServerFailure(data.message ?? "Failed to fetch home page data"));
+    } catch (e) {
+      return Left(ServerFailure(_extractErrorMessage(e)));
+    }
+  }
+
+  @override
+  Future<Either<Failure, HomeTagProductsResponse>> fetchTagProducts(
+    GetTagProductsParams params,
+  ) async {
+    try {
+      final data = await remoteDataSource.fetchTagProducts(params);
+      if (data.status == 200) return Right(data);
+      if (data.status == 300) return Right(data);
+      return Left(ServerFailure(data.message.isNotEmpty
+          ? data.message
+          : "Failed to fetch tag-wise home products"));
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }

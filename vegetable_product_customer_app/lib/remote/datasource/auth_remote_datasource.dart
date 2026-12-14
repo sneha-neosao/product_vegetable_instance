@@ -28,6 +28,7 @@ import 'package:vegetable_product_app/remote/models/category_model/entity_catego
 import 'package:vegetable_product_app/remote/models/category_model/grocery_category_model.dart';
 import 'package:vegetable_product_app/remote/models/category_model/homeTab_model.dart';
 import 'package:vegetable_product_app/remote/models/category_model/home_sections_response.dart';
+import 'package:vegetable_product_app/remote/models/category_model/tag_products_model.dart';
 import 'package:vegetable_product_app/remote/models/category_model/mainCategory_model.dart';
 import 'package:vegetable_product_app/remote/models/checkout_model/checkout_model.dart';
 import 'package:vegetable_product_app/features/cart/domain/usecase/cart_usecases.dart';
@@ -67,6 +68,7 @@ import 'package:vegetable_product_app/features/food_category/data/domain/usecase
 import 'package:vegetable_product_app/features/grocery_subCtegory/usecases/get_category_filters_usecase.dart';
 import 'package:vegetable_product_app/features/grocery_subCtegory/usecases/get_category_products_usecase.dart';
 import 'package:vegetable_product_app/features/grocery_subCtegory/usecases/homePage_usecase.dart';
+import 'package:vegetable_product_app/features/home/domain/usecase/get_tag_products_usecase.dart';
 import 'package:vegetable_product_app/features/home/domain/usecase/get_grocery_categories_usecase.dart';
 import 'package:vegetable_product_app/features/mainCetegories/domain/usecase/mainCategories_usecase.dart';
 import 'package:vegetable_product_app/features/orders/domain/usecase/food_order_usecases.dart';
@@ -115,6 +117,7 @@ abstract class RemoteDataSource {
     double? longitude,
   });
   Future<HomePageModel> fetchHomePageData(HomePageParams params);
+  Future<HomeTagProductsResponse> fetchTagProducts(GetTagProductsParams params);
   Future<CategoryProductsResponse> fetchCategoryProducts(GetCategoryProductsParams params);
   Future<CategoryFiltersResponse> fetchCategoryFilters(GetCategoryFiltersParams params);
   Future<List<SubCategoryModel>> fetchSubCategoriesByCategory(String categorySlug);
@@ -398,6 +401,21 @@ class RemoteDataSourceImpl implements RemoteDataSource {
     );
     final response = await apiHelper.execute(method: Method.get, url: url);
     return HomePageModel.fromJson(response);
+  }
+
+  @override
+  Future<HomeTagProductsResponse> fetchTagProducts(
+    GetTagProductsParams params,
+  ) async {
+    final url = ApiUrl.homeTagProducts(
+      lat: params.lat,
+      lng: params.lng,
+      productsPerTag: params.productsPerTag,
+      tagSlug: params.tagSlug,
+      q: params.q,
+    );
+    final response = await apiHelper.execute(method: Method.get, url: url);
+    return HomeTagProductsResponse.fromJson(response);
   }
 
   @override

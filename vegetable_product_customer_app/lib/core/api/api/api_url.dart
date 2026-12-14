@@ -61,6 +61,24 @@ class ApiUrl {
     return url;
   }
 
+  static String homeTagProducts({
+    required double lat,
+    required double lng,
+    int productsPerTag = 10,
+    String? tagSlug,
+    String? q,
+  }) {
+    String url =
+        "$baseUrl/web/homepage/tag-products?lat=$lat&lng=$lng&products_per_tag=$productsPerTag";
+    if (tagSlug != null && tagSlug.isNotEmpty) {
+      url += "&tag_slug=${Uri.encodeQueryComponent(tagSlug)}";
+    }
+    if (q != null && q.isNotEmpty) {
+      url += "&q=${Uri.encodeQueryComponent(q)}";
+    }
+    return url;
+  }
+
   static String homeTabsList({
     required String mainCategorySlug,
     int page = 1,
@@ -98,6 +116,8 @@ class ApiUrl {
     String? categorySlug,
     String? subCategoryUuId,
     String? tagUuId,
+    String? tagSlug,
+    String? search,
     String? sortBy,
     int? page,
     int? limit,
@@ -114,6 +134,12 @@ class ApiUrl {
     }
     if (tagUuId != null && tagUuId.isNotEmpty) {
       url += "&tag_uu_id=$tagUuId";
+    }
+    if (tagSlug != null && tagSlug.isNotEmpty) {
+      url += "&tag_slug=${Uri.encodeQueryComponent(tagSlug)}";
+    }
+    if (search != null && search.isNotEmpty) {
+      url += "&search=${Uri.encodeQueryComponent(search)}";
     }
     if (sortBy != null && sortBy.isNotEmpty) {
       url += "&sort_by=$sortBy";

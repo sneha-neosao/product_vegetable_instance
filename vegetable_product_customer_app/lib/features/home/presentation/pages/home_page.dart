@@ -33,6 +33,8 @@ import '../../bloc/entity_category/entity_category_state.dart';
 import '../../bloc/grocery_category/grocery_category_bloc.dart';
 import '../../bloc/grocery_category/grocery_category_event.dart';
 import '../../bloc/grocery_category/grocery_category_state.dart';
+import '../../bloc/tag_products/tag_products_bloc.dart';
+import '../../bloc/tag_products/tag_products_event.dart';
 import '../../../cart/bloc/cart_bloc.dart';
 import '../../../cart/bloc/food_cart_bloc.dart';
 import '../../../cart/bloc/cart_event.dart';
@@ -47,6 +49,7 @@ import 'package:vegetable_product_app/features/address/domain/usecase/address_us
 import 'package:vegetable_product_app/features/address/presentation/widgets/swiggy_location_sheet.dart';
 import 'package:vegetable_product_app/features/profile/domain/usecase/profile_usecases.dart';
 import 'package:vegetable_product_app/core/usecase/usecase.dart';
+import '../widgets/tag_products_section.dart';
 
 class HomePage extends StatefulWidget {
   final bool fromCart;
@@ -820,6 +823,15 @@ class _HomePageState extends State<HomePage> {
         BlocListener<HomePageBloc, HomePageState>(
           listener: (context, state) {
             if (state is HomePageLoaded) {
+              final loc = locationService.locationNotifier.value;
+              final lat = loc?.lat ?? _lastFetchedLat;
+              final lng = loc?.lng ?? _lastFetchedLng;
+              if (lat != null && lng != null) {
+                context.read<HomeTagProductsBloc>().add(
+                  FetchHomeTagProductsEvent(lat: lat, lng: lng),
+                );
+              }
+
               // If area is serviceable, fetch the rest of the home sections
               context.read<EntityCategoryBloc>().add(const FetchEntityCategoriesEvent());
 
@@ -1222,6 +1234,8 @@ class _HomeBody extends StatelessWidget {
           Section2Groceries(searchQuery: searchQuery),
           SizedBox(height: 22.h),
         ],
+
+        const TagProductsSection(),
       ]
           .animate(interval: 50.ms)
           .fade(duration: 400.ms)

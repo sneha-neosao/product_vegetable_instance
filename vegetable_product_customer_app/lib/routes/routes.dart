@@ -9,6 +9,7 @@ import 'package:vegetable_product_app/features/grocery_category/presentation/gro
 import 'package:vegetable_product_app/features/grocery_category/bloc/home_tabs_bloc.dart';
 import 'package:vegetable_product_app/features/home/presentation/pages/home_page.dart';
 import 'package:vegetable_product_app/features/slpash/presentation/page/splash_screen.dart';
+
 import '../features/search/presentation/pages/combined_search_page.dart';
 import '../features/search/bloc/search_bloc.dart';
 import '../features/food_category/bloc/food_search/food_search_bloc.dart';
@@ -16,16 +17,19 @@ import '../features/mainCetegories/bloc/mainCategories_bloc.dart';
 import '../features/mainCetegories/bloc/mainCategories_state.dart';
 import '../config/injector_conf.dart';
 import '../features/profile/presentation/page/raise_general_complaint_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+
 import '../features/food_category/bloc/vendor_banner/vendor_banner_bloc.dart';
 import '../features/food_category/bloc/vendor_banner/vendor_banner_event.dart';
 import '../features/food_category/bloc/vendor_entity_category/vendor_entity_category_bloc.dart';
 import '../features/food_category/bloc/vendor_entity_category/vendor_entity_category_event.dart';
 import '../features/home/bloc/entity_category/entity_category_bloc.dart';
 import '../features/home/bloc/grocery_category/grocery_category_bloc.dart';
+import '../features/home/bloc/tag_products/tag_products_bloc.dart';
 import '../features/food_category/bloc/vendor_home_section/vendor_home_section_bloc.dart';
 import '../features/food_category/bloc/vendor_home_section/vendor_home_section_event.dart';
 import '../features/food_category/presentation/recommended_foods_page.dart';
@@ -80,7 +84,8 @@ import '../features/wallet/presentation/pages/wallet_page.dart';
 import '../features/cart/data/cart_data.dart';
 
 class AppRoutes {
-  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
   static String initialRoute = AppRoutePath.login;
   late final GoRouter router;
 
@@ -119,27 +124,23 @@ class AppRoutes {
                 BlocProvider<GroceryCategoryBloc>.value(
                   value: getIt<GroceryCategoryBloc>(),
                 ),
-                BlocProvider<HomePageBloc>.value(
-                  value: getIt<HomePageBloc>(),
+                BlocProvider<HomeTagProductsBloc>(
+                  create: (_) => getIt<HomeTagProductsBloc>(),
                 ),
+                BlocProvider<HomePageBloc>.value(value: getIt<HomePageBloc>()),
                 BlocProvider<CategoryProductsBloc>(
                   create: (_) => getIt<CategoryProductsBloc>(),
                 ),
-                BlocProvider(
-                  create: (_) => getIt<VendorBannerBloc>(),
-                ),
-                BlocProvider(
-                  create: (_) => getIt<VendorEntityCategoryBloc>(),
-                ),
-                BlocProvider(
-                  create: (_) => getIt<VendorHomeSectionBloc>(),
-                ),
+                BlocProvider(create: (_) => getIt<VendorBannerBloc>()),
+                BlocProvider(create: (_) => getIt<VendorEntityCategoryBloc>()),
+                BlocProvider(create: (_) => getIt<VendorHomeSectionBloc>()),
               ],
               child: HomePage(fromCart: fromCart, isFood: isFood),
             ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
             transitionDuration: const Duration(milliseconds: 140),
           );
         },
@@ -163,9 +164,7 @@ class AppRoutes {
             key: state.pageKey,
             child: MultiBlocProvider(
               providers: [
-                BlocProvider<SearchBloc>.value(
-                  value: getIt<SearchBloc>(),
-                ),
+                BlocProvider<SearchBloc>.value(value: getIt<SearchBloc>()),
                 BlocProvider<FoodSearchBloc>(
                   create: (_) => getIt<FoodSearchBloc>(),
                 ),
@@ -175,9 +174,10 @@ class AppRoutes {
               ],
               child: CombinedSearchPage(initialIsFood: isFood),
             ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
             transitionDuration: const Duration(milliseconds: 140),
           );
         },
@@ -210,12 +210,8 @@ class AppRoutes {
         builder: (context, state) => _safe(
           MultiBlocProvider(
             providers: [
-              BlocProvider(
-                create: (_) => getIt<SendOtpBloc>(),
-              ),
-              BlocProvider(
-                create: (_) => getIt<AuthInitiateBloc>(),
-              ),
+              BlocProvider(create: (_) => getIt<SendOtpBloc>()),
+              BlocProvider(create: (_) => getIt<AuthInitiateBloc>()),
             ],
             child: const LoginScreen(),
           ),
@@ -228,12 +224,8 @@ class AppRoutes {
           return _safe(
             MultiBlocProvider(
               providers: [
-                BlocProvider(
-                  create: (_) => getIt<RegiVerifyOtpBloc>(),
-                ),
-                BlocProvider(
-                  create: (_) => getIt<RegisterBloc>(),
-                ),
+                BlocProvider(create: (_) => getIt<RegiVerifyOtpBloc>()),
+                BlocProvider(create: (_) => getIt<RegisterBloc>()),
               ],
               child: RegiverifyOtp(
                 name: extra['name'] as String? ?? '',
@@ -281,15 +273,9 @@ class AppRoutes {
           return _safe(
             MultiBlocProvider(
               providers: [
-                BlocProvider(
-                  create: (_) => getIt<AuthVerifyBloc>(),
-                ),
-                BlocProvider(
-                  create: (_) => getIt<VerifyOtpBloc>(),
-                ),
-                BlocProvider(
-                  create: (_) => getIt<SendOtpBloc>(),
-                ),
+                BlocProvider(create: (_) => getIt<AuthVerifyBloc>()),
+                BlocProvider(create: (_) => getIt<VerifyOtpBloc>()),
+                BlocProvider(create: (_) => getIt<SendOtpBloc>()),
               ],
               child: LoginVerifyOtpScreen(
                 mobile: mobile,
@@ -327,9 +313,10 @@ class AppRoutes {
                 initialImagePath: extra['imagePath'] as String?,
               ),
             ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
             transitionDuration: const Duration(milliseconds: 140),
           );
         },
@@ -353,9 +340,10 @@ class AppRoutes {
           return CustomTransitionPage(
             key: state.pageKey,
             child: child,
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
             transitionDuration: const Duration(milliseconds: 140),
           );
         },
@@ -434,9 +422,7 @@ class AppRoutes {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           final items = extra['items'] as List<HomeSectionVendorItem>? ?? [];
           final title = extra['title'] as String? ?? 'Recommended Foods';
-          return _safe(
-            RecommendedFoodsPage(items: items, title: title),
-          );
+          return _safe(RecommendedFoodsPage(items: items, title: title));
         },
       ),
       GoRoute(
@@ -458,16 +444,24 @@ class AppRoutes {
           if (mainCategorySlug == null || mainCategorySlug.isEmpty) {
             final mainCatState = getIt<MainCategoriesBloc>().state;
             if (mainCatState is MainCategoriesLoaded) {
-              final activeCategories = (mainCatState.data.data ?? []).where((c) => c.isActive).toList();
+              final activeCategories = (mainCatState.data.data ?? [])
+                  .where((c) => c.isActive)
+                  .toList();
               for (final c in activeCategories) {
                 final s = c.slug.toLowerCase();
                 final n = c.mainCategoryName.toLowerCase();
-                if (s.contains('veg') || s.contains('grocery') || s.contains('mart') || n.contains('veg') || n.contains('grocery') || n.contains('mart')) {
+                if (s.contains('veg') ||
+                    s.contains('grocery') ||
+                    s.contains('mart') ||
+                    n.contains('veg') ||
+                    n.contains('grocery') ||
+                    n.contains('mart')) {
                   mainCategorySlug = c.slug;
                   break;
                 }
               }
-              if ((mainCategorySlug == null || mainCategorySlug.isEmpty) && activeCategories.isNotEmpty) {
+              if ((mainCategorySlug == null || mainCategorySlug.isEmpty) &&
+                  activeCategories.isNotEmpty) {
                 mainCategorySlug = activeCategories.first.slug;
               }
             }
@@ -522,7 +516,8 @@ class AppRoutes {
             category = CategoryModel(slug: state.extra as String);
           }
 
-          final cat = category ??
+          final cat =
+              category ??
               CategoryModel(
                 slug: 'fruits-and-vegetables',
                 categoryName: 'Categories',
@@ -544,14 +539,13 @@ class AppRoutes {
                       resetFilters: true,
                     ),
                   ),
-                child: GrocerySubCategoryProductsPage(
-                  category: cat,
-                ),
+                child: GrocerySubCategoryProductsPage(category: cat),
               ),
             ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
             transitionDuration: const Duration(milliseconds: 300),
           );
         },
@@ -579,10 +573,8 @@ class AppRoutes {
       ),
       GoRoute(
         path: AppRoutePath.selectLocation,
-        builder: (context, state) => _safe(
-          const SelectLocationPage(),
-          backgroundColor: Colors.white,
-        ),
+        builder: (context, state) =>
+            _safe(const SelectLocationPage(), backgroundColor: Colors.white),
       ),
       GoRoute(
         path: AppRoutePath.mapLocation,
@@ -689,18 +681,28 @@ class AppRoutes {
               ),
               backgroundColor: Colors.transparent,
             ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(
-                opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.05),
-                    end: Offset.zero,
-                  ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-                  child: child,
-                ),
-              );
-            },
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(
+                    opacity: CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOut,
+                    ),
+                    child: SlideTransition(
+                      position:
+                          Tween<Offset>(
+                            begin: const Offset(0, 0.05),
+                            end: Offset.zero,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutCubic,
+                            ),
+                          ),
+                      child: child,
+                    ),
+                  );
+                },
           );
         },
       ),
@@ -741,9 +743,7 @@ class AppRoutes {
       ),
       GoRoute(
         path: AppRoutePath.ordersList,
-        builder: (context, state) => _safe(
-          const OrdersListPage(),
-        ),
+        builder: (context, state) => _safe(const OrdersListPage()),
       ),
       GoRoute(
         path: AppRoutePath.orderDetails,
@@ -758,16 +758,12 @@ class AppRoutes {
             orderId = extra as String? ?? '';
             isFood = false;
           }
-          return _safe(
-            OrderDetailsPage(orderId: orderId, isFood: isFood),
-          );
+          return _safe(OrderDetailsPage(orderId: orderId, isFood: isFood));
         },
       ),
       GoRoute(
         path: AppRoutePath.wishlist,
-        builder: (context, state) => _safe(
-          const WishlistPage(),
-        ),
+        builder: (context, state) => _safe(const WishlistPage()),
       ),
       GoRoute(
         path: AppRoutePath.ratingScreen,
@@ -784,23 +780,18 @@ class AppRoutes {
       ),
       GoRoute(
         path: AppRoutePath.orderHistory,
-        builder: (context, state) => _safe(
-          const PageLoadingWrapper(child: OrderHistoryPage()),
-        ),
+        builder: (context, state) =>
+            _safe(const PageLoadingWrapper(child: OrderHistoryPage())),
       ),
       GoRoute(
         path: AppRoutePath.wallet,
-        builder: (context, state) => _safe(
-          const WalletPage(),
-          backgroundColor: Colors.white,
-        ),
+        builder: (context, state) =>
+            _safe(const WalletPage(), backgroundColor: Colors.white),
       ),
       GoRoute(
         path: AppRoutePath.helpAndSupport,
-        builder: (context, state) => _safe(
-          const HelpSupportScreen(),
-          backgroundColor: Colors.white,
-        ),
+        builder: (context, state) =>
+            _safe(const HelpSupportScreen(), backgroundColor: Colors.white),
       ),
       GoRoute(
         path: AppRoutePath.raiseOrderComplaint,
@@ -851,9 +842,7 @@ class AppRoutes {
         builder: (context, state) => _safe(
           BlocProvider(
             create: (context) => getIt<CmsPageBloc>(),
-            child: const CmsPageScreen(
-              pageKey: 'terms',
-            ),
+            child: const CmsPageScreen(pageKey: 'terms'),
           ),
           backgroundColor: Colors.white,
         ),
@@ -866,11 +855,7 @@ class AppRoutes {
       builder: (context) {
         return Container(
           color: backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
-          child: SafeArea(
-            top: false,
-            bottom: true,
-            child: child,
-          ),
+          child: SafeArea(top: false, bottom: true, child: child),
         );
       },
     );

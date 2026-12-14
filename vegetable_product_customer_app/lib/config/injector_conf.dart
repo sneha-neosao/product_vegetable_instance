@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+
 import '../core/api/api/api_helper.dart';
 import '../core/api/api/api_interceptor.dart';
 import '../core/connectivity/connectivity_bloc.dart';
@@ -70,8 +71,10 @@ import '../features/profile/bloc/support/support_ticket_reopen_bloc.dart';
 import '../features/profile/bloc/support/support_ticket_close_bloc.dart';
 import '../features/home/bloc/entity_category/entity_category_bloc.dart';
 import '../features/home/bloc/grocery_category/grocery_category_bloc.dart';
+import '../features/home/bloc/tag_products/tag_products_bloc.dart';
 import '../features/home/domain/usecase/get_entity_categories_usecase.dart';
 import '../features/home/domain/usecase/get_grocery_categories_usecase.dart';
+import '../features/home/domain/usecase/get_tag_products_usecase.dart';
 import '../features/mainCetegories/bloc/mainCategories_bloc.dart';
 import '../features/mainCetegories/domain/usecase/mainCategories_usecase.dart';
 import '../features/orders/bloc/food_order_bloc.dart';
@@ -114,9 +117,15 @@ void configureDependencies() {
       cashfreeService: getIt<CashfreeService>(),
     ),
   );
-  getIt.registerLazySingleton<CashfreePaymentService>(() => CashfreePaymentService());
-  getIt.registerLazySingleton<PhonePePaymentService>(() => PhonePePaymentService.instance);
-  getIt.registerLazySingleton<PaymentOrchestratorService>(() => PaymentOrchestratorService.instance);
+  getIt.registerLazySingleton<CashfreePaymentService>(
+    () => CashfreePaymentService(),
+  );
+  getIt.registerLazySingleton<PhonePePaymentService>(
+    () => PhonePePaymentService.instance,
+  );
+  getIt.registerLazySingleton<PaymentOrchestratorService>(
+    () => PaymentOrchestratorService.instance,
+  );
   getIt.registerLazySingleton<FirebaseAuthService>(() => FirebaseAuthService());
 
   /// SINGLE CENTRAL DATASOURCE
@@ -159,19 +168,29 @@ void configureDependencies() {
   // Home Page
   getIt.registerLazySingleton(() => HomePageUseCase(getIt<Repository>()));
   getIt.registerLazySingleton(() => HomePageBloc(getIt()));
+  getIt.registerLazySingleton(() => GetTagProductsUseCase(getIt<Repository>()));
+  getIt.registerFactory(() => HomeTagProductsBloc(getIt()));
 
   // Home Tabs
   getIt.registerLazySingleton(() => GetHomeTabsUseCase(getIt<Repository>()));
   getIt.registerFactory(() => HomeTabsBloc(getIt()));
 
   // Home Sections
-  getIt.registerLazySingleton(() => GetHomeSectionsUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => GetHomeSectionsUseCase(getIt<Repository>()),
+  );
   getIt.registerFactory(() => HomeSectionsBloc(getIt()));
 
   // Category Products
-  getIt.registerLazySingleton(() => GetCategoryProductsUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => GetCategoryFiltersUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => GetSubCategoriesByCategoryUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => GetCategoryProductsUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GetCategoryFiltersUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GetSubCategoriesByCategoryUseCase(getIt<Repository>()),
+  );
   getIt.registerFactory(
     () => CategoryProductsBloc(
       getCategoryProductsUseCase: getIt(),
@@ -185,20 +204,36 @@ void configureDependencies() {
   getIt.registerLazySingleton(() => SearchBloc(searchProductsUseCase: getIt()));
 
   // Entity Categories
-  getIt.registerLazySingleton(() => GetEntityCategoriesUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => EntityCategoryBloc(getEntityCategoriesUseCase: getIt()));
+  getIt.registerLazySingleton(
+    () => GetEntityCategoriesUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => EntityCategoryBloc(getEntityCategoriesUseCase: getIt()),
+  );
 
   // Grocery Categories
-  getIt.registerLazySingleton(() => GetGroceryCategoriesUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => GroceryCategoryBloc(getGroceryCategoriesUseCase: getIt()));
+  getIt.registerLazySingleton(
+    () => GetGroceryCategoriesUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GroceryCategoryBloc(getGroceryCategoriesUseCase: getIt()),
+  );
 
   // Vendor Banners
-  getIt.registerLazySingleton(() => GetVendorBannersUseCase(getIt<Repository>()));
-  getIt.registerFactory(() => VendorBannerBloc(getVendorBannersUseCase: getIt()));
+  getIt.registerLazySingleton(
+    () => GetVendorBannersUseCase(getIt<Repository>()),
+  );
+  getIt.registerFactory(
+    () => VendorBannerBloc(getVendorBannersUseCase: getIt()),
+  );
 
   // Vendor Entity Category
-  getIt.registerLazySingleton(() => GetVendorEntityCategoriesUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => GetVendorEntityCategoryFiltersUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => GetVendorEntityCategoriesUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GetVendorEntityCategoryFiltersUseCase(getIt<Repository>()),
+  );
   getIt.registerFactory(
     () => VendorEntityCategoryBloc(
       getVendorEntityCategoriesUseCase: getIt(),
@@ -207,8 +242,12 @@ void configureDependencies() {
   );
 
   // Vendor Home Section
-  getIt.registerLazySingleton(() => GetVendorHomeSectionsUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => GetVendorHomeSectionFiltersUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => GetVendorHomeSectionsUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GetVendorHomeSectionFiltersUseCase(getIt<Repository>()),
+  );
   getIt.registerFactory(
     () => VendorHomeSectionBloc(
       getVendorHomeSectionsUseCase: getIt(),
@@ -233,7 +272,9 @@ void configureDependencies() {
   );
 
   // Restaurant Details
-  getIt.registerFactory(() => RestaurantDetailsBloc(repository: getIt<Repository>()));
+  getIt.registerFactory(
+    () => RestaurantDetailsBloc(repository: getIt<Repository>()),
+  );
 
   // Product Details
   getIt.registerLazySingleton(() => ProductDetailsUseCase(getIt<Repository>()));
@@ -255,7 +296,9 @@ void configureDependencies() {
 
   // Places
   getIt.registerLazySingleton(() => SearchPlacesUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => GetPlaceDetailsUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => GetPlaceDetailsUseCase(getIt<Repository>()),
+  );
   getIt.registerFactory(
     () => PlacesBloc(
       searchPlacesUseCase: getIt(),
@@ -268,13 +311,19 @@ void configureDependencies() {
   getIt.registerLazySingleton(() => GetCartListUseCase(getIt<Repository>()));
   getIt.registerLazySingleton(() => UpdateCartUseCase(getIt<Repository>()));
   getIt.registerLazySingleton(() => ClearCartUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => ValidateAddressUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => ValidateAddressUseCase(getIt<Repository>()),
+  );
   getIt.registerLazySingleton(() => RemoveCartItemUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => GetAvailableCouponsUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => GetAvailableCouponsUseCase(getIt<Repository>()),
+  );
   getIt.registerLazySingleton(() => ApplyCouponUseCase(getIt<Repository>()));
   getIt.registerLazySingleton(() => RemoveCouponUseCase(getIt<Repository>()));
   getIt.registerLazySingleton(() => ValidateCouponUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => CalculateFoodOrderTotalsUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => CalculateFoodOrderTotalsUseCase(getIt<Repository>()),
+  );
 
   getIt.registerLazySingleton(
     () => CartBloc(
@@ -312,14 +361,24 @@ void configureDependencies() {
   getIt.registerFactory(() => CheckoutBloc(repository: getIt<Repository>()));
 
   // Grocery Orders
-  getIt.registerFactory(() => GroceryOrderBloc(repository: getIt<Repository>()));
+  getIt.registerFactory(
+    () => GroceryOrderBloc(repository: getIt<Repository>()),
+  );
 
   // Food Orders
-  getIt.registerLazySingleton(() => GetFoodOrdersListUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => GetFoodOrderDetailsUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => GetFoodOrdersListUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GetFoodOrderDetailsUseCase(getIt<Repository>()),
+  );
   getIt.registerLazySingleton(() => PlaceFoodOrderUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => CancelFoodOrderUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => GetAvailableFoodCouponsUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => CancelFoodOrderUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GetAvailableFoodCouponsUseCase(getIt<Repository>()),
+  );
 
   getIt.registerFactory(
     () => FoodOrderBloc(
@@ -331,10 +390,18 @@ void configureDependencies() {
   );
 
   // Food Rating
-  getIt.registerLazySingleton(() => SubmitFoodVendorRatingUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => SubmitFoodItemRatingsUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => SubmitFoodDeliveryRatingUseCase(getIt<Repository>()));
-  getIt.registerLazySingleton(() => FetchFoodOrderRatingsUseCase(getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => SubmitFoodVendorRatingUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => SubmitFoodItemRatingsUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => SubmitFoodDeliveryRatingUseCase(getIt<Repository>()),
+  );
+  getIt.registerLazySingleton(
+    () => FetchFoodOrderRatingsUseCase(getIt<Repository>()),
+  );
 
   getIt.registerFactory(
     () => FoodRatingBloc(
@@ -347,19 +414,17 @@ void configureDependencies() {
 
   // Order Rating
   getIt.registerLazySingleton(
-    () => SubmitOrderRatingUseCase(
-      getIt<Repository>(),
-    ),
+    () => SubmitOrderRatingUseCase(getIt<Repository>()),
   );
 
   getIt.registerFactory(
-    () => OrderRatingBloc(
-      submitOrderRatingUseCase: getIt(),
-    ),
+    () => OrderRatingBloc(submitOrderRatingUseCase: getIt()),
   );
 
   // Wishlist
-  getIt.registerLazySingleton(() => WishlistBloc(repository: getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => WishlistBloc(repository: getIt<Repository>()),
+  );
 
   // Profile
   getIt.registerLazySingleton(() => GetProfileUseCase(getIt<Repository>()));
@@ -379,24 +444,54 @@ void configureDependencies() {
   getIt.registerFactory(() => CmsPageBloc(getCmsPageUseCase: getIt()));
 
   // Support
-  getIt.registerLazySingleton(() => GetSupportCategoriesUseCase(getIt<Repository>()));
-  getIt.registerFactory(() => SupportCategoriesBloc(getSupportCategoriesUseCase: getIt()));
-  getIt.registerLazySingleton(() => CreateSupportTicketUseCase(getIt<Repository>()));
-  getIt.registerFactory(() => CreateSupportTicketBloc(createSupportTicketUseCase: getIt()));
-  getIt.registerLazySingleton(() => GetSupportTicketsUseCase(getIt<Repository>()));
-  getIt.registerFactory(() => SupportTicketsBloc(getSupportTicketsUseCase: getIt()));
-  getIt.registerLazySingleton(() => GetSupportTicketDetailsUseCase(getIt<Repository>()));
-  getIt.registerFactory(() => SupportTicketDetailsBloc(getSupportTicketDetailsUseCase: getIt()));
-  getIt.registerLazySingleton(() => ReplyToSupportTicketUseCase(getIt<Repository>()));
-  getIt.registerFactory(() => SupportTicketReplyBloc(replyToSupportTicketUseCase: getIt()));
-  getIt.registerLazySingleton(() => ReopenSupportTicketUseCase(getIt<Repository>()));
-  getIt.registerFactory(() => SupportTicketReopenBloc(reopenSupportTicketUseCase: getIt()));
-  getIt.registerLazySingleton(() => CloseSupportTicketUseCase(getIt<Repository>()));
-  getIt.registerFactory(() => SupportTicketCloseBloc(closeSupportTicketUseCase: getIt()));
+  getIt.registerLazySingleton(
+    () => GetSupportCategoriesUseCase(getIt<Repository>()),
+  );
+  getIt.registerFactory(
+    () => SupportCategoriesBloc(getSupportCategoriesUseCase: getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => CreateSupportTicketUseCase(getIt<Repository>()),
+  );
+  getIt.registerFactory(
+    () => CreateSupportTicketBloc(createSupportTicketUseCase: getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => GetSupportTicketsUseCase(getIt<Repository>()),
+  );
+  getIt.registerFactory(
+    () => SupportTicketsBloc(getSupportTicketsUseCase: getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => GetSupportTicketDetailsUseCase(getIt<Repository>()),
+  );
+  getIt.registerFactory(
+    () => SupportTicketDetailsBloc(getSupportTicketDetailsUseCase: getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => ReplyToSupportTicketUseCase(getIt<Repository>()),
+  );
+  getIt.registerFactory(
+    () => SupportTicketReplyBloc(replyToSupportTicketUseCase: getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => ReopenSupportTicketUseCase(getIt<Repository>()),
+  );
+  getIt.registerFactory(
+    () => SupportTicketReopenBloc(reopenSupportTicketUseCase: getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => CloseSupportTicketUseCase(getIt<Repository>()),
+  );
+  getIt.registerFactory(
+    () => SupportTicketCloseBloc(closeSupportTicketUseCase: getIt()),
+  );
 
   // Connectivity
   getIt.registerLazySingleton<ConnectivityBloc>(() => ConnectivityBloc());
 
   // Wallet
-  getIt.registerLazySingleton(() => WalletBloc(repository: getIt<Repository>()));
+  getIt.registerLazySingleton(
+    () => WalletBloc(repository: getIt<Repository>()),
+  );
 }
