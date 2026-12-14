@@ -5,10 +5,10 @@ class ApiUrl {
   const ApiUrl._();
 
   // static String baseUrl = 'https://myvegizapis.neosao.co.in/api/v1';
-  static String baseUrl = 'https://delvapis.neosao.co.in/api/v1';
+  static String baseUrl = 'https://vegedelivery.neosao.co.in/api/v1';
   // static String baseUrl = 'https://delvbackend.neosao.co.in/api/v1';
 
-  static String networkChecker = 'https://delvapis.neosao.co.in';
+  static String networkChecker = 'https://vegedelivery.neosao.co.in/';
   // static String networkChecker = 'https://delvbackend.neosao.co.in';
 
   // static String baseUrl = 'http://192.168.1.83:8000/api/v1';
