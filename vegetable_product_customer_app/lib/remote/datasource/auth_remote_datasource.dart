@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:vegetable_product_app/core/api/api/api_helper.dart';
@@ -30,6 +31,7 @@ import 'package:vegetable_product_app/remote/models/category_model/homeTab_model
 import 'package:vegetable_product_app/remote/models/category_model/home_sections_response.dart';
 import 'package:vegetable_product_app/remote/models/category_model/tag_products_model.dart';
 import 'package:vegetable_product_app/remote/models/category_model/mainCategory_model.dart';
+import 'package:vegetable_product_app/remote/models/category_model/slider_model.dart';
 import 'package:vegetable_product_app/remote/models/checkout_model/checkout_model.dart';
 import 'package:vegetable_product_app/features/cart/domain/usecase/cart_usecases.dart';
 import 'package:vegetable_product_app/remote/models/support_model/support_ticket_details_model.dart';
@@ -69,6 +71,7 @@ import 'package:vegetable_product_app/features/grocery_subCtegory/usecases/get_c
 import 'package:vegetable_product_app/features/grocery_subCtegory/usecases/get_category_products_usecase.dart';
 import 'package:vegetable_product_app/features/grocery_subCtegory/usecases/homePage_usecase.dart';
 import 'package:vegetable_product_app/features/home/domain/usecase/get_tag_products_usecase.dart';
+import 'package:vegetable_product_app/features/home/domain/usecase/get_sliders_usecase.dart';
 import 'package:vegetable_product_app/features/home/domain/usecase/get_grocery_categories_usecase.dart';
 import 'package:vegetable_product_app/features/mainCetegories/domain/usecase/mainCategories_usecase.dart';
 import 'package:vegetable_product_app/features/orders/domain/usecase/food_order_usecases.dart';
@@ -97,8 +100,12 @@ abstract class RemoteDataSource {
   Future<MainCategoryModel> getMainCategories(MainCategoriesParams params);
 
   // --- Home & Grocery Categories ---
-  Future<EntityCategoryResponse> fetchEntityCategories(GetEntityCategoriesParams params);
-  Future<GroceryCategoryResponse> fetchGroceryCategories(GetGroceryCategoriesParams params);
+  Future<EntityCategoryResponse> fetchEntityCategories(
+    GetEntityCategoriesParams params,
+  );
+  Future<GroceryCategoryResponse> fetchGroceryCategories(
+    GetGroceryCategoriesParams params,
+  );
 
   // --- Grocery SubCategory / HomePage / Products ---
   Future<HomeTabsResponse> fetchHomeTabs({
@@ -117,25 +124,52 @@ abstract class RemoteDataSource {
     double? longitude,
   });
   Future<HomePageModel> fetchHomePageData(HomePageParams params);
+  Future<SliderListResponse> fetchSliders(GetSlidersParams params);
   Future<HomeTagProductsResponse> fetchTagProducts(GetTagProductsParams params);
-  Future<CategoryProductsResponse> fetchCategoryProducts(GetCategoryProductsParams params);
-  Future<CategoryFiltersResponse> fetchCategoryFilters(GetCategoryFiltersParams params);
-  Future<List<SubCategoryModel>> fetchSubCategoriesByCategory(String categorySlug);
+  Future<CategoryProductsResponse> fetchCategoryProducts(
+    GetCategoryProductsParams params,
+  );
+  Future<CategoryFiltersResponse> fetchCategoryFilters(
+    GetCategoryFiltersParams params,
+  );
+  Future<List<SubCategoryModel>> fetchSubCategoriesByCategory(
+    String categorySlug,
+  );
 
   // --- Food Category / Vendors ---
-  Future<VendorBannerListResponse> fetchVendorBanners(GetVendorBannersParams params);
-  Future<VendorEntityCategoryResponse> fetchVendorEntityCategories(GetVendorEntityCategoriesParams params);
-  Future<VendorEntityCategoryFilterResponse> fetchVendorEntityCategoryFilters(NoParams params);
-  Future<VendorHomeSectionResponse> fetchVendorHomeSections(GetVendorHomeSectionsParams params);
-  Future<VendorHomeSectionFiltersResponse> fetchVendorHomeSectionFilters(NoParams params);
-  Future<WebVendorSearchResponse> searchWebVendors(SearchWebVendorsParams params);
-  Future<FoodSearchResponseModel> searchFoodAndRestaurants(FoodSearchParams params);
+  Future<VendorBannerListResponse> fetchVendorBanners(
+    GetVendorBannersParams params,
+  );
+  Future<VendorEntityCategoryResponse> fetchVendorEntityCategories(
+    GetVendorEntityCategoriesParams params,
+  );
+  Future<VendorEntityCategoryFilterResponse> fetchVendorEntityCategoryFilters(
+    NoParams params,
+  );
+  Future<VendorHomeSectionResponse> fetchVendorHomeSections(
+    GetVendorHomeSectionsParams params,
+  );
+  Future<VendorHomeSectionFiltersResponse> fetchVendorHomeSectionFilters(
+    NoParams params,
+  );
+  Future<WebVendorSearchResponse> searchWebVendors(
+    SearchWebVendorsParams params,
+  );
+  Future<FoodSearchResponseModel> searchFoodAndRestaurants(
+    FoodSearchParams params,
+  );
 
   // --- Restaurant Details ---
   Future<VendorListResponse> fetchVendorList(GetVendorListParams params);
-  Future<VendorDetailsResponse> fetchVendorDetails(GetVendorDetailsParams params);
-  Future<VendorItemDetailsResponse> fetchVendorItemDetails(GetVendorItemDetailsParams params);
-  Future<VendorFiltersResponse> fetchVendorFilters(GetVendorFiltersParams params);
+  Future<VendorDetailsResponse> fetchVendorDetails(
+    GetVendorDetailsParams params,
+  );
+  Future<VendorItemDetailsResponse> fetchVendorItemDetails(
+    GetVendorItemDetailsParams params,
+  );
+  Future<VendorFiltersResponse> fetchVendorFilters(
+    GetVendorFiltersParams params,
+  );
 
   // --- Product Details ---
   Future<ProductDetailsModel> fetchProductDetails(ProductDetailsParams params);
@@ -155,8 +189,12 @@ abstract class RemoteDataSource {
   Future<Map<String, dynamic>> clearCart(ClearCartParams params);
   Future<Map<String, dynamic>> validateAddress(ValidateAddressParams params);
   Future<Map<String, dynamic>> removeCartItem(RemoveCartItemParams params);
-  Future<Map<String, dynamic>> getAvailableCoupons(GetAvailableCouponsParams params);
-  Future<Map<String, dynamic>> getAvailableFoodCoupons(GetAvailableFoodCouponsParams params);
+  Future<Map<String, dynamic>> getAvailableCoupons(
+    GetAvailableCouponsParams params,
+  );
+  Future<Map<String, dynamic>> getAvailableFoodCoupons(
+    GetAvailableFoodCouponsParams params,
+  );
   Future<Map<String, dynamic>> applyCoupon(ApplyCouponParams params);
   Future<Map<String, dynamic>> removeCoupon(RemoveCouponParams params);
   Future<Map<String, dynamic>> validateCoupon(ValidateCouponParams params);
@@ -172,21 +210,34 @@ abstract class RemoteDataSource {
   Future<CancelOrderResponseModel> cancelOrder(CancelOrderParams params);
   Future<void> submitProductRatings(SubmitProductRatingsParams params);
   Future<void> submitDeliveryRating(SubmitDeliveryRatingParams params);
-  Future<OrderRatingsResponseModel> fetchOrderRatings(FetchOrderRatingsParams params);
-  Future<OrderRatingResponseModel> submitOrderRating(SubmitOrderRatingParams params);
+  Future<OrderRatingsResponseModel> fetchOrderRatings(
+    FetchOrderRatingsParams params,
+  );
+  Future<OrderRatingResponseModel> submitOrderRating(
+    SubmitOrderRatingParams params,
+  );
 
   // --- Food Orders & Ratings ---
   Future<FoodOrderListResponse> getFoodOrdersList(NoParams params);
-  Future<FoodOrderDetailsModel> getFoodOrderDetails(GetFoodOrderDetailsParams params);
+  Future<FoodOrderDetailsModel> getFoodOrderDetails(
+    GetFoodOrderDetailsParams params,
+  );
   Future<FoodOrderDetailsModel> placeFoodOrder(PlaceFoodOrderParams params);
   Future<FoodCalculateTotalsResponseModel> calculateFoodOrderTotals(
-      CalculateFoodOrderTotalsParams params);
-  Future<FoodCancelOrderResponseModel> cancelFoodOrder(CancelFoodOrderParams params);
-  Future<List<dynamic>> fetchAvailableFoodCoupons(GetAvailableFoodCouponsParams params);
+    CalculateFoodOrderTotalsParams params,
+  );
+  Future<FoodCancelOrderResponseModel> cancelFoodOrder(
+    CancelFoodOrderParams params,
+  );
+  Future<List<dynamic>> fetchAvailableFoodCoupons(
+    GetAvailableFoodCouponsParams params,
+  );
   Future<void> submitFoodVendorRating(SubmitFoodVendorRatingParams params);
   Future<void> submitFoodItemRatings(SubmitFoodItemRatingsParams params);
   Future<void> submitFoodDeliveryRating(SubmitFoodDeliveryRatingParams params);
-  Future<FoodOrderRatingsResponseModel> fetchFoodOrderRatings(FetchFoodOrderRatingsParams params);
+  Future<FoodOrderRatingsResponseModel> fetchFoodOrderRatings(
+    FetchFoodOrderRatingsParams params,
+  );
 
   // --- Search ---
   Future<GrocerySearchResponse> searchProducts(SearchProductsParams params);
@@ -199,7 +250,9 @@ abstract class RemoteDataSource {
 
   // --- Wallet ---
   Future<WalletSummary> getWalletSummary();
-  Future<WalletTransactionsResponse> getWalletTransactions(GetWalletTransactionsParams params);
+  Future<WalletTransactionsResponse> getWalletTransactions(
+    GetWalletTransactionsParams params,
+  );
   Future<WalletApplyResponse> applyWallet(ApplyWalletParams params);
   Future<WalletRemoveResponse> removeWallet();
 
@@ -209,12 +262,24 @@ abstract class RemoteDataSource {
 
   // --- Support ---
   Future<List<SupportCategoryModel>> getSupportCategories(bool isOrderRelated);
-  Future<CreateSupportTicketResponse> createSupportTicket(CreateSupportTicketParams params);
-  Future<SupportTicketsListResponseModel> getSupportTickets(GetSupportTicketsParams params);
-  Future<SupportTicketDetailsResponseModel> getSupportTicketDetails(String ticketNumber);
-  Future<SupportTicketReplyResponseModel> replyToSupportTicket(SupportTicketReplyParams params);
-  Future<SupportTicketReopenResponseModel> reopenSupportTicket(SupportTicketReopenParams params);
-  Future<SupportTicketCloseResponseModel> closeSupportTicket(SupportTicketCloseParams params);
+  Future<CreateSupportTicketResponse> createSupportTicket(
+    CreateSupportTicketParams params,
+  );
+  Future<SupportTicketsListResponseModel> getSupportTickets(
+    GetSupportTicketsParams params,
+  );
+  Future<SupportTicketDetailsResponseModel> getSupportTicketDetails(
+    String ticketNumber,
+  );
+  Future<SupportTicketReplyResponseModel> replyToSupportTicket(
+    SupportTicketReplyParams params,
+  );
+  Future<SupportTicketReopenResponseModel> reopenSupportTicket(
+    SupportTicketReopenParams params,
+  );
+  Future<SupportTicketCloseResponseModel> closeSupportTicket(
+    SupportTicketCloseParams params,
+  );
 }
 
 class RemoteDataSourceImpl implements RemoteDataSource {
@@ -291,12 +356,18 @@ class RemoteDataSourceImpl implements RemoteDataSource {
 
   @override
   Future<RegisterModel> register(RegisterParams params) async {
-    final formattedMobile = params.mobile.startsWith("+91") ? params.mobile.substring(3) : params.mobile;
+    final formattedMobile = params.mobile.startsWith("+91")
+        ? params.mobile.substring(3)
+        : params.mobile;
     logger.i("🌐 API CALL → Register");
     final response = await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.register,
-      data: {"name": params.name, "email": params.email, "contact": formattedMobile},
+      data: {
+        "name": params.name,
+        "email": params.email,
+        "contact": formattedMobile,
+      },
     );
     return RegisterModel.fromJson(response);
   }
@@ -324,7 +395,9 @@ class RemoteDataSourceImpl implements RemoteDataSource {
 
   // --- Main Categories ---
   @override
-  Future<MainCategoryModel> getMainCategories(MainCategoriesParams params) async {
+  Future<MainCategoryModel> getMainCategories(
+    MainCategoriesParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.get,
       url: ApiUrl.mainCategories(params.page, params.limit),
@@ -334,15 +407,26 @@ class RemoteDataSourceImpl implements RemoteDataSource {
 
   // --- Home & Grocery Categories ---
   @override
-  Future<EntityCategoryResponse> fetchEntityCategories(GetEntityCategoriesParams params) async {
-    final url = ApiUrl.entityCategoriesList(page: params.page, limit: params.limit);
+  Future<EntityCategoryResponse> fetchEntityCategories(
+    GetEntityCategoriesParams params,
+  ) async {
+    final url = ApiUrl.entityCategoriesList(
+      page: params.page,
+      limit: params.limit,
+    );
     final response = await apiHelper.execute(method: Method.get, url: url);
     return EntityCategoryResponse.fromJson(response);
   }
 
   @override
-  Future<GroceryCategoryResponse> fetchGroceryCategories(GetGroceryCategoriesParams params) async {
-    final url = ApiUrl.groceryCategories(page: params.page, limit: params.limit, mainCategorySlug: params.mainCategorySlug);
+  Future<GroceryCategoryResponse> fetchGroceryCategories(
+    GetGroceryCategoriesParams params,
+  ) async {
+    final url = ApiUrl.groceryCategories(
+      page: params.page,
+      limit: params.limit,
+      mainCategorySlug: params.mainCategorySlug,
+    );
     final response = await apiHelper.execute(method: Method.get, url: url);
     return GroceryCategoryResponse.fromJson(response);
   }
@@ -374,8 +458,10 @@ class RemoteDataSourceImpl implements RemoteDataSource {
     double? latitude,
     double? longitude,
   }) async {
-    final double? finalLat = lat ?? latitude ?? locationService.locationNotifier.value?.lat;
-    final double? finalLng = lng ?? longitude ?? locationService.locationNotifier.value?.lng;
+    final double? finalLat =
+        lat ?? latitude ?? locationService.locationNotifier.value?.lat;
+    final double? finalLng =
+        lng ?? longitude ?? locationService.locationNotifier.value?.lng;
     final url = ApiUrl.homeSectionsList(
       homeTabSlug: homeTabSlug,
       page: page,
@@ -404,6 +490,13 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
+  Future<SliderListResponse> fetchSliders(GetSlidersParams params) async {
+    final url = ApiUrl.sliders(page: params.page, limit: params.limit);
+    final response = await apiHelper.execute(method: Method.get, url: url);
+    return SliderListResponse.fromJson(response);
+  }
+
+  @override
   Future<HomeTagProductsResponse> fetchTagProducts(
     GetTagProductsParams params,
   ) async {
@@ -419,7 +512,9 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<CategoryProductsResponse> fetchCategoryProducts(GetCategoryProductsParams params) async {
+  Future<CategoryProductsResponse> fetchCategoryProducts(
+    GetCategoryProductsParams params,
+  ) async {
     final url = ApiUrl.categoryProducts(
       lat: params.lat,
       lng: params.lng,
@@ -431,20 +526,30 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       limit: params.limit,
     );
     final token = await SecureStorage.getAccessToken();
-    final options = token != null ? Options(headers: {'Authorization': 'Bearer $token'}) : null;
-    final response = await apiHelper.execute(method: Method.get, url: url, options: options);
+    final options = token != null
+        ? Options(headers: {'Authorization': 'Bearer $token'})
+        : null;
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: url,
+      options: options,
+    );
     return CategoryProductsResponse.fromJson(response);
   }
 
   @override
-  Future<CategoryFiltersResponse> fetchCategoryFilters(GetCategoryFiltersParams params) async {
+  Future<CategoryFiltersResponse> fetchCategoryFilters(
+    GetCategoryFiltersParams params,
+  ) async {
     final url = ApiUrl.categoryFilters(categorySlug: params.categorySlug);
     final response = await apiHelper.execute(method: Method.get, url: url);
     return CategoryFiltersResponse.fromJson(response);
   }
 
   @override
-  Future<List<SubCategoryModel>> fetchSubCategoriesByCategory(String categorySlug) async {
+  Future<List<SubCategoryModel>> fetchSubCategoriesByCategory(
+    String categorySlug,
+  ) async {
     final url = ApiUrl.subCategoriesByCategory(categorySlug: categorySlug);
     final response = await apiHelper.execute(method: Method.get, url: url);
     if (response['data'] is List) {
@@ -457,15 +562,24 @@ class RemoteDataSourceImpl implements RemoteDataSource {
 
   // --- Food Category / Vendors ---
   @override
-  Future<VendorBannerListResponse> fetchVendorBanners(GetVendorBannersParams params) async {
-    final url = ApiUrl.vendorBanners(lat: params.lat ?? 0.0, lng: params.lng ?? 0.0);
+  Future<VendorBannerListResponse> fetchVendorBanners(
+    GetVendorBannersParams params,
+  ) async {
+    final url = ApiUrl.vendorBanners(
+      lat: params.lat ?? 0.0,
+      lng: params.lng ?? 0.0,
+    );
     final response = await apiHelper.execute(method: Method.get, url: url);
     return VendorBannerListResponse.fromJson(response);
   }
 
   @override
-  Future<VendorEntityCategoryResponse> fetchVendorEntityCategories(GetVendorEntityCategoriesParams params) async {
-    final String url = (params.entityCategoryUuid != null && params.entityCategoryUuid!.isNotEmpty)
+  Future<VendorEntityCategoryResponse> fetchVendorEntityCategories(
+    GetVendorEntityCategoriesParams params,
+  ) async {
+    final String url =
+        (params.entityCategoryUuid != null &&
+            params.entityCategoryUuid!.isNotEmpty)
         ? ApiUrl.vendorEntityCategoryList(
             entityCategoryUuid: params.entityCategoryUuid!,
             lat: params.lat ?? 0.0,
@@ -479,15 +593,24 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<VendorEntityCategoryFilterResponse> fetchVendorEntityCategoryFilters(NoParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.vendorEntityCategoryFilters);
+  Future<VendorEntityCategoryFilterResponse> fetchVendorEntityCategoryFilters(
+    NoParams params,
+  ) async {
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.vendorEntityCategoryFilters,
+    );
     return VendorEntityCategoryFilterResponse.fromJson(response);
   }
 
   @override
-  Future<VendorHomeSectionResponse> fetchVendorHomeSections(GetVendorHomeSectionsParams params) async {
-    String url = "${ApiUrl.baseUrl}/web/vendor_home_sections/list?lat=${params.lat}&lng=${params.lng}";
-    if (params.sortBy != null && params.sortBy!.isNotEmpty) url += "&sort_by=${params.sortBy}";
+  Future<VendorHomeSectionResponse> fetchVendorHomeSections(
+    GetVendorHomeSectionsParams params,
+  ) async {
+    String url =
+        "${ApiUrl.baseUrl}/web/vendor_home_sections/list?lat=${params.lat}&lng=${params.lng}";
+    if (params.sortBy != null && params.sortBy!.isNotEmpty)
+      url += "&sort_by=${params.sortBy}";
     if (params.foodType != null && params.foodType!.isNotEmpty) {
       url += "&food_type=${params.foodType}";
     }
@@ -497,13 +620,20 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<VendorHomeSectionFiltersResponse> fetchVendorHomeSectionFilters(NoParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: "${ApiUrl.baseUrl}/web/vendor_home_sections/filters");
+  Future<VendorHomeSectionFiltersResponse> fetchVendorHomeSectionFilters(
+    NoParams params,
+  ) async {
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: "${ApiUrl.baseUrl}/web/vendor_home_sections/filters",
+    );
     return VendorHomeSectionFiltersResponse.fromJson(response);
   }
 
   @override
-  Future<WebVendorSearchResponse> searchWebVendors(SearchWebVendorsParams params) async {
+  Future<WebVendorSearchResponse> searchWebVendors(
+    SearchWebVendorsParams params,
+  ) async {
     final url = ApiUrl.searchWebVendors(
       page: params.page,
       limit: params.limit,
@@ -512,13 +642,21 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       lng: params.lng,
     );
     final token = await SecureStorage.getAccessToken();
-    final options = token != null ? Options(headers: {'Authorization': 'Bearer $token'}) : null;
-    final response = await apiHelper.execute(method: Method.get, url: url, options: options);
+    final options = token != null
+        ? Options(headers: {'Authorization': 'Bearer $token'})
+        : null;
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: url,
+      options: options,
+    );
     return WebVendorSearchResponse.fromJson(response);
   }
 
   @override
-  Future<FoodSearchResponseModel> searchFoodAndRestaurants(FoodSearchParams params) async {
+  Future<FoodSearchResponseModel> searchFoodAndRestaurants(
+    FoodSearchParams params,
+  ) async {
     final url = ApiUrl.foodSearch(
       query: params.query,
       lat: params.lat,
@@ -534,8 +672,10 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   // --- Restaurant Details ---
   @override
   Future<VendorListResponse> fetchVendorList(GetVendorListParams params) async {
-    final double finalLat = params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
-    final double finalLng = params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
+    final double finalLat =
+        params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
+    final double finalLng =
+        params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
     final url = ApiUrl.webVendorsList(
       limit: params.limit,
       page: params.page,
@@ -550,25 +690,44 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<VendorDetailsResponse> fetchVendorDetails(GetVendorDetailsParams params) async {
-    final double finalLat = params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
-    final double finalLng = params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
-    final url = ApiUrl.webVendorDetails(vendorId: params.vendorId, lat: finalLat, lng: finalLng, sortBy: params.sortBy);
+  Future<VendorDetailsResponse> fetchVendorDetails(
+    GetVendorDetailsParams params,
+  ) async {
+    final double finalLat =
+        params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
+    final double finalLng =
+        params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
+    final url = ApiUrl.webVendorDetails(
+      vendorId: params.vendorId,
+      lat: finalLat,
+      lng: finalLng,
+      sortBy: params.sortBy,
+    );
     final response = await apiHelper.execute(method: Method.get, url: url);
     return VendorDetailsResponse.fromJson(response as Map<String, dynamic>);
   }
 
   @override
-  Future<VendorItemDetailsResponse> fetchVendorItemDetails(GetVendorItemDetailsParams params) async {
-    final double finalLat = params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
-    final double finalLng = params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
-    final url = ApiUrl.webVendorItemDetails(params.vendorItemId, lat: finalLat, lng: finalLng);
+  Future<VendorItemDetailsResponse> fetchVendorItemDetails(
+    GetVendorItemDetailsParams params,
+  ) async {
+    final double finalLat =
+        params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
+    final double finalLng =
+        params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
+    final url = ApiUrl.webVendorItemDetails(
+      params.vendorItemId,
+      lat: finalLat,
+      lng: finalLng,
+    );
     final response = await apiHelper.execute(method: Method.get, url: url);
     return VendorItemDetailsResponse.fromJson(response as Map<String, dynamic>);
   }
 
   @override
-  Future<VendorFiltersResponse> fetchVendorFilters(GetVendorFiltersParams params) async {
+  Future<VendorFiltersResponse> fetchVendorFilters(
+    GetVendorFiltersParams params,
+  ) async {
     final url = ApiUrl.webVendorFilters(vendorId: params.vendorId);
     final response = await apiHelper.execute(method: Method.get, url: url);
     return VendorFiltersResponse.fromJson(response as Map<String, dynamic>);
@@ -576,11 +735,19 @@ class RemoteDataSourceImpl implements RemoteDataSource {
 
   // --- Product Details ---
   @override
-  Future<ProductDetailsModel> fetchProductDetails(ProductDetailsParams params) async {
-    final double finalLat = params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
-    final double finalLng = params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
+  Future<ProductDetailsModel> fetchProductDetails(
+    ProductDetailsParams params,
+  ) async {
+    final double finalLat =
+        params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
+    final double finalLng =
+        params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
     final response = await apiHelper.execute(
-      url: ApiUrl.productDetails(slug: params.slug, lat: finalLat, lng: finalLng),
+      url: ApiUrl.productDetails(
+        slug: params.slug,
+        lat: finalLat,
+        lng: finalLng,
+      ),
       method: Method.get,
     );
     return ProductDetailsModel.fromJson(response as Map<String, dynamic>);
@@ -589,7 +756,10 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   // --- Address & Places ---
   @override
   Future<AddressListResponse> getAddressList(NoParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.addressList);
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.addressList,
+    );
     final data = response['data'];
     if (data == null) return AddressListResponse(total: 0, addresses: []);
     return AddressListResponse.fromJson(data as Map<String, dynamic>);
@@ -603,8 +773,12 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       data: params.address.toJson(),
     );
     final data = response['data'];
-    if (data == null) throw Exception("Server returned null data for added address");
-    return AddressModel.fromJson(data as Map<String, dynamic>, message: response['message']);
+    if (data == null)
+      throw Exception("Server returned null data for added address");
+    return AddressModel.fromJson(
+      data as Map<String, dynamic>,
+      message: response['message'],
+    );
   }
 
   @override
@@ -615,8 +789,12 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       data: params.address.toJson(),
     );
     final data = response['data'];
-    if (data == null) throw Exception("Server returned null data for updated address");
-    return AddressModel.fromJson(data as Map<String, dynamic>, message: response['message']);
+    if (data == null)
+      throw Exception("Server returned null data for updated address");
+    return AddressModel.fromJson(
+      data as Map<String, dynamic>,
+      message: response['message'],
+    );
   }
 
   @override
@@ -637,7 +815,10 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       throw Exception('Places API error: $status');
     }
     final predictions = data['predictions'] as List<dynamic>? ?? [];
-    return predictions.cast<Map<String, dynamic>>().map(PlacesSuggestion.fromJson).toList();
+    return predictions
+        .cast<Map<String, dynamic>>()
+        .map(PlacesSuggestion.fromJson)
+        .toList();
   }
 
   @override
@@ -657,19 +838,31 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       "lat": _fmt(params.lat),
       "lng": _fmt(params.lng),
     };
-    if (params.isFood || (params.addonData != null && params.addonData!.isNotEmpty) || (params.addonIds != null && params.addonIds!.isNotEmpty)) {
+    if (params.isFood ||
+        (params.addonData != null && params.addonData!.isNotEmpty) ||
+        (params.addonIds != null && params.addonIds!.isNotEmpty)) {
       body["vendor_item_id"] = params.productVariantId;
-      if (params.addonIds != null && params.addonIds!.isNotEmpty) body["addon_id"] = params.addonIds;
-      if (params.addonData != null && params.addonData!.isNotEmpty) body["addon_data"] = params.addonData;
+      if (params.addonIds != null && params.addonIds!.isNotEmpty)
+        body["addon_id"] = params.addonIds;
+      if (params.addonData != null && params.addonData!.isNotEmpty)
+        body["addon_data"] = params.addonData;
     } else {
       body["product_variant_id"] = params.productVariantId;
     }
-    return await apiHelper.execute(method: Method.post, url: ApiUrl.addToCart, data: body);
+    return await apiHelper.execute(
+      method: Method.post,
+      url: ApiUrl.addToCart,
+      data: body,
+    );
   }
 
   @override
   Future<Map<String, dynamic>> getCartList(GetCartListParams params) async {
-    return await apiHelper.execute(method: Method.get, url: ApiUrl.cartList, data: {"lat": _fmt(params.lat), "lng": _fmt(params.lng)});
+    return await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.cartList,
+      data: {"lat": _fmt(params.lat), "lng": _fmt(params.lng)},
+    );
   }
 
   @override
@@ -741,58 +934,102 @@ class RemoteDataSourceImpl implements RemoteDataSource {
     logger.i('➡️ updateCart payload data: $body');
 
     return await apiHelper.execute(
-        method: Method.put, url: ApiUrl.updateCart, data: body);
+      method: Method.put,
+      url: ApiUrl.updateCart,
+      data: body,
+    );
   }
 
   @override
   Future<Map<String, dynamic>> clearCart(ClearCartParams params) async {
-    return await apiHelper.execute(method: Method.delete, url: ApiUrl.clearCart);
+    return await apiHelper.execute(
+      method: Method.delete,
+      url: ApiUrl.clearCart,
+    );
   }
 
   @override
-  Future<Map<String, dynamic>> validateAddress(ValidateAddressParams params) async {
-    return await apiHelper.execute(method: Method.get, url: ApiUrl.validateAddress, data: {"address_uu_id": params.addressUuid});
+  Future<Map<String, dynamic>> validateAddress(
+    ValidateAddressParams params,
+  ) async {
+    return await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.validateAddress,
+      data: {"address_uu_id": params.addressUuid},
+    );
   }
 
   @override
-  Future<Map<String, dynamic>> removeCartItem(RemoveCartItemParams params) async {
-    return await apiHelper.execute(method: Method.delete, url: ApiUrl.removeCartItem(params.cartItemId));
+  Future<Map<String, dynamic>> removeCartItem(
+    RemoveCartItemParams params,
+  ) async {
+    return await apiHelper.execute(
+      method: Method.delete,
+      url: ApiUrl.removeCartItem(params.cartItemId),
+    );
   }
 
   @override
-  Future<Map<String, dynamic>> getAvailableCoupons(GetAvailableCouponsParams params) async {
-    return await apiHelper.execute(method: Method.get, url: ApiUrl.availableCoupons);
+  Future<Map<String, dynamic>> getAvailableCoupons(
+    GetAvailableCouponsParams params,
+  ) async {
+    return await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.availableCoupons,
+    );
   }
 
   @override
-  Future<Map<String, dynamic>> getAvailableFoodCoupons(GetAvailableFoodCouponsParams params) async {
-    return await apiHelper.execute(method: Method.get, url: ApiUrl.foodAvailableCoupons(params.vendorUuid));
+  Future<Map<String, dynamic>> getAvailableFoodCoupons(
+    GetAvailableFoodCouponsParams params,
+  ) async {
+    return await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.foodAvailableCoupons(params.vendorUuid),
+    );
   }
 
   @override
   Future<Map<String, dynamic>> applyCoupon(ApplyCouponParams params) async {
-    return await apiHelper.execute(method: Method.post, url: "${ApiUrl.applyCoupon}?coupon_code=${params.couponCode}");
+    return await apiHelper.execute(
+      method: Method.post,
+      url: "${ApiUrl.applyCoupon}?coupon_code=${params.couponCode}",
+    );
   }
 
   @override
   Future<Map<String, dynamic>> removeCoupon(RemoveCouponParams params) async {
-    return await apiHelper.execute(method: Method.delete, url: ApiUrl.removeCoupon);
+    return await apiHelper.execute(
+      method: Method.delete,
+      url: ApiUrl.removeCoupon,
+    );
   }
 
   @override
-  Future<Map<String, dynamic>> validateCoupon(ValidateCouponParams params) async {
-    return await apiHelper.execute(method: Method.get, url: ApiUrl.validateCoupon(params.code));
+  Future<Map<String, dynamic>> validateCoupon(
+    ValidateCouponParams params,
+  ) async {
+    return await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.validateCoupon(params.code),
+    );
   }
 
   // --- Checkout ---
   @override
   Future<Map<String, dynamic>> getAvailableSlots(NoParams params) async {
-    return await apiHelper.execute(method: Method.get, url: ApiUrl.slotsAvailable);
+    return await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.slotsAvailable,
+    );
   }
 
   @override
   Future<Map<String, dynamic>> getOrderSettings(NoParams params) async {
-    return await apiHelper.execute(method: Method.get, url: ApiUrl.orderSettingsList);
+    return await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.orderSettingsList,
+    );
   }
 
   @override
@@ -800,30 +1037,45 @@ class RemoteDataSourceImpl implements RemoteDataSource {
     final String platform = defaultTargetPlatform == TargetPlatform.iOS
         ? "IOS"
         : defaultTargetPlatform == TargetPlatform.android
-            ? "ANDROID"
-            : "ANDROID";
+        ? "ANDROID"
+        : "ANDROID";
 
     final data = {
       "payment_mode": params.paymentMode,
       "address_uu_id": params.addressUuid,
       "platform": platform,
-      if (params.slotUuid != null && params.slotUuid!.isNotEmpty) "slot_uu_id": params.slotUuid,
-      if (params.customerNote != null && params.customerNote!.isNotEmpty) "customer_note": params.customerNote,
-      if (params.couponCode != null && params.couponCode!.isNotEmpty) "coupon_code": params.couponCode,
+      if (params.slotUuid != null && params.slotUuid!.isNotEmpty)
+        "slot_uu_id": params.slotUuid,
+      if (params.customerNote != null && params.customerNote!.isNotEmpty)
+        "customer_note": params.customerNote,
+      if (params.couponCode != null && params.couponCode!.isNotEmpty)
+        "coupon_code": params.couponCode,
     };
-    return await apiHelper.execute(method: Method.post, url: ApiUrl.placeOrder, data: data);
+    return await apiHelper.execute(
+      method: Method.post,
+      url: ApiUrl.placeOrder,
+      data: data,
+    );
   }
 
   // --- Grocery Orders & Ratings ---
   @override
   Future<OrderListResponse> getOrdersList(NoParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.ordersList());
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.ordersList(),
+    );
     return OrderListResponse.fromJson(response);
   }
 
   @override
-  Future<OrderDetailsModel> getOrderDetails(GetOrderDetailsParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.orderDetails(params.uuId));
+  Future<OrderDetailsModel> getOrderDetails(
+    GetOrderDetailsParams params,
+  ) async {
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.orderDetails(params.uuId),
+    );
     return OrderDetailsModel.fromJson(response);
   }
 
@@ -842,7 +1094,10 @@ class RemoteDataSourceImpl implements RemoteDataSource {
     await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.productRatings,
-      data: {'order_uu_id': params.orderUuId, 'ratings': params.ratings.map((e) => e.toJson()).toList()},
+      data: {
+        'order_uu_id': params.orderUuId,
+        'ratings': params.ratings.map((e) => e.toJson()).toList(),
+      },
     );
   }
 
@@ -851,22 +1106,39 @@ class RemoteDataSourceImpl implements RemoteDataSource {
     await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.deliveryRating,
-      data: {'order_uu_id': params.orderUuId, 'rating': params.rating, 'review': params.review},
+      data: {
+        'order_uu_id': params.orderUuId,
+        'rating': params.rating,
+        'review': params.review,
+      },
     );
   }
 
   @override
-  Future<OrderRatingsResponseModel> fetchOrderRatings(FetchOrderRatingsParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.fetchOrderRatings(params.orderUuId));
+  Future<OrderRatingsResponseModel> fetchOrderRatings(
+    FetchOrderRatingsParams params,
+  ) async {
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.fetchOrderRatings(params.orderUuId),
+    );
     return OrderRatingsResponseModel.fromJson(response);
   }
 
   @override
-  Future<OrderRatingResponseModel> submitOrderRating(SubmitOrderRatingParams params) async {
+  Future<OrderRatingResponseModel> submitOrderRating(
+    SubmitOrderRatingParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.orderRating,
-      data: {'order_uu_id': params.orderUuId, 'rating': params.rating == params.rating.toInt() ? params.rating.toInt() : params.rating, 'review': params.review},
+      data: {
+        'order_uu_id': params.orderUuId,
+        'rating': params.rating == params.rating.toInt()
+            ? params.rating.toInt()
+            : params.rating,
+        'review': params.review,
+      },
     );
     return OrderRatingResponseModel.fromJson(response);
   }
@@ -874,23 +1146,33 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   // --- Food Orders & Ratings ---
   @override
   Future<FoodOrderListResponse> getFoodOrdersList(NoParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.foodOrdersList());
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.foodOrdersList(),
+    );
     return FoodOrderListResponse.fromJson(response);
   }
 
   @override
-  Future<FoodOrderDetailsModel> getFoodOrderDetails(GetFoodOrderDetailsParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.foodOrderDetails(params.uuId));
+  Future<FoodOrderDetailsModel> getFoodOrderDetails(
+    GetFoodOrderDetailsParams params,
+  ) async {
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.foodOrderDetails(params.uuId),
+    );
     return FoodOrderDetailsModel.fromJson(response);
   }
 
   @override
-  Future<FoodOrderDetailsModel> placeFoodOrder(PlaceFoodOrderParams params) async {
+  Future<FoodOrderDetailsModel> placeFoodOrder(
+    PlaceFoodOrderParams params,
+  ) async {
     final String platform = defaultTargetPlatform == TargetPlatform.iOS
         ? "IOS"
         : defaultTargetPlatform == TargetPlatform.android
-            ? "ANDROID"
-            : "ANDROID";
+        ? "ANDROID"
+        : "ANDROID";
 
     final body = {
       if (params.vendorId > 0) "vendor_id": params.vendorId,
@@ -899,19 +1181,27 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       "platform": platform,
       if (params.lat != null) "lat": params.lat,
       if (params.lng != null) "lng": params.lng,
-      if (params.couponCode != null && params.couponCode!.isNotEmpty) "coupon_code": params.couponCode,
-      if (params.applyWalletPoints != null && params.applyWalletPoints! > 0) "apply_wallet_points": params.applyWalletPoints,
+      if (params.couponCode != null && params.couponCode!.isNotEmpty)
+        "coupon_code": params.couponCode,
+      if (params.applyWalletPoints != null && params.applyWalletPoints! > 0)
+        "apply_wallet_points": params.applyWalletPoints,
       "payment_mode": params.paymentMode,
-      if (params.customerNote != null && params.customerNote!.isNotEmpty) "customer_note": params.customerNote,
+      if (params.customerNote != null && params.customerNote!.isNotEmpty)
+        "customer_note": params.customerNote,
       "items": params.items,
     };
-    final response = await apiHelper.execute(method: Method.post, url: ApiUrl.foodPlaceOrder, data: body);
+    final response = await apiHelper.execute(
+      method: Method.post,
+      url: ApiUrl.foodPlaceOrder,
+      data: body,
+    );
     return FoodOrderDetailsModel.fromJson(response);
   }
 
   @override
   Future<FoodCalculateTotalsResponseModel> calculateFoodOrderTotals(
-      CalculateFoodOrderTotalsParams params) async {
+    CalculateFoodOrderTotalsParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.foodCalculateTotals,
@@ -921,7 +1211,9 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<FoodCancelOrderResponseModel> cancelFoodOrder(CancelFoodOrderParams params) async {
+  Future<FoodCancelOrderResponseModel> cancelFoodOrder(
+    CancelFoodOrderParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.foodCancelOrder,
@@ -931,17 +1223,30 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<List<dynamic>> fetchAvailableFoodCoupons(GetAvailableFoodCouponsParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.foodAvailableCoupons(params.vendorUuid));
-    return (response != null && response['data'] != null) ? (response['data'] as List<dynamic>) : [];
+  Future<List<dynamic>> fetchAvailableFoodCoupons(
+    GetAvailableFoodCouponsParams params,
+  ) async {
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.foodAvailableCoupons(params.vendorUuid),
+    );
+    return (response != null && response['data'] != null)
+        ? (response['data'] as List<dynamic>)
+        : [];
   }
 
   @override
-  Future<void> submitFoodVendorRating(SubmitFoodVendorRatingParams params) async {
+  Future<void> submitFoodVendorRating(
+    SubmitFoodVendorRatingParams params,
+  ) async {
     await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.foodVendorRating,
-      data: {'order_uu_id': params.orderUuId, 'rating': params.rating, 'review': params.review},
+      data: {
+        'order_uu_id': params.orderUuId,
+        'rating': params.rating,
+        'review': params.review,
+      },
     );
   }
 
@@ -950,41 +1255,74 @@ class RemoteDataSourceImpl implements RemoteDataSource {
     await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.foodItemRatings,
-      data: {'order_uu_id': params.orderUuId, 'ratings': params.ratings.map((e) => e.toJson()).toList()},
+      data: {
+        'order_uu_id': params.orderUuId,
+        'ratings': params.ratings.map((e) => e.toJson()).toList(),
+      },
     );
   }
 
   @override
-  Future<void> submitFoodDeliveryRating(SubmitFoodDeliveryRatingParams params) async {
+  Future<void> submitFoodDeliveryRating(
+    SubmitFoodDeliveryRatingParams params,
+  ) async {
     await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.foodDeliveryRating,
-      data: {'order_uu_id': params.orderUuId, 'rating': params.rating, 'review': params.review},
+      data: {
+        'order_uu_id': params.orderUuId,
+        'rating': params.rating,
+        'review': params.review,
+      },
     );
   }
 
   @override
-  Future<FoodOrderRatingsResponseModel> fetchFoodOrderRatings(FetchFoodOrderRatingsParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.fetchFoodOrderRatings(params.orderUuId));
+  Future<FoodOrderRatingsResponseModel> fetchFoodOrderRatings(
+    FetchFoodOrderRatingsParams params,
+  ) async {
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.fetchFoodOrderRatings(params.orderUuId),
+    );
     return FoodOrderRatingsResponseModel.fromJson(response);
   }
 
   // --- Search ---
   @override
-  Future<GrocerySearchResponse> searchProducts(SearchProductsParams params) async {
-    final double finalLat = params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
-    final double finalLng = params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
-    final url = ApiUrl.searchGroceryProducts(query: params.query, lat: finalLat, lng: finalLng, page: params.page, limit: params.limit);
+  Future<GrocerySearchResponse> searchProducts(
+    SearchProductsParams params,
+  ) async {
+    final double finalLat =
+        params.lat ?? locationService.locationNotifier.value?.lat ?? 0.0;
+    final double finalLng =
+        params.lng ?? locationService.locationNotifier.value?.lng ?? 0.0;
+    final url = ApiUrl.searchGroceryProducts(
+      query: params.query,
+      lat: finalLat,
+      lng: finalLng,
+      page: params.page,
+      limit: params.limit,
+    );
     final token = await SecureStorage.getAccessToken();
-    final options = token != null ? Options(headers: {'Authorization': 'Bearer $token'}) : null;
-    final response = await apiHelper.execute(method: Method.get, url: url, options: options);
+    final options = token != null
+        ? Options(headers: {'Authorization': 'Bearer $token'})
+        : null;
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: url,
+      options: options,
+    );
     return GrocerySearchResponse.fromJson(response);
   }
 
   // --- Profile & CMS ---
   @override
   Future<ProfileResponseModel> getProfile(NoParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.profileList);
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.profileList,
+    );
     return ProfileResponseModel.fromJson(response as Map<String, dynamic>);
   }
 
@@ -997,16 +1335,29 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       'alternate_number': params.alternateNumber ?? '',
     };
     if (params.profileImage != null) {
-      formMap['profile_image'] = await MultipartFile.fromFile(params.profileImage!.path, filename: params.profileImage!.path.split('/').last);
+      formMap['profile_image'] = await MultipartFile.fromFile(
+        params.profileImage!.path,
+        filename: params.profileImage!.path.split('/').last,
+      );
     }
-    final response = await apiHelper.execute(method: Method.put, url: ApiUrl.updateProfile, data: FormData.fromMap(formMap));
+    final response = await apiHelper.execute(
+      method: Method.put,
+      url: ApiUrl.updateProfile,
+      data: FormData.fromMap(formMap),
+    );
     final data = response['data'];
-    return ProfileModel.fromJson(data as Map<String, dynamic>, message: response['message'] as String? ?? 'Profile updated successfully');
+    return ProfileModel.fromJson(
+      data as Map<String, dynamic>,
+      message: response['message'] as String? ?? 'Profile updated successfully',
+    );
   }
 
   @override
   Future<String> deleteAccount(NoParams params) async {
-    final response = await apiHelper.execute(method: Method.delete, url: ApiUrl.deleteAccount);
+    final response = await apiHelper.execute(
+      method: Method.delete,
+      url: ApiUrl.deleteAccount,
+    );
     return response['message'] as String? ?? 'Account deleted successfully';
   }
 
@@ -1019,7 +1370,9 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       url = ApiUrl.refundPolicy;
     } else if (params.pageKey == 'terms') {
       url = ApiUrl.termsAndConditions;
-    } else if (params.pageKey == 'help' || params.pageKey == 'support' || params.pageKey == 'help_support') {
+    } else if (params.pageKey == 'help' ||
+        params.pageKey == 'support' ||
+        params.pageKey == 'help_support') {
       url = ApiUrl.helpAndSupport;
     } else {
       throw Exception("Unsupported CMS page key: ${params.pageKey}");
@@ -1030,22 +1383,30 @@ class RemoteDataSourceImpl implements RemoteDataSource {
 
   // --- Support ---
   @override
-  Future<List<SupportCategoryModel>> getSupportCategories(bool isOrderRelated) async {
+  Future<List<SupportCategoryModel>> getSupportCategories(
+    bool isOrderRelated,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.get,
       url: ApiUrl.supportCategories(isOrderRelated: isOrderRelated),
     );
     if (response is List) {
-      return response.map((e) => SupportCategoryModel.fromJson(e as Map<String, dynamic>)).toList();
+      return response
+          .map((e) => SupportCategoryModel.fromJson(e as Map<String, dynamic>))
+          .toList();
     }
     if (response is Map && response['data'] is List) {
-      return (response['data'] as List).map((e) => SupportCategoryModel.fromJson(e as Map<String, dynamic>)).toList();
+      return (response['data'] as List)
+          .map((e) => SupportCategoryModel.fromJson(e as Map<String, dynamic>))
+          .toList();
     }
     return [];
   }
 
   @override
-  Future<CreateSupportTicketResponse> createSupportTicket(CreateSupportTicketParams params) async {
+  Future<CreateSupportTicketResponse> createSupportTicket(
+    CreateSupportTicketParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.supportTickets,
@@ -1054,11 +1415,17 @@ class RemoteDataSourceImpl implements RemoteDataSource {
     if (response is Map<String, dynamic>) {
       return CreateSupportTicketResponse.fromJson(response);
     }
-    return CreateSupportTicketResponse.fromJson({'status': 201, 'message': 'Support ticket created successfully', 'data': response});
+    return CreateSupportTicketResponse.fromJson({
+      'status': 201,
+      'message': 'Support ticket created successfully',
+      'data': response,
+    });
   }
 
   @override
-  Future<SupportTicketsListResponseModel> getSupportTickets(GetSupportTicketsParams params) async {
+  Future<SupportTicketsListResponseModel> getSupportTickets(
+    GetSupportTicketsParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.get,
       url: ApiUrl.supportTicketsList(page: params.page, limit: params.limit),
@@ -1070,12 +1437,19 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       'status': 200,
       'message': 'Retrieved successfully',
       'data': response is List ? response : [],
-      'pagination': {'total': 0, 'page': params.page, 'limit': params.limit, 'total_pages': 1}
+      'pagination': {
+        'total': 0,
+        'page': params.page,
+        'limit': params.limit,
+        'total_pages': 1,
+      },
     });
   }
 
   @override
-  Future<SupportTicketDetailsResponseModel> getSupportTicketDetails(String ticketNumber) async {
+  Future<SupportTicketDetailsResponseModel> getSupportTicketDetails(
+    String ticketNumber,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.get,
       url: ApiUrl.supportTicketDetails(ticketNumber),
@@ -1091,7 +1465,9 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<SupportTicketReplyResponseModel> replyToSupportTicket(SupportTicketReplyParams params) async {
+  Future<SupportTicketReplyResponseModel> replyToSupportTicket(
+    SupportTicketReplyParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.supportTicketReply(params.ticketNumber),
@@ -1108,7 +1484,9 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<SupportTicketReopenResponseModel> reopenSupportTicket(SupportTicketReopenParams params) async {
+  Future<SupportTicketReopenResponseModel> reopenSupportTicket(
+    SupportTicketReopenParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.supportTicketReopen(params.ticketNumber),
@@ -1125,7 +1503,9 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<SupportTicketCloseResponseModel> closeSupportTicket(SupportTicketCloseParams params) async {
+  Future<SupportTicketCloseResponseModel> closeSupportTicket(
+    SupportTicketCloseParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.post,
       url: ApiUrl.supportTicketClose(params.ticketNumber),
@@ -1143,41 +1523,64 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   // --- Wallet ---
   @override
   Future<WalletSummary> getWalletSummary() async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.walletSummary);
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.walletSummary,
+    );
     return WalletSummary.fromJson(response);
   }
 
   @override
-  Future<WalletTransactionsResponse> getWalletTransactions(GetWalletTransactionsParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.walletTransactions(params.page, params.limit));
+  Future<WalletTransactionsResponse> getWalletTransactions(
+    GetWalletTransactionsParams params,
+  ) async {
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.walletTransactions(params.page, params.limit),
+    );
     return WalletTransactionsResponse.fromJson(response);
   }
 
   @override
   Future<WalletApplyResponse> applyWallet(ApplyWalletParams params) async {
-    final response = await apiHelper.execute(method: Method.post, url: ApiUrl.applyWallet, data: {"points": params.points});
+    final response = await apiHelper.execute(
+      method: Method.post,
+      url: ApiUrl.applyWallet,
+      data: {"points": params.points},
+    );
     return WalletApplyResponse.fromJson(response);
   }
 
   @override
   Future<WalletRemoveResponse> removeWallet() async {
-    final response = await apiHelper.execute(method: Method.post, url: ApiUrl.removeWallet);
+    final response = await apiHelper.execute(
+      method: Method.post,
+      url: ApiUrl.removeWallet,
+    );
     return WalletRemoveResponse.fromJson(response);
   }
 
   // --- Wishlist ---
   @override
-  Future<WishlistToggleResponse> toggleWishlist(ToggleWishlistParams params) async {
+  Future<WishlistToggleResponse> toggleWishlist(
+    ToggleWishlistParams params,
+  ) async {
     final response = await apiHelper.execute(
       method: Method.post,
-      url: ApiUrl.toggleWishlist(params.productId, productVariantId: params.productVariantId),
+      url: ApiUrl.toggleWishlist(
+        params.productId,
+        productVariantId: params.productVariantId,
+      ),
     );
     return WishlistToggleResponse.fromJson(response['data']);
   }
 
   @override
   Future<WishlistListResponse> getWishlist(NoParams params) async {
-    final response = await apiHelper.execute(method: Method.get, url: ApiUrl.getWishlist());
+    final response = await apiHelper.execute(
+      method: Method.get,
+      url: ApiUrl.getWishlist(),
+    );
     return WishlistListResponse.fromJson(response);
   }
 }

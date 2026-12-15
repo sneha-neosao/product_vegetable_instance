@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:fpdart/fpdart.dart';
+
 import '../../core/api/api/api_exception.dart';
 import '../../core/errors/failures.dart';
 import '../../core/storage/secure_storage.dart';
@@ -32,6 +34,7 @@ import '../models/category_model/grocery_category_model.dart';
 import '../models/category_model/homeTab_model.dart';
 import '../models/category_model/home_sections_response.dart';
 import '../models/category_model/mainCategory_model.dart';
+import '../models/category_model/slider_model.dart';
 import '../models/category_model/tag_products_model.dart';
 import '../models/order_model/food_order_model.dart';
 import '../models/order_model/food_rating_model.dart';
@@ -70,6 +73,7 @@ import '../../features/grocery_subCtegory/usecases/get_category_filters_usecase.
 import '../../features/grocery_subCtegory/usecases/get_category_products_usecase.dart';
 import '../../features/grocery_subCtegory/usecases/homePage_usecase.dart';
 import '../../features/home/domain/usecase/get_tag_products_usecase.dart';
+import '../../features/home/domain/usecase/get_sliders_usecase.dart';
 import '../../features/home/domain/usecase/get_grocery_categories_usecase.dart';
 import '../../features/mainCetegories/domain/usecase/mainCategories_usecase.dart';
 import '../../features/orders/domain/usecase/food_order_usecases.dart';
@@ -86,20 +90,30 @@ import '../../features/wishlist/domain/usecase/wishlist_usecases.dart';
 
 abstract class Repository {
   // --- Auth ---
-  Future<Either<Failure, AuthInitiateModel>> initiateAuth(AuthInitiateParams params);
+  Future<Either<Failure, AuthInitiateModel>> initiateAuth(
+    AuthInitiateParams params,
+  );
   Future<Either<Failure, AuthVerifyModel>> verifyAuth(AuthVerifyParams params);
   Future<Either<Failure, SendOtpModel>> sendOtp(SendOtpParams params);
   Future<Either<Failure, VerifyOtpModel>> verifyOtp(VerifyOtpParams params);
   Future<Either<Failure, RegisterModel>> register(RegisterParams params);
-  Future<Either<Failure, RegiVerifyOtpModel>> regiVerifyOtp(RegiVerifyOtpParams params);
+  Future<Either<Failure, RegiVerifyOtpModel>> regiVerifyOtp(
+    RegiVerifyOtpParams params,
+  );
   Future<Either<Failure, LogoutModel>> logout();
 
   // --- Main Categories ---
-  Future<Either<Failure, MainCategoryModel>> getMainCategories(MainCategoriesParams params);
+  Future<Either<Failure, MainCategoryModel>> getMainCategories(
+    MainCategoriesParams params,
+  );
 
   // --- Home & Grocery Categories ---
-  Future<Either<Failure, EntityCategoryResponse>> fetchEntityCategories(GetEntityCategoriesParams params);
-  Future<Either<Failure, GroceryCategoryResponse>> fetchGroceryCategories(GetGroceryCategoriesParams params);
+  Future<Either<Failure, EntityCategoryResponse>> fetchEntityCategories(
+    GetEntityCategoriesParams params,
+  );
+  Future<Either<Failure, GroceryCategoryResponse>> fetchGroceryCategories(
+    GetGroceryCategoriesParams params,
+  );
 
   // --- Grocery SubCategory / HomePage / Products ---
   Future<Either<Failure, HomeTabsResponse>> fetchHomeTabs({
@@ -117,26 +131,58 @@ abstract class Repository {
     double? latitude,
     double? longitude,
   });
-  Future<Either<Failure, HomePageModel>> fetchHomePageData(HomePageParams params);
-  Future<Either<Failure, HomeTagProductsResponse>> fetchTagProducts(GetTagProductsParams params);
-  Future<Either<Failure, CategoryProductsResponse>> fetchCategoryProducts(GetCategoryProductsParams params);
-  Future<Either<Failure, CategoryFiltersResponse>> fetchCategoryFilters(GetCategoryFiltersParams params);
-  Future<Either<Failure, List<SubCategoryModel>>> fetchSubCategoriesByCategory(String categorySlug);
+  Future<Either<Failure, HomePageModel>> fetchHomePageData(
+    HomePageParams params,
+  );
+  Future<Either<Failure, SliderListResponse>> fetchSliders(
+    GetSlidersParams params,
+  );
+  Future<Either<Failure, HomeTagProductsResponse>> fetchTagProducts(
+    GetTagProductsParams params,
+  );
+  Future<Either<Failure, CategoryProductsResponse>> fetchCategoryProducts(
+    GetCategoryProductsParams params,
+  );
+  Future<Either<Failure, CategoryFiltersResponse>> fetchCategoryFilters(
+    GetCategoryFiltersParams params,
+  );
+  Future<Either<Failure, List<SubCategoryModel>>> fetchSubCategoriesByCategory(
+    String categorySlug,
+  );
 
   // --- Food Category / Vendors ---
-  Future<Either<Failure, VendorBannerListResponse>> fetchVendorBanners(GetVendorBannersParams params);
-  Future<Either<Failure, VendorEntityCategoryResponse>> fetchVendorEntityCategories(GetVendorEntityCategoriesParams params);
-  Future<Either<Failure, VendorEntityCategoryFilterResponse>> fetchVendorEntityCategoryFilters(NoParams params);
-  Future<Either<Failure, VendorHomeSectionResponse>> fetchVendorHomeSections(GetVendorHomeSectionsParams params);
-  Future<Either<Failure, VendorHomeSectionFiltersResponse>> fetchVendorHomeSectionFilters(NoParams params);
-  Future<Either<Failure, WebVendorSearchResponse>> searchWebVendors(SearchWebVendorsParams params);
-  Future<Either<Failure, FoodSearchResponseModel>> searchFoodAndRestaurants(FoodSearchParams params);
+  Future<Either<Failure, VendorBannerListResponse>> fetchVendorBanners(
+    GetVendorBannersParams params,
+  );
+  Future<Either<Failure, VendorEntityCategoryResponse>>
+  fetchVendorEntityCategories(GetVendorEntityCategoriesParams params);
+  Future<Either<Failure, VendorEntityCategoryFilterResponse>>
+  fetchVendorEntityCategoryFilters(NoParams params);
+  Future<Either<Failure, VendorHomeSectionResponse>> fetchVendorHomeSections(
+    GetVendorHomeSectionsParams params,
+  );
+  Future<Either<Failure, VendorHomeSectionFiltersResponse>>
+  fetchVendorHomeSectionFilters(NoParams params);
+  Future<Either<Failure, WebVendorSearchResponse>> searchWebVendors(
+    SearchWebVendorsParams params,
+  );
+  Future<Either<Failure, FoodSearchResponseModel>> searchFoodAndRestaurants(
+    FoodSearchParams params,
+  );
 
   // --- Restaurant Details ---
-  Future<Either<Failure, VendorListResponse>> getVendorList(GetVendorListParams params);
-  Future<Either<Failure, VendorDetailsResponse>> getVendorDetails(GetVendorDetailsParams params);
-  Future<Either<Failure, VendorItemDetailsResponse>> getVendorItemDetails(GetVendorItemDetailsParams params);
-  Future<Either<Failure, VendorFiltersResponse>> getVendorFilters(GetVendorFiltersParams params);
+  Future<Either<Failure, VendorListResponse>> getVendorList(
+    GetVendorListParams params,
+  );
+  Future<Either<Failure, VendorDetailsResponse>> getVendorDetails(
+    GetVendorDetailsParams params,
+  );
+  Future<Either<Failure, VendorItemDetailsResponse>> getVendorItemDetails(
+    GetVendorItemDetailsParams params,
+  );
+  Future<Either<Failure, VendorFiltersResponse>> getVendorFilters(
+    GetVendorFiltersParams params,
+  );
 
   // --- Product Details ---
   Future<ProductDetailsModel> getProductDetails(ProductDetailsParams params);
@@ -144,10 +190,16 @@ abstract class Repository {
   // --- Address & Places ---
   Future<Either<Failure, AddressListResponse>> getAddressList(NoParams params);
   Future<Either<Failure, AddressModel>> addAddress(AddAddressParams params);
-  Future<Either<Failure, AddressModel>> updateAddress(UpdateAddressParams params);
+  Future<Either<Failure, AddressModel>> updateAddress(
+    UpdateAddressParams params,
+  );
   Future<Either<Failure, String>> deleteAddress(DeleteAddressParams params);
-  Future<Either<Failure, List<PlacesSuggestion>>> searchPlaces(SearchPlacesParams params);
-  Future<Either<Failure, PlaceDetails>> getPlaceDetails(GetPlaceDetailsParams params);
+  Future<Either<Failure, List<PlacesSuggestion>>> searchPlaces(
+    SearchPlacesParams params,
+  );
+  Future<Either<Failure, PlaceDetails>> getPlaceDetails(
+    GetPlaceDetailsParams params,
+  );
 
   // --- Cart ---
   Future<CartResponse> addToCart(AddToCartParams params);
@@ -156,7 +208,9 @@ abstract class Repository {
   Future<CartResponse> clearCart(ClearCartParams params);
   Future<CartResponse> validateAddress(ValidateAddressParams params);
   Future<CartResponse> removeCartItem(RemoveCartItemParams params);
-  Future<CouponListResponse> getAvailableCoupons(GetAvailableCouponsParams params);
+  Future<CouponListResponse> getAvailableCoupons(
+    GetAvailableCouponsParams params,
+  );
   Future<ApplyCouponResponse> applyCoupon(ApplyCouponParams params);
   Future<ApplyCouponResponse> removeCoupon(RemoveCouponParams params);
   Future<ValidateCouponResponse> validateCoupon(ValidateCouponParams params);
@@ -164,56 +218,111 @@ abstract class Repository {
   // --- Checkout ---
   Future<Either<Failure, List<SlotModel>>> getAvailableSlots(NoParams params);
   Future<Either<Failure, OrderSettingsModel>> getOrderSettings(NoParams params);
-  Future<Either<Failure, PlaceOrderResponseModel>> placeOrder(PlaceOrderParams params);
+  Future<Either<Failure, PlaceOrderResponseModel>> placeOrder(
+    PlaceOrderParams params,
+  );
 
   // --- Grocery Orders & Ratings ---
   Future<Either<Failure, OrderListResponse>> getOrdersList(NoParams params);
-  Future<Either<Failure, OrderDetailsModel>> getOrderDetails(GetOrderDetailsParams params);
-  Future<Either<Failure, CancelOrderResponseModel>> cancelOrder(CancelOrderParams params);
-  Future<Either<Failure, void>> submitProductRatings(SubmitProductRatingsParams params);
-  Future<Either<Failure, void>> submitDeliveryRating(SubmitDeliveryRatingParams params);
-  Future<Either<Failure, OrderRatingsResponseModel>> fetchOrderRatings(FetchOrderRatingsParams params);
-  Future<Either<Failure, OrderRatingResponseModel>> submitOrderRating(SubmitOrderRatingParams params);
+  Future<Either<Failure, OrderDetailsModel>> getOrderDetails(
+    GetOrderDetailsParams params,
+  );
+  Future<Either<Failure, CancelOrderResponseModel>> cancelOrder(
+    CancelOrderParams params,
+  );
+  Future<Either<Failure, void>> submitProductRatings(
+    SubmitProductRatingsParams params,
+  );
+  Future<Either<Failure, void>> submitDeliveryRating(
+    SubmitDeliveryRatingParams params,
+  );
+  Future<Either<Failure, OrderRatingsResponseModel>> fetchOrderRatings(
+    FetchOrderRatingsParams params,
+  );
+  Future<Either<Failure, OrderRatingResponseModel>> submitOrderRating(
+    SubmitOrderRatingParams params,
+  );
 
   // --- Food Orders & Ratings ---
-  Future<Either<Failure, FoodOrderListResponse>> getFoodOrdersList(NoParams params);
-  Future<Either<Failure, FoodOrderDetailsModel>> getFoodOrderDetails(GetFoodOrderDetailsParams params);
-  Future<Either<Failure, FoodOrderDetailsModel>> placeFoodOrder(PlaceFoodOrderParams params);
-  Future<Either<Failure, FoodCalculateTotalsResponseModel>> calculateFoodOrderTotals(
-      CalculateFoodOrderTotalsParams params);
-  Future<Either<Failure, FoodCancelOrderResponseModel>> cancelFoodOrder(CancelFoodOrderParams params);
-  Future<Either<Failure, List<dynamic>>> getAvailableFoodCoupons(GetAvailableFoodCouponsParams params);
-  Future<Either<Failure, void>> submitFoodVendorRating(SubmitFoodVendorRatingParams params);
-  Future<Either<Failure, void>> submitFoodItemRatings(SubmitFoodItemRatingsParams params);
-  Future<Either<Failure, void>> submitFoodDeliveryRating(SubmitFoodDeliveryRatingParams params);
-  Future<Either<Failure, FoodOrderRatingsResponseModel>> fetchFoodOrderRatings(FetchFoodOrderRatingsParams params);
+  Future<Either<Failure, FoodOrderListResponse>> getFoodOrdersList(
+    NoParams params,
+  );
+  Future<Either<Failure, FoodOrderDetailsModel>> getFoodOrderDetails(
+    GetFoodOrderDetailsParams params,
+  );
+  Future<Either<Failure, FoodOrderDetailsModel>> placeFoodOrder(
+    PlaceFoodOrderParams params,
+  );
+  Future<Either<Failure, FoodCalculateTotalsResponseModel>>
+  calculateFoodOrderTotals(CalculateFoodOrderTotalsParams params);
+  Future<Either<Failure, FoodCancelOrderResponseModel>> cancelFoodOrder(
+    CancelFoodOrderParams params,
+  );
+  Future<Either<Failure, List<dynamic>>> getAvailableFoodCoupons(
+    GetAvailableFoodCouponsParams params,
+  );
+  Future<Either<Failure, void>> submitFoodVendorRating(
+    SubmitFoodVendorRatingParams params,
+  );
+  Future<Either<Failure, void>> submitFoodItemRatings(
+    SubmitFoodItemRatingsParams params,
+  );
+  Future<Either<Failure, void>> submitFoodDeliveryRating(
+    SubmitFoodDeliveryRatingParams params,
+  );
+  Future<Either<Failure, FoodOrderRatingsResponseModel>> fetchFoodOrderRatings(
+    FetchFoodOrderRatingsParams params,
+  );
 
   // --- Search ---
-  Future<Either<Failure, GrocerySearchResponse>> searchProducts(SearchProductsParams params);
+  Future<Either<Failure, GrocerySearchResponse>> searchProducts(
+    SearchProductsParams params,
+  );
 
   // --- Profile & CMS ---
   Future<Either<Failure, ProfileResponseModel>> getProfile(NoParams params);
-  Future<Either<Failure, ProfileModel>> updateProfile(UpdateProfileParams params);
+  Future<Either<Failure, ProfileModel>> updateProfile(
+    UpdateProfileParams params,
+  );
   Future<Either<Failure, String>> deleteAccount(NoParams params);
-  Future<Either<Failure, CmsPageResponse>> fetchCmsPage(GetCmsPageParams params);
+  Future<Either<Failure, CmsPageResponse>> fetchCmsPage(
+    GetCmsPageParams params,
+  );
 
   // --- Support ---
-  Future<Either<Failure, List<SupportCategoryModel>>> getSupportCategories(bool isOrderRelated);
-  Future<Either<Failure, CreateSupportTicketResponse>> createSupportTicket(CreateSupportTicketParams params);
-  Future<Either<Failure, SupportTicketsListResponseModel>> getSupportTickets(GetSupportTicketsParams params);
-  Future<Either<Failure, SupportTicketDetailsResponseModel>> getSupportTicketDetails(String ticketNumber);
-  Future<Either<Failure, SupportTicketReplyResponseModel>> replyToSupportTicket(SupportTicketReplyParams params);
-  Future<Either<Failure, SupportTicketReopenResponseModel>> reopenSupportTicket(SupportTicketReopenParams params);
-  Future<Either<Failure, SupportTicketCloseResponseModel>> closeSupportTicket(SupportTicketCloseParams params);
+  Future<Either<Failure, List<SupportCategoryModel>>> getSupportCategories(
+    bool isOrderRelated,
+  );
+  Future<Either<Failure, CreateSupportTicketResponse>> createSupportTicket(
+    CreateSupportTicketParams params,
+  );
+  Future<Either<Failure, SupportTicketsListResponseModel>> getSupportTickets(
+    GetSupportTicketsParams params,
+  );
+  Future<Either<Failure, SupportTicketDetailsResponseModel>>
+  getSupportTicketDetails(String ticketNumber);
+  Future<Either<Failure, SupportTicketReplyResponseModel>> replyToSupportTicket(
+    SupportTicketReplyParams params,
+  );
+  Future<Either<Failure, SupportTicketReopenResponseModel>> reopenSupportTicket(
+    SupportTicketReopenParams params,
+  );
+  Future<Either<Failure, SupportTicketCloseResponseModel>> closeSupportTicket(
+    SupportTicketCloseParams params,
+  );
 
   // --- Wallet ---
   Future<WalletSummary> getWalletSummary();
-  Future<WalletTransactionsResponse> getWalletTransactions(GetWalletTransactionsParams params);
+  Future<WalletTransactionsResponse> getWalletTransactions(
+    GetWalletTransactionsParams params,
+  );
   Future<WalletApplyResponse> applyWallet(ApplyWalletParams params);
   Future<WalletRemoveResponse> removeWallet();
 
   // --- Wishlist ---
-  Future<Either<Failure, WishlistToggleResponse>> toggleWishlist(ToggleWishlistParams params);
+  Future<Either<Failure, WishlistToggleResponse>> toggleWishlist(
+    ToggleWishlistParams params,
+  );
   Future<Either<Failure, List<WishlistItemModel>>> getWishlist(NoParams params);
 }
 
@@ -225,31 +334,45 @@ class AuthRepositoryImpl implements Repository {
   String _extractErrorMessage(dynamic e) {
     if (e is ApiException && e.message.isNotEmpty) return e.message;
     final str = e.toString();
-    return str.startsWith('Exception: ') ? str.substring('Exception: '.length) : str;
+    return str.startsWith('Exception: ')
+        ? str.substring('Exception: '.length)
+        : str;
   }
 
   // --- Auth ---
   @override
-  Future<Either<Failure, AuthInitiateModel>> initiateAuth(AuthInitiateParams params) async {
+  Future<Either<Failure, AuthInitiateModel>> initiateAuth(
+    AuthInitiateParams params,
+  ) async {
     try {
       final result = await remoteDataSource.initiateAuth(params);
-      if (result.status == null || result.status == 200 || result.status == 201) {
+      if (result.status == null ||
+          result.status == 200 ||
+          result.status == 201) {
         return Right(result);
       }
-      return Left(ServerFailure(result.message ?? 'Failed to initiate authentication'));
+      return Left(
+        ServerFailure(result.message ?? 'Failed to initiate authentication'),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, AuthVerifyModel>> verifyAuth(AuthVerifyParams params) async {
+  Future<Either<Failure, AuthVerifyModel>> verifyAuth(
+    AuthVerifyParams params,
+  ) async {
     try {
       final result = await remoteDataSource.verifyAuth(params);
-      if (result.status == null || result.status == 200 || result.status == 201) {
+      if (result.status == null ||
+          result.status == 200 ||
+          result.status == 201) {
         return Right(result);
       }
-      return Left(ServerFailure(result.message ?? 'Failed to verify authentication'));
+      return Left(
+        ServerFailure(result.message ?? 'Failed to verify authentication'),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
@@ -269,21 +392,27 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, VerifyOtpModel>> verifyOtp(VerifyOtpParams params) async {
+  Future<Either<Failure, VerifyOtpModel>> verifyOtp(
+    VerifyOtpParams params,
+  ) async {
     try {
       final res = await remoteDataSource.verifyOtp(params);
       if (res.status == 200 || res.status == 201) {
         if (res.data != null && res.data!.isExist != false) {
-          if (res.data!.accessToken != null && res.data!.accessToken!.isNotEmpty) {
+          if (res.data!.accessToken != null &&
+              res.data!.accessToken!.isNotEmpty) {
             await SecureStorage.saveAccessToken(res.data!.accessToken!);
           }
-          if (res.data!.refreshToken != null && res.data!.refreshToken!.isNotEmpty) {
+          if (res.data!.refreshToken != null &&
+              res.data!.refreshToken!.isNotEmpty) {
             await SecureStorage.saveRefreshToken(res.data!.refreshToken!);
           }
           if (res.data!.customer != null) {
             await SecureStorage.saveCustomerId(res.data!.customer!.id);
             await SecureStorage.saveCustomerName(res.data!.customer!.name);
-            await SecureStorage.saveCustomerContact(res.data!.customer!.contact);
+            await SecureStorage.saveCustomerContact(
+              res.data!.customer!.contact,
+            );
             await SecureStorage.saveCustomerEmail(res.data!.customer!.email);
             await SecureStorage.saveCustomerUuid(res.data!.customer!.uuId);
           }
@@ -311,7 +440,9 @@ class AuthRepositoryImpl implements Repository {
           if (result.data!.customer != null) {
             await SecureStorage.saveCustomerId(result.data!.customer!.id);
             await SecureStorage.saveCustomerName(result.data!.customer!.name);
-            await SecureStorage.saveCustomerContact(result.data!.customer!.contact);
+            await SecureStorage.saveCustomerContact(
+              result.data!.customer!.contact,
+            );
             await SecureStorage.saveCustomerEmail(result.data!.customer!.email);
             await SecureStorage.saveCustomerUuid(result.data!.customer!.uuId);
           }
@@ -325,7 +456,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, RegiVerifyOtpModel>> regiVerifyOtp(RegiVerifyOtpParams params) async {
+  Future<Either<Failure, RegiVerifyOtpModel>> regiVerifyOtp(
+    RegiVerifyOtpParams params,
+  ) async {
     try {
       final result = await remoteDataSource.regiVerifyOtp(params);
       if (result.status == 200 || result.status == 201) {
@@ -334,7 +467,9 @@ class AuthRepositoryImpl implements Repository {
           await SecureStorage.saveRefreshToken(result.data!.refreshToken);
           await SecureStorage.saveCustomerId(result.data!.customer.id);
           await SecureStorage.saveCustomerName(result.data!.customer.name);
-          await SecureStorage.saveCustomerContact(result.data!.customer.contact);
+          await SecureStorage.saveCustomerContact(
+            result.data!.customer.contact,
+          );
           await SecureStorage.saveCustomerEmail(result.data!.customer.email);
           await SecureStorage.saveCustomerUuid(result.data!.customer.uuId);
         }
@@ -357,14 +492,16 @@ class AuthRepositoryImpl implements Repository {
       return Left(ServerFailure(result.message));
     } catch (e) {
       final msg = _extractErrorMessage(e);
-    
+
       return Left(ServerFailure(msg));
     }
   }
 
   // --- Main Categories ---
   @override
-  Future<Either<Failure, MainCategoryModel>> getMainCategories(MainCategoriesParams params) async {
+  Future<Either<Failure, MainCategoryModel>> getMainCategories(
+    MainCategoriesParams params,
+  ) async {
     try {
       final result = await remoteDataSource.getMainCategories(params);
       if (result.status == 200 || result.status == 201) return Right(result);
@@ -376,22 +513,30 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Home & Grocery Categories ---
   @override
-  Future<Either<Failure, EntityCategoryResponse>> fetchEntityCategories(GetEntityCategoriesParams params) async {
+  Future<Either<Failure, EntityCategoryResponse>> fetchEntityCategories(
+    GetEntityCategoriesParams params,
+  ) async {
     try {
       final data = await remoteDataSource.fetchEntityCategories(params);
       if (data.status == 200 || data.status == 201) return Right(data);
-      return Left(ServerFailure(data.message ?? "Failed to fetch entity categories"));
+      return Left(
+        ServerFailure(data.message ?? "Failed to fetch entity categories"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, GroceryCategoryResponse>> fetchGroceryCategories(GetGroceryCategoriesParams params) async {
+  Future<Either<Failure, GroceryCategoryResponse>> fetchGroceryCategories(
+    GetGroceryCategoriesParams params,
+  ) async {
     try {
       final data = await remoteDataSource.fetchGroceryCategories(params);
       if (data.status == 200 || data.status == 201) return Right(data);
-      return Left(ServerFailure(data.message ?? "Failed to fetch grocery categories"));
+      return Left(
+        ServerFailure(data.message ?? "Failed to fetch grocery categories"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
@@ -447,11 +592,28 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, HomePageModel>> fetchHomePageData(HomePageParams params) async {
+  Future<Either<Failure, HomePageModel>> fetchHomePageData(
+    HomePageParams params,
+  ) async {
     try {
       final data = await remoteDataSource.fetchHomePageData(params);
       if (data.status == 200 || data.status == 201) return Right(data);
-      return Left(ServerFailure(data.message ?? "Failed to fetch home page data"));
+      return Left(
+        ServerFailure(data.message ?? "Failed to fetch home page data"),
+      );
+    } catch (e) {
+      return Left(ServerFailure(_extractErrorMessage(e)));
+    }
+  }
+
+  @override
+  Future<Either<Failure, SliderListResponse>> fetchSliders(
+    GetSlidersParams params,
+  ) async {
+    try {
+      final data = await remoteDataSource.fetchSliders(params);
+      if (data.status == 200 || data.status == 201) return Right(data);
+      return Left(ServerFailure(data.message ?? 'Failed to fetch sliders'));
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
@@ -465,40 +627,56 @@ class AuthRepositoryImpl implements Repository {
       final data = await remoteDataSource.fetchTagProducts(params);
       if (data.status == 200) return Right(data);
       if (data.status == 300) return Right(data);
-      return Left(ServerFailure(data.message.isNotEmpty
-          ? data.message
-          : "Failed to fetch tag-wise home products"));
+      return Left(
+        ServerFailure(
+          data.message.isNotEmpty
+              ? data.message
+              : "Failed to fetch tag-wise home products",
+        ),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, CategoryProductsResponse>> fetchCategoryProducts(GetCategoryProductsParams params) async {
+  Future<Either<Failure, CategoryProductsResponse>> fetchCategoryProducts(
+    GetCategoryProductsParams params,
+  ) async {
     try {
       final data = await remoteDataSource.fetchCategoryProducts(params);
       if (data.status == 200 || data.status == 201) return Right(data);
-      return Left(ServerFailure(data.message ?? "Failed to fetch category products"));
+      return Left(
+        ServerFailure(data.message ?? "Failed to fetch category products"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, CategoryFiltersResponse>> fetchCategoryFilters(GetCategoryFiltersParams params) async {
+  Future<Either<Failure, CategoryFiltersResponse>> fetchCategoryFilters(
+    GetCategoryFiltersParams params,
+  ) async {
     try {
       final data = await remoteDataSource.fetchCategoryFilters(params);
       if (data.status == 200 || data.status == 201) return Right(data);
-      return Left(ServerFailure(data.message ?? "Failed to fetch category filters"));
+      return Left(
+        ServerFailure(data.message ?? "Failed to fetch category filters"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, List<SubCategoryModel>>> fetchSubCategoriesByCategory(String categorySlug) async {
+  Future<Either<Failure, List<SubCategoryModel>>> fetchSubCategoriesByCategory(
+    String categorySlug,
+  ) async {
     try {
-      final data = await remoteDataSource.fetchSubCategoriesByCategory(categorySlug);
+      final data = await remoteDataSource.fetchSubCategoriesByCategory(
+        categorySlug,
+      );
       return Right(data);
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
@@ -507,31 +685,43 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Food Category / Vendors ---
   @override
-  Future<Either<Failure, VendorBannerListResponse>> fetchVendorBanners(GetVendorBannersParams params) async {
+  Future<Either<Failure, VendorBannerListResponse>> fetchVendorBanners(
+    GetVendorBannersParams params,
+  ) async {
     try {
       final data = await remoteDataSource.fetchVendorBanners(params);
       if (data.status == 200 || data.status == 201) return Right(data);
-      return Left(ServerFailure(data.message ?? "Failed to fetch vendor banners"));
+      return Left(
+        ServerFailure(data.message ?? "Failed to fetch vendor banners"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, VendorEntityCategoryResponse>> fetchVendorEntityCategories(GetVendorEntityCategoriesParams params) async {
+  Future<Either<Failure, VendorEntityCategoryResponse>>
+  fetchVendorEntityCategories(GetVendorEntityCategoriesParams params) async {
     try {
       final data = await remoteDataSource.fetchVendorEntityCategories(params);
       if (data.status == 200 || data.status == 201) return Right(data);
-      return Left(ServerFailure(data.message ?? "Failed to fetch vendor entity categories"));
+      return Left(
+        ServerFailure(
+          data.message ?? "Failed to fetch vendor entity categories",
+        ),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, VendorEntityCategoryFilterResponse>> fetchVendorEntityCategoryFilters(NoParams params) async {
+  Future<Either<Failure, VendorEntityCategoryFilterResponse>>
+  fetchVendorEntityCategoryFilters(NoParams params) async {
     try {
-      final data = await remoteDataSource.fetchVendorEntityCategoryFilters(params);
+      final data = await remoteDataSource.fetchVendorEntityCategoryFilters(
+        params,
+      );
       if (data.status == 200 || data.status == 201) return Right(data);
       return Left(ServerFailure(data.message ?? "Failed to fetch filters"));
     } catch (e) {
@@ -540,21 +730,30 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, VendorHomeSectionResponse>> fetchVendorHomeSections(GetVendorHomeSectionsParams params) async {
+  Future<Either<Failure, VendorHomeSectionResponse>> fetchVendorHomeSections(
+    GetVendorHomeSectionsParams params,
+  ) async {
     try {
       final response = await remoteDataSource.fetchVendorHomeSections(params);
-      if (response.status == 200 || response.status == 201) return Right(response);
-      return Left(ServerFailure(response.message ?? "Failed to fetch home sections"));
+      if (response.status == 200 || response.status == 201)
+        return Right(response);
+      return Left(
+        ServerFailure(response.message ?? "Failed to fetch home sections"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, VendorHomeSectionFiltersResponse>> fetchVendorHomeSectionFilters(NoParams params) async {
+  Future<Either<Failure, VendorHomeSectionFiltersResponse>>
+  fetchVendorHomeSectionFilters(NoParams params) async {
     try {
-      final response = await remoteDataSource.fetchVendorHomeSectionFilters(params);
-      if (response.status == 200 || response.status == 201) return Right(response);
+      final response = await remoteDataSource.fetchVendorHomeSectionFilters(
+        params,
+      );
+      if (response.status == 200 || response.status == 201)
+        return Right(response);
       return Left(ServerFailure(response.message ?? "Failed to fetch filters"));
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
@@ -562,22 +761,32 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, WebVendorSearchResponse>> searchWebVendors(SearchWebVendorsParams params) async {
+  Future<Either<Failure, WebVendorSearchResponse>> searchWebVendors(
+    SearchWebVendorsParams params,
+  ) async {
     try {
       final response = await remoteDataSource.searchWebVendors(params);
-      if (response.status == 200 || response.status == 201) return Right(response);
-      return Left(ServerFailure(response.message ?? "Failed to fetch web vendors"));
+      if (response.status == 200 || response.status == 201)
+        return Right(response);
+      return Left(
+        ServerFailure(response.message ?? "Failed to fetch web vendors"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, FoodSearchResponseModel>> searchFoodAndRestaurants(FoodSearchParams params) async {
+  Future<Either<Failure, FoodSearchResponseModel>> searchFoodAndRestaurants(
+    FoodSearchParams params,
+  ) async {
     try {
       final response = await remoteDataSource.searchFoodAndRestaurants(params);
-      if (response.status == 200 || response.status == 201) return Right(response);
-      return Left(ServerFailure(response.message ?? "Failed to fetch search results"));
+      if (response.status == 200 || response.status == 201)
+        return Right(response);
+      return Left(
+        ServerFailure(response.message ?? "Failed to fetch search results"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
@@ -585,43 +794,61 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Restaurant Details ---
   @override
-  Future<Either<Failure, VendorListResponse>> getVendorList(GetVendorListParams params) async {
+  Future<Either<Failure, VendorListResponse>> getVendorList(
+    GetVendorListParams params,
+  ) async {
     try {
       final response = await remoteDataSource.fetchVendorList(params);
-      if (response.status == 200 || response.status == 201) return Right(response);
-      return Left(ServerFailure(response.message ?? "Failed to fetch vendor list"));
+      if (response.status == 200 || response.status == 201)
+        return Right(response);
+      return Left(
+        ServerFailure(response.message ?? "Failed to fetch vendor list"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, VendorDetailsResponse>> getVendorDetails(GetVendorDetailsParams params) async {
+  Future<Either<Failure, VendorDetailsResponse>> getVendorDetails(
+    GetVendorDetailsParams params,
+  ) async {
     try {
       final response = await remoteDataSource.fetchVendorDetails(params);
-      if (response.status == 200 || response.status == 201) return Right(response);
-      return Left(ServerFailure(response.message ?? "Failed to fetch vendor details"));
+      if (response.status == 200 || response.status == 201)
+        return Right(response);
+      return Left(
+        ServerFailure(response.message ?? "Failed to fetch vendor details"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, VendorItemDetailsResponse>> getVendorItemDetails(GetVendorItemDetailsParams params) async {
+  Future<Either<Failure, VendorItemDetailsResponse>> getVendorItemDetails(
+    GetVendorItemDetailsParams params,
+  ) async {
     try {
       final response = await remoteDataSource.fetchVendorItemDetails(params);
-      if (response.status == 200 || response.status == 201) return Right(response);
-      return Left(ServerFailure(response.message ?? "Failed to fetch item details"));
+      if (response.status == 200 || response.status == 201)
+        return Right(response);
+      return Left(
+        ServerFailure(response.message ?? "Failed to fetch item details"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, VendorFiltersResponse>> getVendorFilters(GetVendorFiltersParams params) async {
+  Future<Either<Failure, VendorFiltersResponse>> getVendorFilters(
+    GetVendorFiltersParams params,
+  ) async {
     try {
       final response = await remoteDataSource.fetchVendorFilters(params);
-      if (response.status == 200 || response.status == 201) return Right(response);
+      if (response.status == 200 || response.status == 201)
+        return Right(response);
       return Left(ServerFailure(response.message ?? "Failed to fetch filters"));
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
@@ -630,13 +857,17 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Product Details ---
   @override
-  Future<ProductDetailsModel> getProductDetails(ProductDetailsParams params) async {
+  Future<ProductDetailsModel> getProductDetails(
+    ProductDetailsParams params,
+  ) async {
     return await remoteDataSource.fetchProductDetails(params);
   }
 
   // --- Address & Places ---
   @override
-  Future<Either<Failure, AddressListResponse>> getAddressList(NoParams params) async {
+  Future<Either<Failure, AddressListResponse>> getAddressList(
+    NoParams params,
+  ) async {
     try {
       final result = await remoteDataSource.getAddressList(params);
       return Right(result);
@@ -646,7 +877,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, AddressModel>> addAddress(AddAddressParams params) async {
+  Future<Either<Failure, AddressModel>> addAddress(
+    AddAddressParams params,
+  ) async {
     try {
       final result = await remoteDataSource.addAddress(params);
       return Right(result);
@@ -656,7 +889,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, AddressModel>> updateAddress(UpdateAddressParams params) async {
+  Future<Either<Failure, AddressModel>> updateAddress(
+    UpdateAddressParams params,
+  ) async {
     try {
       final result = await remoteDataSource.updateAddress(params);
       return Right(result);
@@ -666,7 +901,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, String>> deleteAddress(DeleteAddressParams params) async {
+  Future<Either<Failure, String>> deleteAddress(
+    DeleteAddressParams params,
+  ) async {
     try {
       final result = await remoteDataSource.deleteAddress(params);
       return Right(result);
@@ -676,7 +913,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, List<PlacesSuggestion>>> searchPlaces(SearchPlacesParams params) async {
+  Future<Either<Failure, List<PlacesSuggestion>>> searchPlaces(
+    SearchPlacesParams params,
+  ) async {
     try {
       final result = await remoteDataSource.searchPlaces(params);
       return Right(result);
@@ -686,7 +925,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, PlaceDetails>> getPlaceDetails(GetPlaceDetailsParams params) async {
+  Future<Either<Failure, PlaceDetails>> getPlaceDetails(
+    GetPlaceDetailsParams params,
+  ) async {
     try {
       final result = await remoteDataSource.getPlaceDetails(params);
       return Right(result);
@@ -702,7 +943,10 @@ class AuthRepositoryImpl implements Repository {
     final response = await remoteDataSource.addToCart(params);
     final cartResponse = CartResponse.fromJson(response);
     if (cartResponse.status == 200 && cartResponse.data != null) {
-      await SecureStorage.saveCartData(jsonEncode(cartResponse.toJson()), isFood: params.isFood);
+      await SecureStorage.saveCartData(
+        jsonEncode(cartResponse.toJson()),
+        isFood: params.isFood,
+      );
     }
     return cartResponse;
   }
@@ -716,19 +960,28 @@ class AuthRepositoryImpl implements Repository {
         final itemCount = cartResponse.data!.items?.length ?? 0;
         if (itemCount > 0) {
           final firstItem = cartResponse.data!.items!.first;
-          final isActualFood = firstItem.vendorItem != null ||
-              (firstItem.cuisineType != null && firstItem.cuisineType!.isNotEmpty) ||
+          final isActualFood =
+              firstItem.vendorItem != null ||
+              (firstItem.cuisineType != null &&
+                  firstItem.cuisineType!.isNotEmpty) ||
               (firstItem.foodType != null && firstItem.foodType!.isNotEmpty) ||
               firstItem.addonData.isNotEmpty ||
-              (firstItem.vendorItemId != null && firstItem.productVariantId == 0);
+              (firstItem.vendorItemId != null &&
+                  firstItem.productVariantId == 0);
 
           if (isActualFood) {
             cd.isFoodCart = true;
-            await SecureStorage.saveCartData(jsonEncode(cartResponse.toJson()), isFood: true);
+            await SecureStorage.saveCartData(
+              jsonEncode(cartResponse.toJson()),
+              isFood: true,
+            );
             await SecureStorage.deleteCartData(isFood: false);
           } else {
             cd.isFoodCart = false;
-            await SecureStorage.saveCartData(jsonEncode(cartResponse.toJson()), isFood: false);
+            await SecureStorage.saveCartData(
+              jsonEncode(cartResponse.toJson()),
+              isFood: false,
+            );
             await SecureStorage.deleteCartData(isFood: true);
           }
         } else {
@@ -759,7 +1012,10 @@ class AuthRepositoryImpl implements Repository {
     final response = await remoteDataSource.updateCart(params);
     final cartResponse = CartResponse.fromJson(response);
     if (cartResponse.status == 200 && cartResponse.data != null) {
-      await SecureStorage.saveCartData(jsonEncode(cartResponse.toJson()), isFood: params.isFood);
+      await SecureStorage.saveCartData(
+        jsonEncode(cartResponse.toJson()),
+        isFood: params.isFood,
+      );
     }
     return cartResponse;
   }
@@ -809,13 +1065,18 @@ class AuthRepositoryImpl implements Repository {
     final response = await remoteDataSource.removeCartItem(params);
     final cartResponse = CartResponse.fromJson(response);
     if (cartResponse.status == 200 && cartResponse.data != null) {
-      await SecureStorage.saveCartData(jsonEncode(cartResponse.toJson()), isFood: params.isFood);
+      await SecureStorage.saveCartData(
+        jsonEncode(cartResponse.toJson()),
+        isFood: params.isFood,
+      );
     }
     return cartResponse;
   }
 
   @override
-  Future<CouponListResponse> getAvailableCoupons(GetAvailableCouponsParams params) async {
+  Future<CouponListResponse> getAvailableCoupons(
+    GetAvailableCouponsParams params,
+  ) async {
     if (params.isFood) {
       try {
         final vendorUuid = await SecureStorage.getSelectedVendorUuid();
@@ -845,13 +1106,17 @@ class AuthRepositoryImpl implements Repository {
           final String couponType = c['coupon_type'] ?? '';
 
           final bool isApplicable = cartTotal >= orderVal;
-          final double minOrderNeeded = cartTotal < orderVal ? orderVal - cartTotal : 0.0;
+          final double minOrderNeeded = cartTotal < orderVal
+              ? orderVal - cartTotal
+              : 0.0;
 
           double discountPreview = 0.0;
           if (isApplicable) {
             if (couponType == 'percentile') {
               discountPreview = cartTotal * (discVal / 100.0);
-              if (capLimit != null && capLimit > 0 && discountPreview > capLimit) {
+              if (capLimit != null &&
+                  capLimit > 0 &&
+                  discountPreview > capLimit) {
                 discountPreview = capLimit;
               }
             } else {
@@ -868,14 +1133,23 @@ class AuthRepositoryImpl implements Repository {
             couponDescription: c['coupon_description'],
             termscondition: c['termscondition'],
             startDate: c['start_date'] ?? c['valid_from'] ?? c['valid_start'],
-            expiryDate: c['expiry_date'] ?? c['end_date'] ?? c['valid_until'] ?? c['valid_to'] ?? c['valid_till'],
+            expiryDate:
+                c['expiry_date'] ??
+                c['end_date'] ??
+                c['valid_until'] ??
+                c['valid_to'] ??
+                c['valid_till'],
             isApplicable: isApplicable,
             minOrderNeeded: minOrderNeeded,
             discountPreview: discountPreview,
           );
         }).toList();
 
-        return CouponListResponse(status: 200, message: "OK", data: mappedCoupons);
+        return CouponListResponse(
+          status: 200,
+          message: "OK",
+          data: mappedCoupons,
+        );
       } catch (e) {
         return CouponListResponse(status: 500, message: e.toString());
       }
@@ -900,7 +1174,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<ValidateCouponResponse> validateCoupon(ValidateCouponParams params) async {
+  Future<ValidateCouponResponse> validateCoupon(
+    ValidateCouponParams params,
+  ) async {
     cd.isFoodCart = params.isFood;
     final response = await remoteDataSource.validateCoupon(params);
     return ValidateCouponResponse.fromJson(response);
@@ -908,7 +1184,9 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Checkout ---
   @override
-  Future<Either<Failure, List<SlotModel>>> getAvailableSlots(NoParams params) async {
+  Future<Either<Failure, List<SlotModel>>> getAvailableSlots(
+    NoParams params,
+  ) async {
     try {
       final response = await remoteDataSource.getAvailableSlots(params);
       if (response['status'] == 200 || response['status'] == true) {
@@ -931,14 +1209,18 @@ class AuthRepositoryImpl implements Repository {
             .toList();
         return Right(slots);
       }
-      return Left(ServerFailure(response['message'] ?? 'Failed to fetch slots'));
+      return Left(
+        ServerFailure(response['message'] ?? 'Failed to fetch slots'),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, OrderSettingsModel>> getOrderSettings(NoParams params) async {
+  Future<Either<Failure, OrderSettingsModel>> getOrderSettings(
+    NoParams params,
+  ) async {
     try {
       final response = await remoteDataSource.getOrderSettings(params);
       if (response['status'] == 200 || response['status'] == true) {
@@ -948,7 +1230,9 @@ class AuthRepositoryImpl implements Repository {
           if (first is Map<String, dynamic>) {
             return Right(OrderSettingsModel.fromJson(first));
           } else if (first is Map) {
-            return Right(OrderSettingsModel.fromJson(Map<String, dynamic>.from(first)));
+            return Right(
+              OrderSettingsModel.fromJson(Map<String, dynamic>.from(first)),
+            );
           }
         } else if (data is Map) {
           if (data['results'] is List && (data['results'] as List).isNotEmpty) {
@@ -956,30 +1240,40 @@ class AuthRepositoryImpl implements Repository {
             if (first is Map<String, dynamic>) {
               return Right(OrderSettingsModel.fromJson(first));
             } else if (first is Map) {
-              return Right(OrderSettingsModel.fromJson(Map<String, dynamic>.from(first)));
+              return Right(
+                OrderSettingsModel.fromJson(Map<String, dynamic>.from(first)),
+              );
             }
           }
           if (data is Map<String, dynamic>) {
             return Right(OrderSettingsModel.fromJson(data));
           } else {
-            return Right(OrderSettingsModel.fromJson(Map<String, dynamic>.from(data)));
+            return Right(
+              OrderSettingsModel.fromJson(Map<String, dynamic>.from(data)),
+            );
           }
         }
       }
-      return Left(ServerFailure(response['message'] ?? 'Failed to fetch settings'));
+      return Left(
+        ServerFailure(response['message'] ?? 'Failed to fetch settings'),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
-  Future<Either<Failure, PlaceOrderResponseModel>> placeOrder(PlaceOrderParams params) async {
+  Future<Either<Failure, PlaceOrderResponseModel>> placeOrder(
+    PlaceOrderParams params,
+  ) async {
     try {
       final response = await remoteDataSource.placeOrder(params);
       if (response['status'] == 200 || response['status'] == true) {
         return Right(PlaceOrderResponseModel.fromJson(response['data']));
       }
-      return Left(ServerFailure(response['message'] ?? 'Failed to place order'));
+      return Left(
+        ServerFailure(response['message'] ?? 'Failed to place order'),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
@@ -987,7 +1281,9 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Grocery Orders & Ratings ---
   @override
-  Future<Either<Failure, OrderListResponse>> getOrdersList(NoParams params) async {
+  Future<Either<Failure, OrderListResponse>> getOrdersList(
+    NoParams params,
+  ) async {
     try {
       final result = await remoteDataSource.getOrdersList(params);
       return Right(result);
@@ -997,7 +1293,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, OrderDetailsModel>> getOrderDetails(GetOrderDetailsParams params) async {
+  Future<Either<Failure, OrderDetailsModel>> getOrderDetails(
+    GetOrderDetailsParams params,
+  ) async {
     try {
       final result = await remoteDataSource.getOrderDetails(params);
       return Right(result);
@@ -1007,7 +1305,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, CancelOrderResponseModel>> cancelOrder(CancelOrderParams params) async {
+  Future<Either<Failure, CancelOrderResponseModel>> cancelOrder(
+    CancelOrderParams params,
+  ) async {
     try {
       final result = await remoteDataSource.cancelOrder(params);
       return Right(result);
@@ -1017,7 +1317,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, void>> submitProductRatings(SubmitProductRatingsParams params) async {
+  Future<Either<Failure, void>> submitProductRatings(
+    SubmitProductRatingsParams params,
+  ) async {
     try {
       await remoteDataSource.submitProductRatings(params);
       return const Right(null);
@@ -1027,7 +1329,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, void>> submitDeliveryRating(SubmitDeliveryRatingParams params) async {
+  Future<Either<Failure, void>> submitDeliveryRating(
+    SubmitDeliveryRatingParams params,
+  ) async {
     try {
       await remoteDataSource.submitDeliveryRating(params);
       return const Right(null);
@@ -1037,7 +1341,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, OrderRatingsResponseModel>> fetchOrderRatings(FetchOrderRatingsParams params) async {
+  Future<Either<Failure, OrderRatingsResponseModel>> fetchOrderRatings(
+    FetchOrderRatingsParams params,
+  ) async {
     try {
       final result = await remoteDataSource.fetchOrderRatings(params);
       return Right(result);
@@ -1047,7 +1353,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, OrderRatingResponseModel>> submitOrderRating(SubmitOrderRatingParams params) async {
+  Future<Either<Failure, OrderRatingResponseModel>> submitOrderRating(
+    SubmitOrderRatingParams params,
+  ) async {
     try {
       final result = await remoteDataSource.submitOrderRating(params);
       return Right(result);
@@ -1058,7 +1366,9 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Food Orders & Ratings ---
   @override
-  Future<Either<Failure, FoodOrderListResponse>> getFoodOrdersList(NoParams params) async {
+  Future<Either<Failure, FoodOrderListResponse>> getFoodOrdersList(
+    NoParams params,
+  ) async {
     try {
       final result = await remoteDataSource.getFoodOrdersList(params);
       return Right(result);
@@ -1068,7 +1378,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, FoodOrderDetailsModel>> getFoodOrderDetails(GetFoodOrderDetailsParams params) async {
+  Future<Either<Failure, FoodOrderDetailsModel>> getFoodOrderDetails(
+    GetFoodOrderDetailsParams params,
+  ) async {
     try {
       final result = await remoteDataSource.getFoodOrderDetails(params);
       return Right(result);
@@ -1078,7 +1390,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, FoodOrderDetailsModel>> placeFoodOrder(PlaceFoodOrderParams params) async {
+  Future<Either<Failure, FoodOrderDetailsModel>> placeFoodOrder(
+    PlaceFoodOrderParams params,
+  ) async {
     try {
       final result = await remoteDataSource.placeFoodOrder(params);
       return Right(result);
@@ -1088,8 +1402,8 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, FoodCalculateTotalsResponseModel>> calculateFoodOrderTotals(
-      CalculateFoodOrderTotalsParams params) async {
+  Future<Either<Failure, FoodCalculateTotalsResponseModel>>
+  calculateFoodOrderTotals(CalculateFoodOrderTotalsParams params) async {
     try {
       final result = await remoteDataSource.calculateFoodOrderTotals(params);
       return Right(result);
@@ -1099,7 +1413,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, FoodCancelOrderResponseModel>> cancelFoodOrder(CancelFoodOrderParams params) async {
+  Future<Either<Failure, FoodCancelOrderResponseModel>> cancelFoodOrder(
+    CancelFoodOrderParams params,
+  ) async {
     try {
       final result = await remoteDataSource.cancelFoodOrder(params);
       return Right(result);
@@ -1110,9 +1426,13 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Support ---
   @override
-  Future<Either<Failure, List<SupportCategoryModel>>> getSupportCategories(bool isOrderRelated) async {
+  Future<Either<Failure, List<SupportCategoryModel>>> getSupportCategories(
+    bool isOrderRelated,
+  ) async {
     try {
-      final result = await remoteDataSource.getSupportCategories(isOrderRelated);
+      final result = await remoteDataSource.getSupportCategories(
+        isOrderRelated,
+      );
       return Right(result);
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
@@ -1120,7 +1440,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, CreateSupportTicketResponse>> createSupportTicket(CreateSupportTicketParams params) async {
+  Future<Either<Failure, CreateSupportTicketResponse>> createSupportTicket(
+    CreateSupportTicketParams params,
+  ) async {
     try {
       final result = await remoteDataSource.createSupportTicket(params);
       return Right(result);
@@ -1130,7 +1452,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, SupportTicketsListResponseModel>> getSupportTickets(GetSupportTicketsParams params) async {
+  Future<Either<Failure, SupportTicketsListResponseModel>> getSupportTickets(
+    GetSupportTicketsParams params,
+  ) async {
     try {
       final result = await remoteDataSource.getSupportTickets(params);
       return Right(result);
@@ -1140,9 +1464,12 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, SupportTicketDetailsResponseModel>> getSupportTicketDetails(String ticketNumber) async {
+  Future<Either<Failure, SupportTicketDetailsResponseModel>>
+  getSupportTicketDetails(String ticketNumber) async {
     try {
-      final result = await remoteDataSource.getSupportTicketDetails(ticketNumber);
+      final result = await remoteDataSource.getSupportTicketDetails(
+        ticketNumber,
+      );
       return Right(result);
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
@@ -1150,7 +1477,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, SupportTicketReplyResponseModel>> replyToSupportTicket(SupportTicketReplyParams params) async {
+  Future<Either<Failure, SupportTicketReplyResponseModel>> replyToSupportTicket(
+    SupportTicketReplyParams params,
+  ) async {
     try {
       final result = await remoteDataSource.replyToSupportTicket(params);
       return Right(result);
@@ -1160,7 +1489,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, SupportTicketReopenResponseModel>> reopenSupportTicket(SupportTicketReopenParams params) async {
+  Future<Either<Failure, SupportTicketReopenResponseModel>> reopenSupportTicket(
+    SupportTicketReopenParams params,
+  ) async {
     try {
       final result = await remoteDataSource.reopenSupportTicket(params);
       return Right(result);
@@ -1170,7 +1501,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, SupportTicketCloseResponseModel>> closeSupportTicket(SupportTicketCloseParams params) async {
+  Future<Either<Failure, SupportTicketCloseResponseModel>> closeSupportTicket(
+    SupportTicketCloseParams params,
+  ) async {
     try {
       final result = await remoteDataSource.closeSupportTicket(params);
       return Right(result);
@@ -1180,7 +1513,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, List<dynamic>>> getAvailableFoodCoupons(GetAvailableFoodCouponsParams params) async {
+  Future<Either<Failure, List<dynamic>>> getAvailableFoodCoupons(
+    GetAvailableFoodCouponsParams params,
+  ) async {
     try {
       final result = await remoteDataSource.fetchAvailableFoodCoupons(params);
       return Right(result);
@@ -1190,7 +1525,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, void>> submitFoodVendorRating(SubmitFoodVendorRatingParams params) async {
+  Future<Either<Failure, void>> submitFoodVendorRating(
+    SubmitFoodVendorRatingParams params,
+  ) async {
     try {
       await remoteDataSource.submitFoodVendorRating(params);
       return const Right(null);
@@ -1200,7 +1537,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, void>> submitFoodItemRatings(SubmitFoodItemRatingsParams params) async {
+  Future<Either<Failure, void>> submitFoodItemRatings(
+    SubmitFoodItemRatingsParams params,
+  ) async {
     try {
       await remoteDataSource.submitFoodItemRatings(params);
       return const Right(null);
@@ -1210,7 +1549,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, void>> submitFoodDeliveryRating(SubmitFoodDeliveryRatingParams params) async {
+  Future<Either<Failure, void>> submitFoodDeliveryRating(
+    SubmitFoodDeliveryRatingParams params,
+  ) async {
     try {
       await remoteDataSource.submitFoodDeliveryRating(params);
       return const Right(null);
@@ -1220,7 +1561,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, FoodOrderRatingsResponseModel>> fetchFoodOrderRatings(FetchFoodOrderRatingsParams params) async {
+  Future<Either<Failure, FoodOrderRatingsResponseModel>> fetchFoodOrderRatings(
+    FetchFoodOrderRatingsParams params,
+  ) async {
     try {
       final result = await remoteDataSource.fetchFoodOrderRatings(params);
       return Right(result);
@@ -1231,7 +1574,9 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Search ---
   @override
-  Future<Either<Failure, GrocerySearchResponse>> searchProducts(SearchProductsParams params) async {
+  Future<Either<Failure, GrocerySearchResponse>> searchProducts(
+    SearchProductsParams params,
+  ) async {
     try {
       final data = await remoteDataSource.searchProducts(params);
       if (data.status == 200 || data.status == 201) return Right(data);
@@ -1243,7 +1588,9 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Profile & CMS ---
   @override
-  Future<Either<Failure, ProfileResponseModel>> getProfile(NoParams params) async {
+  Future<Either<Failure, ProfileResponseModel>> getProfile(
+    NoParams params,
+  ) async {
     try {
       final result = await remoteDataSource.getProfile(params);
       return Right(result);
@@ -1253,7 +1600,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, ProfileModel>> updateProfile(UpdateProfileParams params) async {
+  Future<Either<Failure, ProfileModel>> updateProfile(
+    UpdateProfileParams params,
+  ) async {
     try {
       final result = await remoteDataSource.updateProfile(params);
       return Right(result);
@@ -1273,11 +1622,15 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, CmsPageResponse>> fetchCmsPage(GetCmsPageParams params) async {
+  Future<Either<Failure, CmsPageResponse>> fetchCmsPage(
+    GetCmsPageParams params,
+  ) async {
     try {
       final data = await remoteDataSource.fetchCmsPage(params);
       if (data.status == 200 || data.status == 201) return Right(data);
-      return Left(ServerFailure(data.message ?? "Failed to fetch CMS page content"));
+      return Left(
+        ServerFailure(data.message ?? "Failed to fetch CMS page content"),
+      );
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));
     }
@@ -1290,7 +1643,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<WalletTransactionsResponse> getWalletTransactions(GetWalletTransactionsParams params) {
+  Future<WalletTransactionsResponse> getWalletTransactions(
+    GetWalletTransactionsParams params,
+  ) {
     return remoteDataSource.getWalletTransactions(params);
   }
 
@@ -1306,7 +1661,9 @@ class AuthRepositoryImpl implements Repository {
 
   // --- Wishlist ---
   @override
-  Future<Either<Failure, WishlistToggleResponse>> toggleWishlist(ToggleWishlistParams params) async {
+  Future<Either<Failure, WishlistToggleResponse>> toggleWishlist(
+    ToggleWishlistParams params,
+  ) async {
     try {
       final response = await remoteDataSource.toggleWishlist(params);
       return Right(response);
@@ -1316,7 +1673,9 @@ class AuthRepositoryImpl implements Repository {
   }
 
   @override
-  Future<Either<Failure, List<WishlistItemModel>>> getWishlist(NoParams params) async {
+  Future<Either<Failure, List<WishlistItemModel>>> getWishlist(
+    NoParams params,
+  ) async {
     try {
       final response = await remoteDataSource.getWishlist(params);
       return Right(response.data);

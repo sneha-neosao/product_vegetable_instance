@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:vegetable_product_app/core/utils/responsive_utils.dart';
 import 'package:vegetable_product_app/remote/models/category_model/mainCategory_model.dart';
+
 import '../../../routes/app_route_path.dart';
 import '../bloc/mainCategories_bloc.dart';
 import '../bloc/mainCategories_state.dart';
@@ -39,7 +40,11 @@ int _categoryPriority(Datum cat) {
 /// Returns the route path + optional extra for a given category slug.
 Map<String, dynamic> _resolveRoute(String slug) {
   final s = slug.toLowerCase();
-  if (s == 'food' || s == 'meal' || s.contains('food') || s.contains('meal') || s.contains('restaurant')) {
+  if (s == 'food' ||
+      s == 'meal' ||
+      s.contains('food') ||
+      s.contains('meal') ||
+      s.contains('restaurant')) {
     return {'path': AppRoutePath.foodCategory, 'extra': null};
   }
   return {
@@ -106,7 +111,6 @@ _CardTheme _resolveCardTheme(String slug, int index) {
     );
   }
 }
-
 
 /// Custom painter for the organic curved wave dividing left dark side and right bright side
 class _WaveCardPainter extends CustomPainter {
@@ -199,9 +203,9 @@ class CategoryCards extends StatelessWidget {
           if (searchQuery.isNotEmpty) {
             categories = categories
                 .where(
-                  (c) => (c.mainCategoryName)
-                      .toLowerCase()
-                      .contains(searchQuery.toLowerCase()),
+                  (c) => (c.mainCategoryName).toLowerCase().contains(
+                    searchQuery.toLowerCase(),
+                  ),
                 )
                 .toList();
           }

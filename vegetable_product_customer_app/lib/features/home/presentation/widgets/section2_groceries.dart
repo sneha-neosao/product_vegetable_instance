@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -166,57 +168,81 @@ class _Section2GroceriesState extends State<Section2Groceries> {
       },
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 8.w),
-        child: Column(
-          children: [
-            Container(
-              width: 110.w,
-              height: 120.w,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.w),
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 5,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 4),
+        child: Container(
+          width: 110.w,
+          height: 120.w,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12.w),
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 5,
+                spreadRadius: 1,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (cat.categoryImage != null && cat.categoryImage!.isNotEmpty)
+                Image.network(
+                  cat.categoryImage!,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+                    return ShimmerPlaceholder.rounded(
+                      height: 120.w,
+                      width: 110.w,
+                      borderRadius: 12.w,
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.image, color: Colors.grey),
+                )
+              else
+                const Icon(Icons.image, color: Colors.grey),
+              Positioned(
+                left: 6.w,
+                right: 6.w,
+                bottom: 6.h,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8.w),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 5.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.72),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.55),
+                        ),
+                        borderRadius: BorderRadius.circular(8.w),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        cat.categoryName ?? '',
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF1E293B),
+                          height: 1.1,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ),
-                ],
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: cat.categoryImage != null && cat.categoryImage!.isNotEmpty
-                  ? Image.network(
-                      cat.categoryImage!,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, progress) {
-                        if (progress == null) return child;
-                        return ShimmerPlaceholder.rounded(
-                          height: 100.w,
-                          width: 120.w,
-                          borderRadius: 12.w,
-                        );
-                      },
-                      errorBuilder: (context, error, stackTrace) =>
-                          const Icon(Icons.image, color: Colors.grey),
-                    )
-                  : const Icon(Icons.image, color: Colors.grey),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: 100.w,
-              child: Text(
-                cat.categoryName ?? '',
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

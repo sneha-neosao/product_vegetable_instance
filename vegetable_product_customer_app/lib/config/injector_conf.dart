@@ -72,9 +72,11 @@ import '../features/profile/bloc/support/support_ticket_close_bloc.dart';
 import '../features/home/bloc/entity_category/entity_category_bloc.dart';
 import '../features/home/bloc/grocery_category/grocery_category_bloc.dart';
 import '../features/home/bloc/tag_products/tag_products_bloc.dart';
+import '../features/home/bloc/sliders/sliders_bloc.dart';
 import '../features/home/domain/usecase/get_entity_categories_usecase.dart';
 import '../features/home/domain/usecase/get_grocery_categories_usecase.dart';
 import '../features/home/domain/usecase/get_tag_products_usecase.dart';
+import '../features/home/domain/usecase/get_sliders_usecase.dart';
 import '../features/mainCetegories/bloc/mainCategories_bloc.dart';
 import '../features/mainCetegories/domain/usecase/mainCategories_usecase.dart';
 import '../features/orders/bloc/food_order_bloc.dart';
@@ -170,6 +172,8 @@ void configureDependencies() {
   getIt.registerLazySingleton(() => HomePageBloc(getIt()));
   getIt.registerLazySingleton(() => GetTagProductsUseCase(getIt<Repository>()));
   getIt.registerFactory(() => HomeTagProductsBloc(getIt()));
+  getIt.registerLazySingleton(() => GetSlidersUseCase(getIt<Repository>()));
+  getIt.registerFactory(() => SlidersBloc(getIt()));
 
   // Home Tabs
   getIt.registerLazySingleton(() => GetHomeTabsUseCase(getIt<Repository>()));

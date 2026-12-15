@@ -16,6 +16,7 @@ import 'package:vegetable_product_app/features/grocery_subCtegory/bloc/homePage/
 import 'package:vegetable_product_app/features/mainCetegories/bloc/mainCategories_bloc.dart';
 import 'package:vegetable_product_app/features/mainCetegories/bloc/mainCategories_event.dart';
 import 'package:vegetable_product_app/features/mainCetegories/bloc/mainCategories_state.dart';
+
 import '../../../../widgets/custom_app_bar.dart';
 import '../../../../widgets/custom_bottom_nav_bar.dart';
 import '../../../../core/utils/location_service.dart';
@@ -23,8 +24,10 @@ import '../../../../core/utils/logger.dart';
 import '../../../mainCetegories/presentation/category_cards.dart';
 import '../widgets/section1_mind.dart';
 import '../widgets/section2_groceries.dart';
+
 import 'package:vegetable_product_app/remote/models/category_model/entity_category_model.dart';
 import 'package:vegetable_product_app/remote/models/category_model/grocery_category_model.dart';
+
 import '../../../../core/utils/responsive_utils.dart';
 import '../../../../widgets/shimmer_placeholder.dart';
 import '../../bloc/entity_category/entity_category_bloc.dart';
@@ -38,6 +41,7 @@ import '../../bloc/tag_products/tag_products_event.dart';
 import '../../../cart/bloc/cart_bloc.dart';
 import '../../../cart/bloc/food_cart_bloc.dart';
 import '../../../cart/bloc/cart_event.dart';
+
 import 'package:vegetable_product_app/core/storage/secure_storage.dart';
 import 'package:vegetable_product_app/core/services/notification_service.dart';
 import 'package:vegetable_product_app/core/api/api/api_helper.dart';
@@ -49,16 +53,16 @@ import 'package:vegetable_product_app/features/address/domain/usecase/address_us
 import 'package:vegetable_product_app/features/address/presentation/widgets/swiggy_location_sheet.dart';
 import 'package:vegetable_product_app/features/profile/domain/usecase/profile_usecases.dart';
 import 'package:vegetable_product_app/core/usecase/usecase.dart';
+
 import '../widgets/tag_products_section.dart';
+import '../widgets/home_slider_section.dart';
+import '../../bloc/sliders/sliders_bloc.dart';
+import '../../bloc/sliders/sliders_event.dart';
 
 class HomePage extends StatefulWidget {
   final bool fromCart;
   final bool isFood;
-  const HomePage({
-    super.key,
-    this.fromCart = false,
-    this.isFood = false,
-  });
+  const HomePage({super.key, this.fromCart = false, this.isFood = false});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -81,6 +85,7 @@ class _HomePageState extends State<HomePage> {
     _updateFirebaseToken();
     _checkAppUpdate();
     _checkProfileStatus();
+    context.read<SlidersBloc>().add(const FetchSlidersEvent());
 
     _startLocationInitialization();
     _listenLocationService();
@@ -117,10 +122,12 @@ class _HomePageState extends State<HomePage> {
           : cleanServer.length;
 
       for (int i = 0; i < maxLen; i++) {
-        final currentPart =
-            i < cleanCurrent.length ? int.tryParse(cleanCurrent[i]) ?? 0 : 0;
-        final serverPart =
-            i < cleanServer.length ? int.tryParse(cleanServer[i]) ?? 0 : 0;
+        final currentPart = i < cleanCurrent.length
+            ? int.tryParse(cleanCurrent[i]) ?? 0
+            : 0;
+        final serverPart = i < cleanServer.length
+            ? int.tryParse(cleanServer[i]) ?? 0
+            : 0;
 
         if (serverPart > currentPart) return true;
         if (serverPart < currentPart) return false;
@@ -141,7 +148,9 @@ class _HomePageState extends State<HomePage> {
       result.fold(
         (failure) {
           // Network / server error — do nothing, profile API failure is non-critical
-          logger.w('🏠 HomePage: Profile status check failed — ${failure.message}');
+          logger.w(
+            '🏠 HomePage: Profile status check failed — ${failure.message}',
+          );
         },
         (profileResponse) {
           if (profileResponse.status == 300) {
@@ -181,7 +190,10 @@ class _HomePageState extends State<HomePage> {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 24,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -241,7 +253,9 @@ class _HomePageState extends State<HomePage> {
                                   SystemNavigator.pop();
                                 },
                                 style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
                                   ),
@@ -257,7 +271,9 @@ class _HomePageState extends State<HomePage> {
                               child: ElevatedButton(
                                 onPressed: () async {
                                   setState(() => isLoggingOut = true);
-                                  logger.i('🏠 HomePage: Maintenance logout confirmed');
+                                  logger.i(
+                                    '🏠 HomePage: Maintenance logout confirmed',
+                                  );
                                   await SecureStorage.clearAll();
                                   if (dialogContext.mounted) {
                                     Navigator.pop(dialogContext);
@@ -267,7 +283,9 @@ class _HomePageState extends State<HomePage> {
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.orange,
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
                                   ),
@@ -444,7 +462,9 @@ class _HomePageState extends State<HomePage> {
   void _fetchAllHomeData(double lat, double lng) {
     _lastFetchedLat = lat;
     _lastFetchedLng = lng;
-    logger.i('🏠 HomePage: Location active (lat=$lat, lng=$lng) — calling MainCategories API first');
+    logger.i(
+      '🏠 HomePage: Location active (lat=$lat, lng=$lng) — calling MainCategories API first',
+    );
 
     // 🔥 1. Call Main Categories API first on location selection
     context.read<MainCategoriesBloc>().add(FetchMainCategories());
@@ -461,7 +481,8 @@ class _HomePageState extends State<HomePage> {
     // If initial location check was already completed for this app session,
     // do NOT run auto GPS check again! Keep the user's current selected address.
     if (_hasCompletedInitialLocationCheck) {
-      final currentLoc = locationService.locationNotifier.value ??
+      final currentLoc =
+          locationService.locationNotifier.value ??
           await locationService.loadSavedLocation();
       if (currentLoc != null) {
         logger.i(
@@ -515,7 +536,9 @@ class _HomePageState extends State<HomePage> {
         ),
       );
     } catch (e) {
-      logger.w('📍 HomePage: Fresh GPS position lock timed out/failed ($e), trying last known position...');
+      logger.w(
+        '📍 HomePage: Fresh GPS position lock timed out/failed ($e), trying last known position...',
+      );
       currentPosition = await Geolocator.getLastKnownPosition();
     }
 
@@ -524,7 +547,9 @@ class _HomePageState extends State<HomePage> {
 
     if (currentPosition == null) {
       _hasCompletedInitialLocationCheck = true;
-      logger.w('📍 HomePage: Could not acquire any GPS position, falling back to saved location');
+      logger.w(
+        '📍 HomePage: Could not acquire any GPS position, falling back to saved location',
+      );
       final savedLoc = await locationService.loadSavedLocation();
       if (savedLoc != null) {
         _fetchAllHomeData(savedLoc.lat, savedLoc.lng);
@@ -547,7 +572,9 @@ class _HomePageState extends State<HomePage> {
         final result = await addressUseCase(const NoParams());
         result.fold(
           (failure) {
-            logger.w('📍 HomePage: Failed to fetch saved addresses: ${failure.message}');
+            logger.w(
+              '📍 HomePage: Failed to fetch saved addresses: ${failure.message}',
+            );
           },
           (response) {
             savedAddresses = response.addresses;
@@ -643,7 +670,8 @@ class _HomePageState extends State<HomePage> {
         }
 
         // Only run initial check if user has not already manually selected an address and initial check not yet done
-        if (!_hasCompletedInitialLocationCheck && !locationService.isManuallySelected) {
+        if (!_hasCompletedInitialLocationCheck &&
+            !locationService.isManuallySelected) {
           await _startLocationInitialization();
         }
       } else {
@@ -730,17 +758,20 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-
   void _onLocationChanged() {
     if (!mounted) return;
 
     final loc = locationService.locationNotifier.value;
     if (loc != null) {
       if (_lastFetchedLat == loc.lat && _lastFetchedLng == loc.lng) {
-        logger.d('🏠 HomePage: Location coordinates unchanged (${loc.lat}, ${loc.lng}), skipping duplicate fetch');
+        logger.d(
+          '🏠 HomePage: Location coordinates unchanged (${loc.lat}, ${loc.lng}), skipping duplicate fetch',
+        );
         return;
       }
-      logger.i('🏠 HomePage: Location changed to ${loc.label} (${loc.lat}, ${loc.lng}) — reloading home data!');
+      logger.i(
+        '🏠 HomePage: Location changed to ${loc.label} (${loc.lat}, ${loc.lng}) — reloading home data!',
+      );
       _fetchAllHomeData(loc.lat, loc.lng);
     }
   }
@@ -751,13 +782,18 @@ class _HomePageState extends State<HomePage> {
     final lng = loc?.lng ?? _lastFetchedLng ?? 0.0;
     context.read<FoodCartBloc>().add(GetCartListEvent(lat: lat, lng: lng));
     context.read<CartBloc>().add(GetCartListEvent(lat: lat, lng: lng));
+    context.read<SlidersBloc>().add(const FetchSlidersEvent());
 
     // 🔥 Call Main Categories first on refresh; its listener immediately calls HomePageBloc
     context.read<MainCategoriesBloc>().add(FetchMainCategories());
     try {
-      await context.read<HomePageBloc>().stream.firstWhere(
-        (state) => state is HomePageLoaded || state is HomePageError,
-      ).timeout(const Duration(seconds: 5));
+      await context
+          .read<HomePageBloc>()
+          .stream
+          .firstWhere(
+            (state) => state is HomePageLoaded || state is HomePageError,
+          )
+          .timeout(const Duration(seconds: 5));
     } catch (_) {}
   }
 
@@ -780,7 +816,8 @@ class _HomePageState extends State<HomePage> {
     // logger.d('🏗️ HomePage: build() called');
     final homePageState = context.watch<HomePageBloc>().state;
     final categoriesState = context.watch<MainCategoriesBloc>().state;
-    final isNotServiceable = homePageState is HomePageError &&
+    final isNotServiceable =
+        homePageState is HomePageError &&
         homePageState.message.toLowerCase().contains('area is not serviceable');
 
     return MultiBlocListener(
@@ -793,7 +830,9 @@ class _HomePageState extends State<HomePage> {
                 // Get the main category slug of first category in the main_categories/list API response
                 final firstCategory = categories.first;
                 final firstSlug = firstCategory.slug;
-                logger.i('🏠 HomePage: Main categories loaded! Immediately calling web/homepage with first category slug: $firstSlug');
+                logger.i(
+                  '🏠 HomePage: Main categories loaded! Immediately calling web/homepage with first category slug: $firstSlug',
+                );
                 final loc = locationService.locationNotifier.value;
                 final lat = loc?.lat ?? _lastFetchedLat ?? 0.0;
                 final lng = loc?.lng ?? _lastFetchedLng ?? 0.0;
@@ -806,16 +845,14 @@ class _HomePageState extends State<HomePage> {
                 );
               }
             } else if (state is MainCategoriesError) {
-              logger.w('🏠 HomePage: Main categories error, attempting homepage call without slug');
+              logger.w(
+                '🏠 HomePage: Main categories error, attempting homepage call without slug',
+              );
               final loc = locationService.locationNotifier.value;
               final lat = loc?.lat ?? _lastFetchedLat ?? 0.0;
               final lng = loc?.lng ?? _lastFetchedLng ?? 0.0;
               context.read<HomePageBloc>().add(
-                FetchHomePageData(
-                  mainCategorySlug: '',
-                  lat: lat,
-                  lng: lng,
-                ),
+                FetchHomePageData(mainCategorySlug: '', lat: lat, lng: lng),
               );
             }
           },
@@ -833,16 +870,25 @@ class _HomePageState extends State<HomePage> {
               }
 
               // If area is serviceable, fetch the rest of the home sections
-              context.read<EntityCategoryBloc>().add(const FetchEntityCategoriesEvent());
+              context.read<EntityCategoryBloc>().add(
+                const FetchEntityCategoriesEvent(),
+              );
 
               String? grocerySlug;
               final mainCatState = context.read<MainCategoriesBloc>().state;
               if (mainCatState is MainCategoriesLoaded) {
-                final categories = (mainCatState.data.data ?? []).where((c) => c.isActive).toList();
+                final categories = (mainCatState.data.data ?? [])
+                    .where((c) => c.isActive)
+                    .toList();
                 for (final c in categories) {
                   final s = c.slug.toLowerCase();
                   final n = c.mainCategoryName.toLowerCase();
-                  if (s.contains('veg') || s.contains('grocery') || s.contains('mart') || n.contains('veg') || n.contains('grocery') || n.contains('mart')) {
+                  if (s.contains('veg') ||
+                      s.contains('grocery') ||
+                      s.contains('mart') ||
+                      n.contains('veg') ||
+                      n.contains('grocery') ||
+                      n.contains('mart')) {
                     grocerySlug = c.slug;
                     break;
                   }
@@ -877,9 +923,7 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: const Scaffold(
                   backgroundColor: Colors.transparent,
-                  appBar: CustomHomeAppBar(
-                    showSearch: false,
-                  ),
+                  appBar: CustomHomeAppBar(showSearch: false),
                   body: _NotServiceableBody(),
                   bottomNavigationBar: CustomBottomNavBar(currentIndex: 0),
                 ),
@@ -887,7 +931,8 @@ class _HomePageState extends State<HomePage> {
             )
           : Builder(
               builder: (context) {
-                if (categoriesState is MainCategoriesLoading || categoriesState is MainCategoriesInitial) {
+                if (categoriesState is MainCategoriesLoading ||
+                    categoriesState is MainCategoriesInitial) {
                   return PopScope(
                     canPop: false,
                     onPopInvokedWithResult: (didPop, result) {
@@ -905,11 +950,11 @@ class _HomePageState extends State<HomePage> {
                       ),
                       child: const Scaffold(
                         backgroundColor: Colors.transparent,
-                        appBar: CustomHomeAppBar(
-                          showSearch: false,
-                        ),
+                        appBar: CustomHomeAppBar(showSearch: false),
                         body: _HomeShimmer(),
-                        bottomNavigationBar: CustomBottomNavBar(currentIndex: 0),
+                        bottomNavigationBar: CustomBottomNavBar(
+                          currentIndex: 0,
+                        ),
                       ),
                     ),
                   );
@@ -933,9 +978,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                     child: Scaffold(
                       backgroundColor: Colors.transparent,
-                      appBar: const CustomHomeAppBar(
-                        showSearch: false,
-                      ),
+                      appBar: const CustomHomeAppBar(showSearch: false),
                       body: RefreshIndicator(
                         onRefresh: _onRefresh,
                         child: SingleChildScrollView(
@@ -943,7 +986,9 @@ class _HomePageState extends State<HomePage> {
                           child: _HomeBody(searchQuery: _searchQuery),
                         ),
                       ),
-                      bottomNavigationBar: const CustomBottomNavBar(currentIndex: 0),
+                      bottomNavigationBar: const CustomBottomNavBar(
+                        currentIndex: 0,
+                      ),
                     ),
                   ),
                 );
@@ -970,20 +1015,11 @@ class _HomeShimmer extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 8.w),
               child: Column(
                 children: [
-                  ShimmerPlaceholder.rounded(
-                    height: 96.h,
-                    borderRadius: 16.w,
-                  ),
+                  ShimmerPlaceholder.rounded(height: 96.h, borderRadius: 16.w),
                   SizedBox(height: 10.h),
-                  ShimmerPlaceholder.rounded(
-                    height: 96.h,
-                    borderRadius: 16.w,
-                  ),
+                  ShimmerPlaceholder.rounded(height: 96.h, borderRadius: 16.w),
                   SizedBox(height: 10.h),
-                  ShimmerPlaceholder.rounded(
-                    height: 96.h,
-                    borderRadius: 16.w,
-                  ),
+                  ShimmerPlaceholder.rounded(height: 96.h, borderRadius: 16.w),
                 ],
               ),
             ),
@@ -1014,10 +1050,7 @@ class _HomeShimmer extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 8.w),
                     child: Column(
                       children: [
-                        ShimmerPlaceholder.circular(
-                          width: 72.w,
-                          height: 72.w,
-                        ),
+                        ShimmerPlaceholder.circular(width: 72.w, height: 72.w),
                         SizedBox(height: 8.h),
                         ShimmerPlaceholder.rounded(height: 12.h, width: 55.w),
                       ],
@@ -1157,7 +1190,9 @@ class _HomeBody extends StatelessWidget {
 
     bool showFoodSection = true;
     if (categoriesState is MainCategoriesLoaded) {
-      final activeCategories = (categoriesState.data.data ?? []).where((c) => c.isActive).toList();
+      final activeCategories = (categoriesState.data.data ?? [])
+          .where((c) => c.isActive)
+          .toList();
       final hasFoodCategory = activeCategories.any((c) {
         final slug = c.slug.toLowerCase();
         final name = c.mainCategoryName.toLowerCase();
@@ -1177,7 +1212,11 @@ class _HomeBody extends StatelessWidget {
       List<EntityCategoryModel> items = foodState.categories;
       if (searchQuery.isNotEmpty) {
         items = items
-            .where((item) => (item.entityCategory ?? '').toLowerCase().contains(searchQuery.toLowerCase()))
+            .where(
+              (item) => (item.entityCategory ?? '').toLowerCase().contains(
+                searchQuery.toLowerCase(),
+              ),
+            )
             .toList();
       }
       showFoodSection = items.isNotEmpty;
@@ -1187,7 +1226,9 @@ class _HomeBody extends StatelessWidget {
 
     bool showGrocerySection = true;
     if (categoriesState is MainCategoriesLoaded) {
-      final activeCategories = (categoriesState.data.data ?? []).where((c) => c.isActive).toList();
+      final activeCategories = (categoriesState.data.data ?? [])
+          .where((c) => c.isActive)
+          .toList();
       final hasGroceryCategory = activeCategories.any((c) {
         final slug = c.slug.toLowerCase();
         final name = c.mainCategoryName.toLowerCase();
@@ -1209,7 +1250,11 @@ class _HomeBody extends StatelessWidget {
       List<GroceryCategoryModel> items = groceryState.categories;
       if (searchQuery.isNotEmpty) {
         items = items
-            .where((item) => (item.categoryName ?? '').toLowerCase().contains(searchQuery.toLowerCase()))
+            .where(
+              (item) => (item.categoryName ?? '').toLowerCase().contains(
+                searchQuery.toLowerCase(),
+              ),
+            )
             .toList();
       }
       showGrocerySection = items.isNotEmpty;
@@ -1219,27 +1264,30 @@ class _HomeBody extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(height: 12.h),
-        // Category Cards
-        CategoryCards(searchQuery: searchQuery),
+      children:
+          [
+                SizedBox(height: 12.h),
+                const HomeSliderSection(),
+                SizedBox(height: 16.h),
+                // Category Cards
+                CategoryCards(searchQuery: searchQuery),
 
-        if (showFoodSection) ...[
-          SizedBox(height: 16.h),
-          Section1Mind(searchQuery: searchQuery),
-        ],
+                if (showFoodSection) ...[
+                  SizedBox(height: 16.h),
+                  Section1Mind(searchQuery: searchQuery),
+                ],
 
-        if (showGrocerySection) ...[
-          SizedBox(height: 16.h),
-          Section2Groceries(searchQuery: searchQuery),
-          SizedBox(height: 16.h),
-        ],
+                if (showGrocerySection) ...[
+                  SizedBox(height: 16.h),
+                  Section2Groceries(searchQuery: searchQuery),
+                  SizedBox(height: 16.h),
+                ],
 
-        const TagProductsSection(),
-      ]
-          .animate(interval: 50.ms)
-          .fade(duration: 400.ms)
-          .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
+                const TagProductsSection(),
+              ]
+              .animate(interval: 50.ms)
+              .fade(duration: 400.ms)
+              .slideY(begin: 0.1, end: 0, curve: Curves.easeOutQuad),
     );
   }
 }
@@ -1283,11 +1331,7 @@ class _NotServiceableBody extends StatelessWidget {
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.cancel,
-                      color: Colors.red,
-                      size: 24.w,
-                    ),
+                    child: Icon(Icons.cancel, color: Colors.red, size: 24.w),
                   ),
                 ),
               ],

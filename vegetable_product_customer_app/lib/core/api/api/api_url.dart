@@ -43,6 +43,9 @@ class ApiUrl {
   static String mainCategories(int page, int limit) =>
       "$baseUrl/web/main_categories/list?page=$page&limit=$limit";
 
+  static String sliders({int page = 1, int limit = 10}) =>
+      "$baseUrl/web/web_slider/list?page=$page&limit=$limit";
+
   static String homePage({
     required String mainCategorySlug,
     String? homeTabSlug,

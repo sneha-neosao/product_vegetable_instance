@@ -30,6 +30,7 @@ import '../features/food_category/bloc/vendor_entity_category/vendor_entity_cate
 import '../features/home/bloc/entity_category/entity_category_bloc.dart';
 import '../features/home/bloc/grocery_category/grocery_category_bloc.dart';
 import '../features/home/bloc/tag_products/tag_products_bloc.dart';
+import '../features/home/bloc/sliders/sliders_bloc.dart';
 import '../features/food_category/bloc/vendor_home_section/vendor_home_section_bloc.dart';
 import '../features/food_category/bloc/vendor_home_section/vendor_home_section_event.dart';
 import '../features/food_category/presentation/recommended_foods_page.dart';
@@ -127,6 +128,7 @@ class AppRoutes {
                 BlocProvider<HomeTagProductsBloc>(
                   create: (_) => getIt<HomeTagProductsBloc>(),
                 ),
+                BlocProvider<SlidersBloc>(create: (_) => getIt<SlidersBloc>()),
                 BlocProvider<HomePageBloc>.value(value: getIt<HomePageBloc>()),
                 BlocProvider<CategoryProductsBloc>(
                   create: (_) => getIt<CategoryProductsBloc>(),
