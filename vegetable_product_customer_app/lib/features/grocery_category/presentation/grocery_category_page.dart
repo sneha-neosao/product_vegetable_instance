@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/utils/location_service.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../core/utils/logger.dart';
+import '../../../core/utils/color_utils.dart';
 import '../../../widgets/floating_view_cart_bar.dart';
 import '../../../widgets/shimmer_placeholder.dart';
 import '../../../remote/models/category_model/homePage_model.dart';
@@ -121,52 +122,79 @@ class _GroceryCategoryPageState extends State<GroceryCategoryPage> {
         builder: (context) {
           final tabController = DefaultTabController.of(context);
 
-          return Scaffold(
-            backgroundColor: Colors.white,
-            appBar: AppBar(
-              systemOverlayStyle: const SystemUiOverlayStyle(
-                statusBarColor: Colors.transparent,
-                statusBarIconBrightness: Brightness.dark,
-                statusBarBrightness: Brightness.light,
+          return AnimatedBuilder(
+            animation: tabController,
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              appBar: AppBar(
+                systemOverlayStyle: const SystemUiOverlayStyle(
+                  statusBarColor: Colors.transparent,
+                  statusBarIconBrightness: Brightness.dark,
+                  statusBarBrightness: Brightness.light,
+                ),
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                surfaceTintColor: Colors.transparent,
+                automaticallyImplyLeading: false,
+                toolbarHeight: 54.h,
+                titleSpacing: 0,
+                title: PillTabBar(
+                  tabController: tabController,
+                  tabs: tabs,
+                  height: 54.h,
+                  onTabChanged: (index) {
+                    final selected = tabs[index];
+                    logger.d('🥦 GroceryCategoryPage: Selected tab "${selected.tabName}" (slug="${selected.slug}")');
+                  },
+                ),
               ),
-              backgroundColor: Colors.white,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              surfaceTintColor: Colors.transparent,
-              automaticallyImplyLeading: false,
-              toolbarHeight: 54.h,
-              titleSpacing: 0,
-              title: PillTabBar(
-                tabController: tabController,
-                tabs: tabs,
-                height: 54.h,
-                onTabChanged: (index) {
-                  final selected = tabs[index];
-                  logger.d('🥦 GroceryCategoryPage: Selected tab "${selected.tabName}" (slug="${selected.slug}")');
-                },
+              body: Stack(
+                children: [
+                  TabBarView(
+                    controller: tabController,
+                    children: tabs.map((tab) {
+                      return HomeTabSectionsView(
+                        key: ValueKey(tab.slug ?? tab.id ?? tab.tabName),
+                        homeTab: tab,
+                        fromCart: widget.fromCart,
+                        isFood: widget.isFood,
+                      );
+                    }).toList(),
+                  ),
+                  Positioned(
+                    bottom: 20.h,
+                    left: 0,
+                    right: 0,
+                    child: FloatingViewCartBar(isFood: widget.isFood),
+                  ),
+                ],
               ),
             ),
-            body: Stack(
-              children: [
-                TabBarView(
-                  controller: tabController,
-                  children: tabs.map((tab) {
-                    return HomeTabSectionsView(
-                      key: ValueKey(tab.slug ?? tab.id ?? tab.tabName),
-                      homeTab: tab,
-                      fromCart: widget.fromCart,
-                      isFood: widget.isFood,
-                    );
-                  }).toList(),
+            builder: (context, child) {
+              final currentTab = tabs[tabController.index];
+              final color =
+                  parseHexColor(currentTab.colorCode) ??
+                  const Color(0xFF45A51F);
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 350),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      color.withValues(alpha: 0.20),
+                      color.withValues(alpha: 0.15),
+                      color.withValues(alpha: 0.09),
+                      color.withValues(alpha: 0.04),
+                      Colors.white,
+                    ],
+                    stops: const [0.0, 0.05, 0.1, 0.16, 0.22],
+                  ),
                 ),
-                Positioned(
-                  bottom: 20.h,
-                  left: 0,
-                  right: 0,
-                  child: FloatingViewCartBar(isFood: widget.isFood),
-                ),
-              ],
-            ),
+                child: child,
+              );
+            },
           );
         },
       ),

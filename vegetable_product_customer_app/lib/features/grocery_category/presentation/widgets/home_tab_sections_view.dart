@@ -260,17 +260,16 @@ class _HomeTabSectionsContentState extends State<_HomeTabSectionsContent>
           ),
         ),
         SizedBox(height: 12.h),
-        SizedBox(
-          height: 108.h,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            itemCount: categories.length,
-            separatorBuilder: (context, index) => SizedBox(width: 14.w),
-            itemBuilder: (context, index) {
-              final cat = categories[index];
-              return _buildCategoryCircleItem(context, cat);
-            },
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Row(
+            children: [
+              for (var index = 0; index < categories.length; index++) ...[
+                if (index > 0) SizedBox(width: 14.w),
+                _buildCategoryCircleItem(context, categories[index]),
+              ],
+            ],
           ),
         ),
       ],
@@ -384,57 +383,60 @@ class _HomeTabSectionsContentState extends State<_HomeTabSectionsContent>
           ),
         ),
         SizedBox(height: 12.h),
-        SizedBox(
-          height: 235.h,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            itemCount: products.length,
-            separatorBuilder: (context, index) => SizedBox(width: 10.w),
-            itemBuilder: (context, index) {
-              final product = products[index];
-              final List<String> imagesList = (product.images != null &&
-                      product.images!.isNotEmpty)
-                  ? product.images!
-                      .map((img) => img.productImage ?? '')
-                      .where((s) => s.isNotEmpty)
-                      .toList()
-                  : (product.productImage != null &&
-                          product.productImage!.isNotEmpty
-                      ? [product.productImage!]
-                      : <String>[]);
-
-              return SizedBox(
-                width: 135.w,
-                child: GroceryProductCard(
-                  isCompact: true,
-                  key: ValueKey(product.id),
-                  productId: product.id,
-                  image: product.productImage ?? '',
-                  images: imagesList,
-                  title: product.productName ?? 'Product',
-                  rating: product.rating?.avgRating ?? 0.0,
-                  totalReviews: product.rating?.totalReviews ?? 0,
-                  views: product.productViews ?? 0,
-                  price: product.variants?.firstOrNull?.sellingPrice ?? 0.0,
-                  originalPrice:
-                      product.variants?.firstOrNull?.actualPrice ?? 0.0,
-                  slug: product.slug ?? '',
-                  variantId: product.variants?.firstOrNull?.id,
-                  cartQuantity:
-                      product.variants?.firstOrNull?.cartQuantity ?? 0,
-                  variants: product.variants ?? [],
-                  isWishlisted: product.isWishlisted ?? false,
-                  productCartQuantity: product.cartQuantity ?? 0,
-                  tags: product.tags ?? [],
-                  siblingProducts: products,
-                  siblingIndex: index,
-                ),
-              );
-            },
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var index = 0; index < products.length; index++) ...[
+                if (index > 0) SizedBox(width: 10.w),
+                _buildProductCard(products[index], products, index),
+              ],
+            ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildProductCard(
+    ProductModel product,
+    List<ProductModel> products,
+    int index,
+  ) {
+    final imagesList = product.images != null && product.images!.isNotEmpty
+        ? product.images!
+            .map((image) => image.productImage ?? '')
+            .where((image) => image.isNotEmpty)
+            .toList()
+        : (product.productImage != null && product.productImage!.isNotEmpty
+            ? [product.productImage!]
+            : <String>[]);
+
+    return SizedBox(
+      width: 135.w,
+      child: GroceryProductCard(
+        key: ValueKey(product.id),
+        productId: product.id,
+        image: product.productImage ?? '',
+        images: imagesList,
+        title: product.productName ?? 'Product',
+        rating: product.rating?.avgRating ?? 0.0,
+        totalReviews: product.rating?.totalReviews ?? 0,
+        views: product.productViews ?? 0,
+        price: product.variants?.firstOrNull?.sellingPrice ?? 0.0,
+        originalPrice: product.variants?.firstOrNull?.actualPrice ?? 0.0,
+        slug: product.slug ?? '',
+        variantId: product.variants?.firstOrNull?.id,
+        cartQuantity: product.variants?.firstOrNull?.cartQuantity ?? 0,
+        variants: product.variants ?? [],
+        isWishlisted: product.isWishlisted ?? false,
+        productCartQuantity: product.cartQuantity ?? 0,
+        tags: product.tags ?? [],
+        siblingProducts: products,
+        siblingIndex: index,
+      ),
     );
   }
 
@@ -550,26 +552,24 @@ class _HomeTabSectionsContentState extends State<_HomeTabSectionsContent>
         SizedBox(height: 12.h),
 
         // Circular Categories Shimmer
-        SizedBox(
-          height: 106.h,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(
-              4,
-              (index) => Column(
-                children: [
-                  ShimmerPlaceholder.circular(
-                    width: 74.w,
-                    height: 74.w,
-                  ),
-                  SizedBox(height: 6.h),
-                  ShimmerPlaceholder.rounded(
-                    height: 10.h,
-                    width: 58.w,
-                    borderRadius: 4.w,
-                  ),
-                ],
-              ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(
+            4,
+            (index) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ShimmerPlaceholder.circular(
+                  width: 74.w,
+                  height: 74.w,
+                ),
+                SizedBox(height: 6.h),
+                ShimmerPlaceholder.rounded(
+                  height: 10.h,
+                  width: 58.w,
+                  borderRadius: 4.w,
+                ),
+              ],
             ),
           ),
         ),
@@ -676,9 +676,8 @@ class _HomeBannerCarouselState extends State<_HomeBannerCarousel> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: 156.h,
-          width: double.infinity,
+        AspectRatio(
+          aspectRatio: 16 / 9,
           child: PageView.builder(
             controller: _pageController,
             onPageChanged: (index) {
@@ -746,13 +745,6 @@ class _HomeBannerCarouselState extends State<_HomeBannerCarousel> {
         margin: EdgeInsets.symmetric(horizontal: 16.w),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.w),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -764,11 +756,7 @@ class _HomeBannerCarouselState extends State<_HomeBannerCarousel> {
                     fit: BoxFit.cover,
                     loadingBuilder: (context, child, progress) {
                       if (progress == null) return child;
-                      return ShimmerPlaceholder.rounded(
-                        height: 156.h,
-                        width: double.infinity,
-                        borderRadius: 16.w,
-                      );
+                      return Container(color: Colors.grey.shade300);
                     },
                     errorBuilder: (context, error, stackTrace) => Container(
                       color: Colors.grey.shade200,

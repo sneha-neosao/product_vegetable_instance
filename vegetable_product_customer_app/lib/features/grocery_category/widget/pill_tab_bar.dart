@@ -1,5 +1,9 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../core/api/api/api_url.dart';
+import '../../../core/utils/color_utils.dart';
 import 'package:vegetable_product_app/remote/models/category_model/homePage_model.dart';
 
 /// Pill-style horizontal tab bar matching the pill chips design
@@ -96,19 +100,33 @@ class _PillTabBarState extends State<PillTabBar> {
     });
   }
 
+  String _resolveIconUrl(String iconUrl) {
+    final uri = Uri.tryParse(iconUrl);
+    if (uri == null || uri.hasScheme) return iconUrl;
+
+    final apiUri = Uri.parse(ApiUrl.baseUrl);
+    final origin = Uri(
+      scheme: apiUri.scheme,
+      host: apiUri.host,
+      port: apiUri.hasPort ? apiUri.port : null,
+    );
+    return origin.resolveUri(uri).toString();
+  }
+
   Widget _buildTabIcon(HomeTabModel tab, bool isSelected) {
-    final iconColor = isSelected ? Colors.white : const Color(0xFF2E7D32);
+    final tabColor = parseHexColor(tab.colorCode) ?? selectedColor;
+    final iconColor = isSelected
+        ? (tabColor.computeLuminance() > 0.55 ? Colors.black87 : tabColor)
+        : tabColor;
     final iconUrl = tab.homeIcon;
 
     if (iconUrl != null && iconUrl.trim().isNotEmpty) {
       return Image.network(
-        iconUrl.trim(),
+        _resolveIconUrl(iconUrl.trim()),
         width: 18.w,
         height: 18.w,
         fit: BoxFit.contain,
-        color: iconColor,
-        colorBlendMode: BlendMode.srcIn,
-        errorBuilder: (_, __, ___) => _buildFallbackIcon(tab.tabName, iconColor),
+        errorBuilder: (_, _, _) => _buildFallbackIcon(tab.tabName, iconColor),
       );
     }
     return _buildFallbackIcon(tab.tabName, iconColor);
@@ -136,7 +154,7 @@ class _PillTabBarState extends State<PillTabBar> {
     final currentIndex = widget.tabController.index;
 
     return Container(
-      color: Colors.white,
+      color: Colors.transparent,
       height: widget.height,
       alignment: Alignment.centerLeft,
       child: SingleChildScrollView(
@@ -149,6 +167,11 @@ class _PillTabBarState extends State<PillTabBar> {
           children: List.generate(widget.tabs.length, (index) {
             final tab = widget.tabs[index];
             final isSelected = index == currentIndex;
+            final apiTabColor = parseHexColor(tab.colorCode);
+            final tabColor = apiTabColor ?? selectedColor;
+            final selectedForeground = tabColor.computeLuminance() > 0.55
+                ? Colors.black87
+                : tabColor;
 
             return Padding(
               key: _tabKeys[index],
@@ -161,35 +184,63 @@ class _PillTabBarState extends State<PillTabBar> {
                     widget.onTabChanged?.call(index);
                   },
                   borderRadius: BorderRadius.circular(24.w),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeInOut,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 8.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected ? selectedColor : Colors.white,
-                      borderRadius: BorderRadius.circular(24.w),
-                      border: Border.all(
-                        color: isSelected ? Colors.transparent : unselectedBorderColor,
-                        width: 1.0,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24.w),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(
+                        sigmaX: isSelected ? 8 : 0,
+                        sigmaY: isSelected ? 8 : 0,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildTabIcon(tab, isSelected),
-                        SizedBox(width: 8.w),
-                        Text(
-                          tab.tabName ?? '',
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : unselectedTextColor,
-                            fontSize: 13.5.sp,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 8.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? tabColor.withValues(alpha: 0.24)
+                              : Colors.white,
+                          gradient: isSelected
+                              ? LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    tabColor.withValues(alpha: 0.38),
+                                    tabColor.withValues(alpha: 0.26),
+                                  ],
+                                )
+                              : null,
+                          borderRadius: BorderRadius.circular(24.w),
+                          border: Border.all(
+                            color: isSelected
+                                ? tabColor.withValues(alpha: 0.55)
+                                : (apiTabColor?.withValues(alpha: 0.45) ??
+                                    unselectedBorderColor),
+                            width: 1.0,
                           ),
                         ),
-                      ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildTabIcon(tab, isSelected),
+                            SizedBox(width: 8.w),
+                            Text(
+                              tab.tabName ?? '',
+                              style: TextStyle(
+                                color: isSelected
+                                    ? selectedForeground
+                                    : (apiTabColor ?? unselectedTextColor),
+                                fontSize: 13.5.sp,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
