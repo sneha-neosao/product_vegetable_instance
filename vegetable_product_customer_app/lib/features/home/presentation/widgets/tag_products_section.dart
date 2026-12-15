@@ -55,9 +55,8 @@ class TagProductsSection extends StatelessWidget {
   }
 
   Widget _buildProducts(BuildContext context, List<ProductModel> products) {
-    final cardWidth = (MediaQuery.sizeOf(context).width - 48.w) / 3;
     return SizedBox(
-      height: 210.h,
+      height: 255.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -74,10 +73,9 @@ class TagProductsSection extends StatelessWidget {
           final variant = product.variants?.firstOrNull;
 
           return SizedBox(
-            width: cardWidth,
+            width: 135.w,
             child: GroceryProductCard(
               key: ValueKey('tag-${product.id}'),
-              isCompact: true,
               productId: product.id,
               image: product.productImage ?? '',
               images: images,
@@ -117,15 +115,15 @@ class TagProductsSection extends StatelessWidget {
         ),
         SizedBox(height: 12.h),
         SizedBox(
-          height: 210.h,
+          height: 255.h,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             itemCount: 6,
             separatorBuilder: (_, _) => SizedBox(width: 8.w),
             itemBuilder: (context, index) => ShimmerPlaceholder.rounded(
-              height: 210.h,
-              width: (MediaQuery.sizeOf(context).width - 48.w) / 3,
+              height: 255.h,
+              width: 135.w,
               borderRadius: 12.w,
             ),
           ),

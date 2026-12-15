@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../core/utils/location_service.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../core/utils/logger.dart';
@@ -57,18 +58,15 @@ class _GroceryCategoryPageState extends State<GroceryCategoryPage> {
   }
 
   void _fetchTabs() {
-    final slug = (widget.mainCategorySlug != null && widget.mainCategorySlug!.isNotEmpty)
+    final slug =
+        (widget.mainCategorySlug != null && widget.mainCategorySlug!.isNotEmpty)
         ? widget.mainCategorySlug!
         : 'mart';
 
     logger.i('🥦 GroceryCategoryPage: Requesting home_tabs for slug=$slug');
     context.read<HomeTabsBloc>().add(
-          FetchHomeTabsEvent(
-            mainCategorySlug: slug,
-            page: 1,
-            limit: 10,
-          ),
-        );
+      FetchHomeTabsEvent(mainCategorySlug: slug, page: 1, limit: 10),
+    );
   }
 
   @override
@@ -98,10 +96,7 @@ class _GroceryCategoryPageState extends State<GroceryCategoryPage> {
         body: Center(
           child: Text(
             'No tabs found',
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade600),
           ),
         ),
       );
@@ -145,7 +140,9 @@ class _GroceryCategoryPageState extends State<GroceryCategoryPage> {
                   height: 54.h,
                   onTabChanged: (index) {
                     final selected = tabs[index];
-                    logger.d('🥦 GroceryCategoryPage: Selected tab "${selected.tabName}" (slug="${selected.slug}")');
+                    logger.d(
+                      '🥦 GroceryCategoryPage: Selected tab "${selected.tabName}" (slug="${selected.slug}")',
+                    );
                   },
                 ),
               ),
@@ -183,13 +180,13 @@ class _GroceryCategoryPageState extends State<GroceryCategoryPage> {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      color.withValues(alpha: 0.20),
-                      color.withValues(alpha: 0.15),
-                      color.withValues(alpha: 0.09),
-                      color.withValues(alpha: 0.04),
+                      Color.lerp(Colors.white, color, 0.20)!,
+                      Color.lerp(Colors.white, color, 0.15)!,
+                      Color.lerp(Colors.white, color, 0.09)!,
+                      Color.lerp(Colors.white, color, 0.04)!,
                       Colors.white,
                     ],
-                    stops: const [0.0, 0.05, 0.1, 0.16, 0.22],
+                    stops: const [0.0, 0.12, 0.24, 0.38, 0.55],
                   ),
                 ),
                 child: child,
@@ -261,10 +258,7 @@ class _GroceryCategoryPageState extends State<GroceryCategoryPage> {
               4,
               (index) => Column(
                 children: [
-                  ShimmerPlaceholder.circular(
-                    width: 74.w,
-                    height: 74.w,
-                  ),
+                  ShimmerPlaceholder.circular(width: 74.w, height: 74.w),
                   SizedBox(height: 6.h),
                   ShimmerPlaceholder.rounded(
                     height: 10.h,
@@ -378,10 +372,7 @@ class _GroceryCategoryPageState extends State<GroceryCategoryPage> {
           ShimmerPlaceholder.circular(width: 18.w, height: 18.w),
           SizedBox(width: 8.w),
           Expanded(
-            child: ShimmerPlaceholder.rounded(
-              height: 12.h,
-              borderRadius: 4.w,
-            ),
+            child: ShimmerPlaceholder.rounded(height: 12.h, borderRadius: 4.w),
           ),
         ],
       ),
@@ -407,10 +398,7 @@ class _GroceryCategoryPageState extends State<GroceryCategoryPage> {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: Colors.grey.shade800,
-                ),
+                style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade800),
               ),
               SizedBox(height: 16.h),
               ElevatedButton(
