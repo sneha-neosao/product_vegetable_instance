@@ -233,8 +233,6 @@ class ApiUrl {
       "$baseUrl/web/ratings/order?order_uu_id=$orderUuId";
 
   // Food Order Endpoints
-  static String foodAvailableCoupons(String vendorUuid) =>
-      "$baseUrl/web/vendor/orders/available-coupons?vendor_uu_id=$vendorUuid";
   static String foodPlaceOrder = "$baseUrl/web/vendor/orders/place";
   static String foodOrdersList({int? page, int? limit}) {
     if (page != null || limit != null) {

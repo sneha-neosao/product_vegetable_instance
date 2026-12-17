@@ -258,9 +258,6 @@ abstract class Repository {
   Future<Either<Failure, FoodCancelOrderResponseModel>> cancelFoodOrder(
     CancelFoodOrderParams params,
   );
-  Future<Either<Failure, List<dynamic>>> getAvailableFoodCoupons(
-    GetAvailableFoodCouponsParams params,
-  );
   Future<Either<Failure, void>> submitFoodVendorRating(
     SubmitFoodVendorRatingParams params,
   );
@@ -1077,84 +1074,6 @@ class AuthRepositoryImpl implements Repository {
   Future<CouponListResponse> getAvailableCoupons(
     GetAvailableCouponsParams params,
   ) async {
-    if (params.isFood) {
-      try {
-        final vendorUuid = await SecureStorage.getSelectedVendorUuid();
-        final finalVendorUuid = (vendorUuid != null && vendorUuid.isNotEmpty)
-            ? vendorUuid
-            : "808b9522-a496-463b-8bc6-037850463bed";
-
-        double cartTotal = 0.0;
-        final localData = await SecureStorage.getCartData(isFood: true);
-        if (localData != null && localData.isNotEmpty) {
-          final cartResponse = CartResponse.fromJson(jsonDecode(localData));
-          if (cartResponse.data != null && cartResponse.data!.items != null) {
-            for (final item in cartResponse.data!.items!) {
-              cartTotal += item.price * item.quantity;
-            }
-          }
-        }
-
-        final couponsData = await remoteDataSource.fetchAvailableFoodCoupons(
-          GetAvailableFoodCouponsParams(vendorUuid: finalVendorUuid),
-        );
-        final List<CouponModel> mappedCoupons = couponsData.map((cMap) {
-          final c = cMap as Map<String, dynamic>;
-          final double orderVal = (c['order_value'] as num?)?.toDouble() ?? 0.0;
-          final double discVal = (c['disc_value'] as num?)?.toDouble() ?? 0.0;
-          final double? capLimit = (c['cap_limit'] as num?)?.toDouble();
-          final String couponType = c['coupon_type'] ?? '';
-
-          final bool isApplicable = cartTotal >= orderVal;
-          final double minOrderNeeded = cartTotal < orderVal
-              ? orderVal - cartTotal
-              : 0.0;
-
-          double discountPreview = 0.0;
-          if (isApplicable) {
-            if (couponType == 'percentile') {
-              discountPreview = cartTotal * (discVal / 100.0);
-              if (capLimit != null &&
-                  capLimit > 0 &&
-                  discountPreview > capLimit) {
-                discountPreview = capLimit;
-              }
-            } else {
-              discountPreview = discVal;
-            }
-          }
-
-          return CouponModel(
-            couponCode: c['coupon_code'] ?? '',
-            couponType: couponType,
-            discValue: discVal,
-            capLimit: capLimit,
-            orderValue: orderVal,
-            couponDescription: c['coupon_description'],
-            termscondition: c['termscondition'],
-            startDate: c['start_date'] ?? c['valid_from'] ?? c['valid_start'],
-            expiryDate:
-                c['expiry_date'] ??
-                c['end_date'] ??
-                c['valid_until'] ??
-                c['valid_to'] ??
-                c['valid_till'],
-            isApplicable: isApplicable,
-            minOrderNeeded: minOrderNeeded,
-            discountPreview: discountPreview,
-          );
-        }).toList();
-
-        return CouponListResponse(
-          status: 200,
-          message: "OK",
-          data: mappedCoupons,
-        );
-      } catch (e) {
-        return CouponListResponse(status: 500, message: e.toString());
-      }
-    }
-
     final response = await remoteDataSource.getAvailableCoupons(params);
     return CouponListResponse.fromJson(response);
   }
@@ -1506,18 +1425,6 @@ class AuthRepositoryImpl implements Repository {
   ) async {
     try {
       final result = await remoteDataSource.closeSupportTicket(params);
-      return Right(result);
-    } catch (e) {
-      return Left(ServerFailure(_extractErrorMessage(e)));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<dynamic>>> getAvailableFoodCoupons(
-    GetAvailableFoodCouponsParams params,
-  ) async {
-    try {
-      final result = await remoteDataSource.fetchAvailableFoodCoupons(params);
       return Right(result);
     } catch (e) {
       return Left(ServerFailure(_extractErrorMessage(e)));

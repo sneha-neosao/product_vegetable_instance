@@ -192,9 +192,6 @@ abstract class RemoteDataSource {
   Future<Map<String, dynamic>> getAvailableCoupons(
     GetAvailableCouponsParams params,
   );
-  Future<Map<String, dynamic>> getAvailableFoodCoupons(
-    GetAvailableFoodCouponsParams params,
-  );
   Future<Map<String, dynamic>> applyCoupon(ApplyCouponParams params);
   Future<Map<String, dynamic>> removeCoupon(RemoveCouponParams params);
   Future<Map<String, dynamic>> validateCoupon(ValidateCouponParams params);
@@ -228,9 +225,6 @@ abstract class RemoteDataSource {
   );
   Future<FoodCancelOrderResponseModel> cancelFoodOrder(
     CancelFoodOrderParams params,
-  );
-  Future<List<dynamic>> fetchAvailableFoodCoupons(
-    GetAvailableFoodCouponsParams params,
   );
   Future<void> submitFoodVendorRating(SubmitFoodVendorRatingParams params);
   Future<void> submitFoodItemRatings(SubmitFoodItemRatingsParams params);
@@ -980,16 +974,6 @@ class RemoteDataSourceImpl implements RemoteDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> getAvailableFoodCoupons(
-    GetAvailableFoodCouponsParams params,
-  ) async {
-    return await apiHelper.execute(
-      method: Method.get,
-      url: ApiUrl.foodAvailableCoupons(params.vendorUuid),
-    );
-  }
-
-  @override
   Future<Map<String, dynamic>> applyCoupon(ApplyCouponParams params) async {
     return await apiHelper.execute(
       method: Method.post,
@@ -1220,19 +1204,6 @@ class RemoteDataSourceImpl implements RemoteDataSource {
       data: {'uu_id': params.uuId, 'note': params.note},
     );
     return FoodCancelOrderResponseModel.fromJson(response);
-  }
-
-  @override
-  Future<List<dynamic>> fetchAvailableFoodCoupons(
-    GetAvailableFoodCouponsParams params,
-  ) async {
-    final response = await apiHelper.execute(
-      method: Method.get,
-      url: ApiUrl.foodAvailableCoupons(params.vendorUuid),
-    );
-    return (response != null && response['data'] != null)
-        ? (response['data'] as List<dynamic>)
-        : [];
   }
 
   @override

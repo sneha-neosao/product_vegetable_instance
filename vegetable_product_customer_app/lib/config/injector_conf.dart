@@ -380,9 +380,6 @@ void configureDependencies() {
   getIt.registerLazySingleton(
     () => CancelFoodOrderUseCase(getIt<Repository>()),
   );
-  getIt.registerLazySingleton(
-    () => GetAvailableFoodCouponsUseCase(getIt<Repository>()),
-  );
 
   getIt.registerFactory(
     () => FoodOrderBloc(

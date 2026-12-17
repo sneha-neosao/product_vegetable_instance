@@ -491,6 +491,10 @@ class _SupportTicketDetailsScreenState extends State<SupportTicketDetailsScreen>
                     statusColor = Colors.grey.shade700;
                     statusBgColor = Colors.grey.withValues(alpha: 0.1);
                     break;
+                  case 'rejected':
+                    statusColor = Colors.red.shade800;
+                    statusBgColor = Colors.red.withValues(alpha: 0.1);
+                    break;
                   default:
                     statusColor = const Color(0xFFFC8019);
                     statusBgColor = const Color(0xFFFC8019).withValues(alpha: 0.1);

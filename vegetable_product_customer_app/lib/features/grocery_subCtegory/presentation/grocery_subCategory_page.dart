@@ -797,59 +797,65 @@ class _GrocerySubCategoryProductsPageState
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFFF0F7F4) : Colors.transparent,
         ),
-        child: Stack(
+        child: Row(
           children: [
-            if (isSelected)
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                child: Container(
-                  width: 4.w,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF03B875),
-                    borderRadius: BorderRadius.only(
-                      topRight: Radius.circular(8),
-                      bottomRight: Radius.circular(8),
-                    ),
-                  ),
+            Container(
+              width: 4.w,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? const Color(0xFF03B875)
+                    : Colors.transparent,
+                borderRadius: const BorderRadius.only(
+                  topRight: Radius.circular(8),
+                  bottomRight: Radius.circular(8),
                 ),
               ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 54.w,
-                    height: 54.w,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white,
-                      border: Border.all(
-                        color: isSelected
-                            ? const Color(0xFF03B875)
-                            : Colors.white,
-                        width: isSelected ? 1.8 : 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: isSelected ? 0.05 : 0.08,
-                          ),
-                          blurRadius: isSelected ? 4 : 6,
-                          offset: const Offset(0, 2),
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 54.w,
+                      height: 54.w,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                        border: Border.all(
+                          color: isSelected
+                              ? const Color(0xFF03B875)
+                              : Colors.white,
+                          width: isSelected ? 1.8 : 2,
                         ),
-                      ],
-                    ),
-                    child: ClipOval(
-                      child: (image != null && image.isNotEmpty)
-                          ? Image.network(
-                              image,
-                              width: 54.w,
-                              height: 54.w,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: isSelected ? 0.05 : 0.08,
+                            ),
+                            blurRadius: isSelected ? 4 : 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: ClipOval(
+                        child: (image != null && image.isNotEmpty)
+                            ? Image.network(
+                                image,
+                                width: 54.w,
+                                height: 54.w,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  color: Colors.white,
+                                  child: Icon(
+                                    Icons.category_outlined,
+                                    size: 24.w,
+                                    color: Colors.grey.shade400,
+                                  ),
+                                ),
+                              )
+                            : Container(
                                 color: Colors.white,
                                 child: Icon(
                                   Icons.category_outlined,
@@ -857,35 +863,27 @@ class _GrocerySubCategoryProductsPageState
                                   color: Colors.grey.shade400,
                                 ),
                               ),
-                            )
-                          : Container(
-                              color: Colors.white,
-                              child: Icon(
-                                Icons.category_outlined,
-                                size: 24.w,
-                                color: Colors.grey.shade400,
-                              ),
-                            ),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 6.h),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10.5.sp,
-                      fontWeight: isSelected
-                          ? FontWeight.w800
-                          : FontWeight.w600,
-                      color: isSelected
-                          ? const Color(0xFF028A58)
-                          : const Color(0xFF475569),
-                      height: 1.15,
+                    SizedBox(height: 6.h),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5.sp,
+                        fontWeight: isSelected
+                            ? FontWeight.w800
+                            : FontWeight.w600,
+                        color: isSelected
+                            ? const Color(0xFF028A58)
+                            : const Color(0xFF475569),
+                        height: 1.15,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

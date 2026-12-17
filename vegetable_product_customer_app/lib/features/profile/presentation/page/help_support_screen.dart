@@ -395,6 +395,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                                 itemBuilder: (context, index) {
                                   final ticket = tickets[index];
                                   final isOpen = ticket.status.toLowerCase() == 'open';
+                                  final isRejected = ticket.status.toLowerCase() == 'rejected';
                                   return GestureDetector(
                                     onTap: () async {
                                       logger.i("🛠️ HelpSupportScreen: Tapped ticket ${ticket.ticketNumber}");
@@ -444,7 +445,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                                                     vertical: 2.h,
                                                   ),
                                                   decoration: BoxDecoration(
-                                                    color: (isOpen ? Colors.orange : Colors.green).withValues(alpha: 0.1),
+                                                    color: (isRejected
+                                                            ? Colors.red
+                                                            : (isOpen ? Colors.orange : Colors.green))
+                                                        .withValues(alpha: 0.1),
                                                     borderRadius: BorderRadius.circular(6.w),
                                                   ),
                                                   child: Text(
@@ -452,7 +456,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                                                     style: TextStyle(
                                                       fontSize: 11.sp,
                                                       fontWeight: FontWeight.bold,
-                                                      color: isOpen ? Colors.orange.shade800 : Colors.green,
+                                                      color: isRejected
+                                                          ? Colors.red.shade800
+                                                          : (isOpen ? Colors.orange.shade800 : Colors.green),
                                                     ),
                                                   ),
                                                 ),

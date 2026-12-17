@@ -201,9 +201,17 @@ class _SignupScreenState extends State<SignupScreen>
                                 controller: nameController,
                                 label: 'Full Name',
                                 icon: Icons.person,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp(r'[a-zA-Z ]'),
+                                  ),
+                                ],
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'Name required';
+                                  }
+                                  if (!RegExp(r'^[a-zA-Z ]+$').hasMatch(value)) {
+                                    return 'Use letters and spaces only';
                                   }
                                   return null;
                                 },
@@ -373,11 +381,13 @@ class _SignupScreenState extends State<SignupScreen>
     required String label,
     required IconData icon,
     TextInputType? keyboardType,
+    List<TextInputFormatter>? inputFormatters,
     String? Function(String?)? validator,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
