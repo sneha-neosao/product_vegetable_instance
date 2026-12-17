@@ -606,11 +606,12 @@ class _CartPageState extends State<CartPage> {
     model.CartData cartData, {
     bool isLoading = false,
   }) {
-    final bool isCouponApplied =
-        (_appliedCouponCode != null && _appliedCouponCode!.trim().isNotEmpty);
-    final String displayCouponCode = isCouponApplied
-        ? _appliedCouponCode!.trim()
-        : "Coupon";
+    final String cartCouponCode = cartData.couponCode?.trim() ?? '';
+    final String stateCouponCode = _appliedCouponCode?.trim() ?? '';
+    final String displayCouponCode = cartCouponCode.isNotEmpty
+        ? cartCouponCode
+        : stateCouponCode;
+    final bool isCouponApplied = displayCouponCode.isNotEmpty;
 
     final bool cartSaysWalletApplied =
         (cartData.walletPointsUsed != null && cartData.walletPointsUsed! > 0) ||
@@ -4204,6 +4205,21 @@ class _CartPageState extends State<CartPage> {
                     setState(() => _updatingCartItemId = null);
                   }
                   final cart = state.cartData;
+                  final serverCouponCode = cart.couponCode?.trim() ?? '';
+                  final hasActiveServerCoupon = serverCouponCode.isNotEmpty;
+
+                  final hasServerCouponDiscount =
+                      (cart.discountAmount ?? 0) > 0;
+
+                  if (!hasActiveServerCoupon && !hasServerCouponDiscount) {
+                    setState(() => _appliedCouponCode = null);
+                    SecureStorage.saveSelectedCouponCode('');
+                  } else if (hasActiveServerCoupon &&
+                      _appliedCouponCode != serverCouponCode) {
+                    setState(() => _appliedCouponCode = serverCouponCode);
+                    SecureStorage.saveSelectedCouponCode(serverCouponCode);
+                  }
+
                   final bool itemsChanged = _didCartItemsChange(
                     _lastKnownCartData,
                     cart,
@@ -4281,15 +4297,23 @@ class _CartPageState extends State<CartPage> {
                 } else if (state is CartActionSuccess ||
                     state is CouponActionSuccess) {
                   if (state is CouponActionSuccess) {
-                    final code = state.data?.couponCode;
+                    final code =
+                        state.data?.couponCode?.trim() ??
+                        state.cartData?.couponCode?.trim();
                     if (code != null && code.trim().isNotEmpty && mounted) {
                       setState(() {
                         _appliedCouponCode = code.trim();
+                        if (state.cartData != null) {
+                          _lastKnownCartData = state.cartData;
+                        }
                       });
                       SecureStorage.saveSelectedCouponCode(code.trim());
                     } else if (mounted) {
                       setState(() {
                         _appliedCouponCode = null;
+                        if (state.cartData != null) {
+                          _lastKnownCartData = state.cartData;
+                        }
                       });
                       SecureStorage.saveSelectedCouponCode('');
                     }

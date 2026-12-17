@@ -1,5 +1,6 @@
 import 'package:vegetable_product_app/remote/models/cart_model/cart_model.dart';
 import 'package:vegetable_product_app/remote/models/cart_model/coupon_model.dart';
+
 import './cart_event.dart';
 
 abstract class CartState {
@@ -59,7 +60,9 @@ class CouponsLoaded extends CartState {
 class CouponActionSuccess extends CartState {
   final String message;
   final ApplyCouponData? data;
-  CouponActionSuccess(this.message, {this.data});
+  @override
+  final CartData? cartData;
+  CouponActionSuccess(this.message, {this.data, this.cartData});
 }
 
 class CouponValidationSuccess extends CartState {

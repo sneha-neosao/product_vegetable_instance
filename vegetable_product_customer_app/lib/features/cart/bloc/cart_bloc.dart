@@ -1,6 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vegetable_product_app/remote/models/cart_model/cart_model.dart';
+import 'package:vegetable_product_app/remote/models/cart_model/coupon_model.dart';
+
 import '../../../core/utils/logger.dart';
 import '../domain/usecase/cart_usecases.dart';
 import './cart_event.dart';
@@ -22,13 +25,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final ClearCartUseCase clearCartUseCase;
   final ValidateAddressUseCase validateAddressUseCase;
   final RemoveCartItemUseCase removeCartItemUseCase;
-  
+
   final GetAvailableCouponsUseCase getAvailableCouponsUseCase;
   final ApplyCouponUseCase applyCouponUseCase;
   final RemoveCouponUseCase removeCouponUseCase;
   final ValidateCouponUseCase validateCouponUseCase;
   final CalculateFoodOrderTotalsUseCase? calculateFoodOrderTotalsUseCase;
-  
+
   CartData? _cachedCart;
   CartData? get cachedCart => _cachedCart;
 
@@ -93,20 +96,33 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
   }
 
-  CartData? _mergeCartData(CartData? current, CartData? incoming, {int? removedVariantId}) {
+  CartData? _mergeCartData(
+    CartData? current,
+    CartData? incoming, {
+    int? removedVariantId,
+  }) {
     if (incoming == null) return current;
     if (current == null) return incoming;
 
-    final List<CartItem> updatedItems = List<CartItem>.from(current.items ?? []);
+    final List<CartItem> updatedItems = List<CartItem>.from(
+      current.items ?? [],
+    );
 
-    final List<CartItem> incomingItems = incoming.items ?? 
-        (incoming.item != null ? [incoming.item!] : []);
+    final List<CartItem> incomingItems =
+        incoming.items ?? (incoming.item != null ? [incoming.item!] : []);
 
     for (final incItem in incomingItems) {
       final index = updatedItems.indexWhere((item) {
         if (item.id > 0 && incItem.id > 0 && item.id == incItem.id) return true;
-        if (item.productVariantId > 0 && incItem.productVariantId > 0 && item.productVariantId == incItem.productVariantId) return true;
-        if (item.vendorItemId != null && incItem.vendorItemId != null && item.vendorItemId!.isNotEmpty && item.vendorItemId == incItem.vendorItemId) return true;
+        if (item.productVariantId > 0 &&
+            incItem.productVariantId > 0 &&
+            item.productVariantId == incItem.productVariantId)
+          return true;
+        if (item.vendorItemId != null &&
+            incItem.vendorItemId != null &&
+            item.vendorItemId!.isNotEmpty &&
+            item.vendorItemId == incItem.vendorItemId)
+          return true;
         return false;
       });
       if (index >= 0) {
@@ -121,10 +137,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
 
     if (removedVariantId != null) {
-      updatedItems.removeWhere((item) =>
-          item.productVariantId == removedVariantId ||
-          item.id == removedVariantId ||
-          (item.vendorItemId != null && item.vendorItemId == removedVariantId.toString()));
+      updatedItems.removeWhere(
+        (item) =>
+            item.productVariantId == removedVariantId ||
+            item.id == removedVariantId ||
+            (item.vendorItemId != null &&
+                item.vendorItemId == removedVariantId.toString()),
+      );
     }
 
     return CartData(
@@ -163,7 +182,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         final wallet = getIt<WalletBloc>();
         final walletState = wallet.state;
         if (walletState is WalletDataState &&
-            (walletState.applyStatus == WalletApplyStatus.applied || walletState.appliedPoints > 0)) {
+            (walletState.applyStatus == WalletApplyStatus.applied ||
+                walletState.appliedPoints > 0)) {
           wallet.add(RemoveWalletPoints());
         }
       }
@@ -182,7 +202,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (_cachedCart == null) {
       if (state is CartLoaded) {
         _cachedCart = (state as CartLoaded).cartData;
-      } else if (state is CartActionSuccess && (state as CartActionSuccess).cartData != null) {
+      } else if (state is CartActionSuccess &&
+          (state as CartActionSuccess).cartData != null) {
         _cachedCart = (state as CartActionSuccess).cartData;
       } else {
         final localData = await SecureStorage.getCartData(isFood: isFood);
@@ -216,47 +237,15 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         emit(CartActionSuccess(response.message, cartData: _cachedCart));
         add(GetCartListEvent(lat: event.lat, lng: event.lng));
       } else {
-        if (_isCartConflictError(response.message)) {
-          emit(CartConflictError(
-            message: response.message,
-            pendingEvent: event,
-            isFood: isFood,
-            cartData: _cachedCart,
-          ));
-        } else {
-          emit(CartError(response.message, cartData: _cachedCart));
-        }
+        emit(CartError(response.message, cartData: _cachedCart));
       }
     } catch (e) {
       String errorMsg = e.toString();
       if (errorMsg.startsWith('Exception: ')) {
         errorMsg = errorMsg.substring(11).trim();
       }
-      if (_isCartConflictError(errorMsg)) {
-        emit(CartConflictError(
-          message: errorMsg,
-          pendingEvent: event,
-          isFood: isFood,
-          cartData: _cachedCart,
-        ));
-      } else {
-        emit(CartError(errorMsg, cartData: _cachedCart));
-      }
+      emit(CartError(errorMsg, cartData: _cachedCart));
     }
-  }
-
-  bool _isCartConflictError(String message) {
-    final lower = message.toLowerCase();
-    return lower.contains('another restaurant') ||
-        lower.contains('clear your cart') ||
-        lower.contains('items from another') ||
-        lower.contains('different restaurant') ||
-        lower.contains('reset your cart') ||
-        lower.contains('reset cart') ||
-        lower.contains('replace cart') ||
-        lower.contains('another vendor') ||
-        lower.contains('different vendor') ||
-        lower.contains('conflict');
   }
 
   Future<void> _onGetCartList(
@@ -279,11 +268,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     emit(CartLoading(cartData: _cachedCart));
     try {
       final response = await getCartListUseCase.execute(
-        GetCartListParams(
-          lat: event.lat,
-          lng: event.lng,
-          isFood: isFood,
-        ),
+        GetCartListParams(lat: event.lat, lng: event.lng, isFood: isFood),
       );
       if (response.status == 200 && response.data != null) {
         _cachedCart = response.data!;
@@ -359,7 +344,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     _cachedCart = CartData(items: [], totalItems: 0);
 
     try {
-      final response = await clearCartUseCase.execute(ClearCartParams(isFood: isFood));
+      final response = await clearCartUseCase.execute(
+        ClearCartParams(isFood: isFood),
+      );
       if (response.status == 200) {
         _cachedCart = response.data ?? CartData(items: [], totalItems: 0);
         if (event.isSilent) {
@@ -416,7 +403,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   ) async {
     CartData? cartToRestore = _cachedCart;
     if (cartToRestore == null ||
-        !((cartToRestore.items?.isNotEmpty ?? false) || (cartToRestore.totalItems ?? 0) > 0)) {
+        !((cartToRestore.items?.isNotEmpty ?? false) ||
+            (cartToRestore.totalItems ?? 0) > 0)) {
       final localData = await SecureStorage.getCartData(isFood: isFood);
       if (localData != null && localData.isNotEmpty) {
         try {
@@ -432,7 +420,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
 
     if (cartToRestore != null &&
-        ((cartToRestore.items?.isNotEmpty ?? false) || (cartToRestore.totalItems ?? 0) > 0)) {
+        ((cartToRestore.items?.isNotEmpty ?? false) ||
+            (cartToRestore.totalItems ?? 0) > 0)) {
       _cachedCart = cartToRestore;
       emit(CartLoaded(cartToRestore));
     } else if (_cachedCart != null) {
@@ -446,7 +435,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   ) async {
     emit(CartLoading(cartData: _cachedCart));
     try {
-      final response = await validateAddressUseCase.execute(ValidateAddressParams(addressUuid: event.addressUuid));
+      final response = await validateAddressUseCase.execute(
+        ValidateAddressParams(addressUuid: event.addressUuid),
+      );
       if (response.status == 200) {
         _cachedCart = response.data;
         emit(CartActionSuccess(response.message, cartData: response.data));
@@ -469,7 +460,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           (item) =>
               item.id == event.cartItemId ||
               item.productVariantId == event.cartItemId ||
-              (item.vendorItemId != null && item.vendorItemId == event.cartItemId.toString()),
+              (item.vendorItemId != null &&
+                  item.vendorItemId == event.cartItemId.toString()),
           orElse: () => CartItem(
             id: 0,
             productVariantId: 0,
@@ -500,7 +492,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       );
       if (response.status == 200) {
         await _resetAppliedWallet();
-        _cachedCart = _mergeCartData(_cachedCart, response.data, removedVariantId: removedVariantId);
+        _cachedCart = _mergeCartData(
+          _cachedCart,
+          response.data,
+          removedVariantId: removedVariantId,
+        );
         emit(CartActionSuccess(response.message, cartData: _cachedCart));
         final loc = locationService.locationNotifier.value;
         add(GetCartListEvent(lat: loc?.lat ?? 0.0, lng: loc?.lng ?? 0.0));
@@ -585,7 +581,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
             price: _cachedCart!.price,
             totalPrice: _cachedCart!.totalPrice,
             totalAmount: _cachedCart!.totalAmount,
-            productsTotal: response.data?.productsTotal ?? _cachedCart!.productsTotal,
+            productsTotal:
+                response.data?.productsTotal ?? _cachedCart!.productsTotal,
             grandTotal: _cachedCart!.grandTotal,
             totalItems: _cachedCart!.totalItems,
             deliveryInfo: _cachedCart!.deliveryInfo,
@@ -593,8 +590,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
             items: _cachedCart!.items,
             couponCode: event.couponCode,
             couponType: response.data?.couponType ?? _cachedCart!.couponType,
-            discountAmount: response.data?.discountAmount ?? _cachedCart!.discountAmount,
-            discountedTotal: response.data?.discountedTotal ?? _cachedCart!.discountedTotal,
+            discountAmount:
+                response.data?.discountAmount ?? _cachedCart!.discountAmount,
+            discountedTotal:
+                response.data?.discountedTotal ?? _cachedCart!.discountedTotal,
             walletPointsUsed: _cachedCart!.walletPointsUsed,
             walletDiscountAmount: _cachedCart!.walletDiscountAmount,
             appliedWalletPoints: _cachedCart!.appliedWalletPoints,
@@ -607,7 +606,20 @@ class CartBloc extends Bloc<CartEvent, CartState> {
             walletSettings: _cachedCart!.walletSettings,
           );
         }
-        emit(CouponActionSuccess(response.message, data: response.data));
+        final couponData = ApplyCouponData(
+          productsTotal: response.data?.productsTotal,
+          couponCode: event.couponCode,
+          couponType: response.data?.couponType,
+          discountAmount: response.data?.discountAmount,
+          discountedTotal: response.data?.discountedTotal,
+        );
+        emit(
+          CouponActionSuccess(
+            response.message,
+            data: couponData,
+            cartData: _cachedCart,
+          ),
+        );
       } else {
         emit(CartError(response.message, cartData: _cachedCart));
       }
@@ -645,7 +657,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
             couponCode: null,
             couponType: null,
             discountAmount: 0.0,
-            discountedTotal: response.data?.discountedTotal ?? _cachedCart!.discountedTotal,
+            discountedTotal:
+                response.data?.discountedTotal ?? _cachedCart!.discountedTotal,
             walletPointsUsed: _cachedCart!.walletPointsUsed,
             walletDiscountAmount: _cachedCart!.walletDiscountAmount,
             appliedWalletPoints: _cachedCart!.appliedWalletPoints,
@@ -658,7 +671,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
             walletSettings: _cachedCart!.walletSettings,
           );
         }
-        emit(CouponActionSuccess(response.message, data: response.data));
+        emit(
+          CouponActionSuccess(
+            response.message,
+            data: response.data,
+            cartData: _cachedCart,
+          ),
+        );
       } else {
         emit(CartError(response.message, cartData: _cachedCart));
       }
@@ -691,7 +710,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     if (calculateFoodOrderTotalsUseCase == null) return;
-    logger.i('🧮 CartBloc: Calculating food order totals (vendorId=${event.vendorId})');
+    logger.i(
+      '🧮 CartBloc: Calculating food order totals (vendorId=${event.vendorId})',
+    );
     emit(CartLoading(cartData: _cachedCart));
     try {
       final params = CalculateFoodOrderTotalsParams(
@@ -711,7 +732,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         },
         (response) {
           if (response.data != null) {
-            logger.i('✅ CartBloc: Calculated totals success: grandTotal=₹${response.data!.grandTotal}');
+            logger.i(
+              '✅ CartBloc: Calculated totals success: grandTotal=₹${response.data!.grandTotal}',
+            );
             if (_cachedCart != null) {
               _cachedCart = _cachedCart!.copyWithTotals(
                 totals: response.data!,
