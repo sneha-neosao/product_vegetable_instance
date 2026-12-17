@@ -1,13 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../core/utils/logger.dart';
+
 import 'package:vegetable_product_app/remote/models/category_model/homePage_model.dart';
+
 import '../../usecases/get_category_products_usecase.dart';
 import '../../usecases/get_category_filters_usecase.dart';
 import '../../usecases/get_sub_categories_by_category_usecase.dart';
 import 'category_products_event.dart';
 import 'category_products_state.dart';
 
-class CategoryProductsBloc extends Bloc<CategoryProductsEvent, CategoryProductsState> {
+class CategoryProductsBloc
+    extends Bloc<CategoryProductsEvent, CategoryProductsState> {
   final GetCategoryProductsUseCase getCategoryProductsUseCase;
   final GetCategoryFiltersUseCase getCategoryFiltersUseCase;
   final GetSubCategoriesByCategoryUseCase? getSubCategoriesByCategoryUseCase;
@@ -41,9 +45,12 @@ class CategoryProductsBloc extends Bloc<CategoryProductsEvent, CategoryProductsS
 
     List<SubCategoryModel> subCategoriesList = [];
     if (getSubCategoriesByCategoryUseCase != null) {
-      final subCatsResult = await getSubCategoriesByCategoryUseCase!(event.categorySlug);
+      final subCatsResult = await getSubCategoriesByCategoryUseCase!(
+        event.categorySlug,
+      );
       subCatsResult.fold(
-        (failure) => logger.w("⚠️ SubCategoriesByCategory warning: ${failure.message}"),
+        (failure) =>
+            logger.w("⚠️ SubCategoriesByCategory warning: ${failure.message}"),
         (data) => subCategoriesList = data,
       );
     }
@@ -59,13 +66,18 @@ class CategoryProductsBloc extends Bloc<CategoryProductsEvent, CategoryProductsS
         emit(CategoryProductsError(err));
       },
       (filtersData) async {
-        // 1st option is always "All", so initial selectedSubCategoryUuId is null.
+        final filterSubCategories = filtersData.data?.subCategories ?? [];
+        final initialSubCategoryUuId = subCategoriesList.isNotEmpty
+            ? subCategoriesList.first.uuId
+            : filterSubCategories.isNotEmpty
+            ? filterSubCategories.first.key
+            : null;
         final productsResult = await getCategoryProductsUseCase.call(
           GetCategoryProductsParams(
             lat: event.lat,
             lng: event.lng,
             categorySlug: event.categorySlug,
-            subCategoryUuId: null,
+            subCategoryUuId: initialSubCategoryUuId,
             page: 1,
             limit: 10,
           ),
@@ -75,38 +87,42 @@ class CategoryProductsBloc extends Bloc<CategoryProductsEvent, CategoryProductsS
           (failure) {
             final msg = failure.message;
             logger.e("📦 CategoryProducts error: $msg");
-            emit(CategoryProductsLoaded(
-              categoryProductsResponse: CategoryProductsResponse(
-                status: 300,
-                message: msg,
-                products: [],
+            emit(
+              CategoryProductsLoaded(
+                categoryProductsResponse: CategoryProductsResponse(
+                  status: 300,
+                  message: msg,
+                  products: [],
+                ),
+                categoryFiltersResponse: filtersData,
+                subCategories: subCategoriesList,
+                selectedSubCategoryUuId: initialSubCategoryUuId,
+                selectedTagUuId: null,
+                selectedSortBy: null,
+                isProductsLoading: false,
+                productsErrorMessage: msg,
+                currentPage: 1,
+                totalPages: 1,
+                isLoadingMore: false,
               ),
-              categoryFiltersResponse: filtersData,
-              subCategories: subCategoriesList,
-              selectedSubCategoryUuId: null,
-              selectedTagUuId: null,
-              selectedSortBy: null,
-              isProductsLoading: false,
-              productsErrorMessage: msg,
-              currentPage: 1,
-              totalPages: 1,
-              isLoadingMore: false,
-            ));
+            );
           },
           (productsData) {
             final pagination = productsData.pagination;
-            emit(CategoryProductsLoaded(
-              categoryProductsResponse: productsData,
-              categoryFiltersResponse: filtersData,
-              subCategories: subCategoriesList,
-              selectedSubCategoryUuId: null,
-              selectedTagUuId: null,
-              selectedSortBy: null,
-              isProductsLoading: false,
-              currentPage: pagination?.currentPage ?? 1,
-              totalPages: pagination?.totalPages ?? 1,
-              isLoadingMore: false,
-            ));
+            emit(
+              CategoryProductsLoaded(
+                categoryProductsResponse: productsData,
+                categoryFiltersResponse: filtersData,
+                subCategories: subCategoriesList,
+                selectedSubCategoryUuId: initialSubCategoryUuId,
+                selectedTagUuId: null,
+                selectedSortBy: null,
+                isProductsLoading: false,
+                currentPage: pagination?.currentPage ?? 1,
+                totalPages: pagination?.totalPages ?? 1,
+                isLoadingMore: false,
+              ),
+            );
           },
         );
       },
@@ -194,13 +210,17 @@ class CategoryProductsBloc extends Bloc<CategoryProductsEvent, CategoryProductsS
     if (currentState is! CategoryProductsLoaded) return;
     if (currentState.isLoadingMore || currentState.isProductsLoading) return;
     if (currentState.currentPage >= currentState.totalPages) {
-      logger.d('🛑 Stop pagination: currentPage (${currentState.currentPage}) >= totalPages (${currentState.totalPages})');
+      logger.d(
+        '🛑 Stop pagination: currentPage (${currentState.currentPage}) >= totalPages (${currentState.totalPages})',
+      );
       return;
     }
     if (_currentLat == null || _currentLng == null) return;
 
     final nextPage = currentState.currentPage + 1;
-    logger.i('🔄 Loading more products: page $nextPage of ${currentState.totalPages}');
+    logger.i(
+      '🔄 Loading more products: page $nextPage of ${currentState.totalPages}',
+    );
     emit(currentState.copyWith(isLoadingMore: true));
 
     final String? subId = currentState.selectedSubCategoryUuId;
@@ -233,7 +253,8 @@ class CategoryProductsBloc extends Bloc<CategoryProductsEvent, CategoryProductsS
       (newData) {
         final latestState = state;
         if (latestState is CategoryProductsLoaded) {
-          final existingProducts = latestState.categoryProductsResponse.products ?? [];
+          final existingProducts =
+              latestState.categoryProductsResponse.products ?? [];
           final newProducts = newData.products ?? [];
           final mergedProducts = [...existingProducts, ...newProducts];
 
@@ -243,12 +264,14 @@ class CategoryProductsBloc extends Bloc<CategoryProductsEvent, CategoryProductsS
             pagination: pagination,
           );
 
-          emit(latestState.copyWith(
-            categoryProductsResponse: updatedResponse,
-            currentPage: pagination?.currentPage ?? nextPage,
-            totalPages: pagination?.totalPages ?? latestState.totalPages,
-            isLoadingMore: false,
-          ));
+          emit(
+            latestState.copyWith(
+              categoryProductsResponse: updatedResponse,
+              currentPage: pagination?.currentPage ?? nextPage,
+              totalPages: pagination?.totalPages ?? latestState.totalPages,
+              isLoadingMore: false,
+            ),
+          );
         }
       },
     );
@@ -290,18 +313,20 @@ class CategoryProductsBloc extends Bloc<CategoryProductsEvent, CategoryProductsS
         logger.e("📦 CategoryProducts filter error: $msg");
         final latestState = state;
         if (latestState is CategoryProductsLoaded) {
-          emit(latestState.copyWith(
-            productsErrorMessage: msg,
-            categoryProductsResponse: CategoryProductsResponse(
-              status: 300,
-              message: msg,
-              products: [],
+          emit(
+            latestState.copyWith(
+              productsErrorMessage: msg,
+              categoryProductsResponse: CategoryProductsResponse(
+                status: 300,
+                message: msg,
+                products: [],
+              ),
+              isProductsLoading: false,
+              currentPage: 1,
+              totalPages: 1,
+              isLoadingMore: false,
             ),
-            isProductsLoading: false,
-            currentPage: 1,
-            totalPages: 1,
-            isLoadingMore: false,
-          ));
+          );
         } else {
           emit(CategoryProductsError(msg));
         }
@@ -310,14 +335,16 @@ class CategoryProductsBloc extends Bloc<CategoryProductsEvent, CategoryProductsS
         final latestState = state;
         if (latestState is CategoryProductsLoaded) {
           final pagination = newData.pagination;
-          emit(latestState.copyWith(
-            categoryProductsResponse: newData,
-            clearProductsErrorMessage: true,
-            isProductsLoading: false,
-            currentPage: pagination?.currentPage ?? 1,
-            totalPages: pagination?.totalPages ?? 1,
-            isLoadingMore: false,
-          ));
+          emit(
+            latestState.copyWith(
+              categoryProductsResponse: newData,
+              clearProductsErrorMessage: true,
+              isProductsLoading: false,
+              currentPage: pagination?.currentPage ?? 1,
+              totalPages: pagination?.totalPages ?? 1,
+              isLoadingMore: false,
+            ),
+          );
         }
       },
     );

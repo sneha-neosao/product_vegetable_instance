@@ -6,17 +6,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/utils/responsive_utils.dart';
 import '../../../../core/utils/logger.dart';
 import '../../../../config/injector_conf.dart';
-import '../../../orders/bloc/food_order_bloc.dart';
-import '../../../orders/bloc/food_order_event.dart';
-import '../../../orders/bloc/food_order_state.dart';
 import '../../../orders/bloc/order_bloc.dart';
 import '../../../orders/bloc/order_event.dart';
 import '../../../orders/bloc/order_state.dart';
-import '../../../mainCetegories/bloc/mainCategories_bloc.dart';
-import '../../../mainCetegories/bloc/mainCategories_event.dart';
-import '../../../mainCetegories/bloc/mainCategories_state.dart';
-import '../../../../remote/models/category_model/mainCategory_model.dart';
-import '../../../../remote/models/order_model/food_order_model.dart';
 import '../../../../remote/models/order_model/order_model.dart';
 import '../../../../remote/models/support_model/support_category_model.dart';
 import '../../../../remote/models/support_model/support_ticket_model.dart';
@@ -37,7 +29,6 @@ class SelectedOrderInfo {
   final double grandTotal;
   final int totalItems;
   final String? imageUrl;
-  final bool isFood;
 
   SelectedOrderInfo({
     required this.id,
@@ -47,21 +38,7 @@ class SelectedOrderInfo {
     required this.grandTotal,
     required this.totalItems,
     this.imageUrl,
-    this.isFood = true,
   });
-
-  factory SelectedOrderInfo.fromFood(FoodOrderListItemModel food) {
-    return SelectedOrderInfo(
-      id: food.id,
-      uuId: food.uuId,
-      title: food.vendor?.entityName ?? 'Restaurant Order',
-      status: food.orderStatus,
-      grandTotal: food.grandTotal,
-      totalItems: food.totalItems,
-      imageUrl: food.vendor?.entityImage,
-      isFood: true,
-    );
-  }
 
   factory SelectedOrderInfo.fromGrocery(OrderListItemModel grocery) {
     final title = grocery.items.isNotEmpty
@@ -78,7 +55,6 @@ class SelectedOrderInfo {
       grandTotal: grocery.grandTotal,
       totalItems: grocery.totalItems,
       imageUrl: imageUrl,
-      isFood: false,
     );
   }
 }
@@ -90,8 +66,7 @@ class RaiseOrderComplaintScreen extends StatefulWidget {
   State<RaiseOrderComplaintScreen> createState() => _RaiseOrderComplaintScreenState();
 }
 
-class _RaiseOrderComplaintScreenState extends State<RaiseOrderComplaintScreen>
-    with SingleTickerProviderStateMixin {
+class _RaiseOrderComplaintScreenState extends State<RaiseOrderComplaintScreen> {
   int _currentStep = 1; // 1: Order, 2: Category, 3: Details
   SelectedOrderInfo? _selectedOrder;
   SupportCategoryModel? _selectedCategory;
@@ -99,9 +74,6 @@ class _RaiseOrderComplaintScreenState extends State<RaiseOrderComplaintScreen>
   final TextEditingController _detailsController = TextEditingController();
   final List<XFile> _attachedFiles = [];
   int _descriptionLength = 0;
-
-  late TabController _tabController;
-  int _selectedTabIndex = 0;
 
   @override
   void initState() {
@@ -111,27 +83,10 @@ class _RaiseOrderComplaintScreenState extends State<RaiseOrderComplaintScreen>
         _descriptionLength = _detailsController.text.length;
       });
     });
-
-    _tabController = TabController(length: 2, vsync: this);
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging && _selectedTabIndex != _tabController.index) {
-        setState(() {
-          _selectedTabIndex = _tabController.index;
-        });
-        if (_selectedTabIndex == 0) {
-          logger.i("🛠️ RaiseOrderComplaintScreen: Switched to Food orders tab, refreshing API");
-          context.read<FoodOrderBloc>().add(FetchFoodOrdersListEvent());
-        } else {
-          logger.i("🛠️ RaiseOrderComplaintScreen: Switched to Grocery orders tab, refreshing API");
-          context.read<GroceryOrderBloc>().add(FetchOrdersListEvent());
-        }
-      }
-    });
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
     _subjectController.dispose();
     _detailsController.dispose();
     super.dispose();
@@ -142,11 +97,6 @@ class _RaiseOrderComplaintScreenState extends State<RaiseOrderComplaintScreen>
     if (_currentStep == 2) return _selectedCategory == null;
     if (_currentStep == 3) return _detailsController.text.trim().isEmpty;
     return false;
-  }
-
-  bool _isFoodSlug(String slug) {
-    final s = slug.trim().toLowerCase();
-    return s == 'food' || s == 'meal' || s.contains('food') || s.contains('meal') || s.contains('restaurant');
   }
 
   InputDecoration _buildInputDecoration({required String hint}) {
@@ -185,12 +135,6 @@ class _RaiseOrderComplaintScreenState extends State<RaiseOrderComplaintScreen>
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (context) => getIt<MainCategoriesBloc>()..add(FetchMainCategories()),
-        ),
-        BlocProvider(
-          create: (context) => getIt<FoodOrderBloc>()..add(FetchFoodOrdersListEvent()),
-        ),
         BlocProvider(
           create: (context) => getIt<GroceryOrderBloc>()..add(FetchOrdersListEvent()),
         ),
@@ -349,284 +293,7 @@ class _RaiseOrderComplaintScreenState extends State<RaiseOrderComplaintScreen>
   }
 
   Widget _buildOrderSelectionView() {
-    return BlocBuilder<MainCategoriesBloc, MainCategoriesState>(
-      builder: (context, catState) {
-        if (catState is MainCategoriesLoading || catState is MainCategoriesInitial) {
-          return Padding(
-            padding: EdgeInsets.all(16.w),
-            child: _buildShimmerList(),
-          );
-        }
-
-        bool hasFood = true;
-        bool hasVegetables = true;
-        List<Datum> activeCategories = [];
-
-        if (catState is MainCategoriesLoaded) {
-          activeCategories = (catState.data.data ?? []).where((c) => c.isActive).toList();
-          hasFood = activeCategories.any((c) => _isFoodSlug(c.slug));
-          hasVegetables = activeCategories.any((c) => !_isFoodSlug(c.slug));
-        }
-
-        final bool showTabs = hasFood && hasVegetables;
-
-        final int effectiveTabIndex = (!hasFood && hasVegetables)
-            ? 1
-            : (hasFood && !hasVegetables)
-                ? 0
-                : _selectedTabIndex;
-
-        return Column(
-          children: [
-            if (showTabs && activeCategories.length >= 2) ...[
-              Container(
-                color: Colors.white,
-                child: TabBar(
-                  controller: _tabController,
-                  dividerColor: Colors.transparent,
-                  indicatorSize: TabBarIndicatorSize.label,
-                  indicator: UnderlineTabIndicator(
-                    borderSide: BorderSide(
-                      width: 3.5.h,
-                      color: const Color(0xFFFC8019),
-                    ),
-                  ),
-                  labelColor: const Color(0xFFFC8019),
-                  unselectedLabelColor: Colors.grey.shade600,
-                  labelStyle: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  unselectedLabelStyle: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  tabs: activeCategories.map((c) => Tab(text: c.mainCategoryName)).toList(),
-                ),
-              ),
-              Divider(height: 1, color: Colors.grey.shade200),
-            ],
-            Expanded(
-              child: effectiveTabIndex == 0
-                  ? _buildFoodOrdersTab()
-                  : _buildGroceryOrdersTab(),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildFoodOrdersTab() {
-    return RefreshIndicator(
-      color: const Color(0xFFFC8019),
-      onRefresh: () async {
-        logger.i("🛠️ RaiseOrderComplaintScreen: Refreshing food orders via pull-to-refresh");
-        context.read<FoodOrderBloc>().add(FetchFoodOrdersListEvent());
-      },
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.all(16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Select Order',
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            SizedBox(height: 12.h),
-            BlocBuilder<FoodOrderBloc, FoodOrderState>(
-              builder: (context, state) {
-                if (state is FoodOrderListLoading || state is FoodOrderInitial) {
-                  return _buildShimmerList();
-                }
-
-                if (state is FoodOrderListError) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24.w),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                          SizedBox(height: 12.h),
-                          Text(
-                            state.message,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade700),
-                          ),
-                          SizedBox(height: 16.h),
-                          ElevatedButton(
-                            onPressed: () {
-                              context.read<FoodOrderBloc>().add(FetchFoodOrdersListEvent());
-                            },
-                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFC8019)),
-                            child: const Text('Retry', style: TextStyle(color: Colors.white)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                if (state is FoodOrderListLoaded) {
-                  final orders = state.orders;
-                  if (orders.isEmpty) {
-                    return Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 40.h),
-                        child: Text(
-                          'No orders found',
-                          style: TextStyle(fontSize: 16.sp, color: Colors.grey.shade600),
-                        ),
-                      ),
-                    );
-                  }
-
-                  return ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: orders.length,
-                    separatorBuilder: (context, index) => SizedBox(height: 12.h),
-                    itemBuilder: (context, index) {
-                      final order = orders[index];
-                      final isSelected = _selectedOrder?.id == order.id;
-
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedOrder = SelectedOrderInfo.fromFood(order);
-                          });
-                          logger.i("🛠️ RaiseOrderComplaintScreen: Selected food order ${order.uuId}");
-                        },
-                        child: Container(
-                          padding: EdgeInsets.all(16.w),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16.w),
-                            border: Border.all(
-                              color: isSelected ? const Color(0xFFFC8019) : Colors.grey.shade200,
-                              width: isSelected ? 2 : 1,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.03),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 50.w,
-                                height: 50.w,
-                                decoration: BoxDecoration(
-                                  color: Colors.orange.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(12.w),
-                                ),
-                                child: order.vendor?.entityImage != null && order.vendor!.entityImage!.isNotEmpty
-                                    ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(12.w),
-                                        child: Image.network(
-                                          order.vendor!.entityImage!,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (context, error, stackTrace) => const Icon(
-                                            Icons.restaurant,
-                                            color: Color(0xFFFC8019),
-                                          ),
-                                        ),
-                                      )
-                                    : const Icon(Icons.restaurant, color: Color(0xFFFC8019)),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                                      decoration: BoxDecoration(
-                                        color: (order.orderStatus.toLowerCase() == 'delivered' ? Colors.green : Colors.orange).withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(6.w),
-                                      ),
-                                      child: Text(
-                                        order.orderStatus,
-                                        style: TextStyle(
-                                          fontSize: 11.sp,
-                                          fontWeight: FontWeight.bold,
-                                          color: order.orderStatus.toLowerCase() == 'delivered'
-                                              ? Colors.green
-                                              : Colors.orange,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(height: 6.h),
-                                    Text(
-                                      order.vendor?.entityName ?? 'Restaurant Order',
-                                      style: TextStyle(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.black87,
-                                      ),
-                                    ),
-                                    SizedBox(height: 4.h),
-                                    Text(
-                                      'Order ID: ORD_${order.id}',
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        color: Colors.grey.shade600,
-                                      ),
-                                    ),
-                                    SizedBox(height: 4.h),
-                                    Text(
-                                      '₹${order.grandTotal.toStringAsFixed(2)} • ${order.totalItems} items',
-                                      style: TextStyle(
-                                        fontSize: 13.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.black87,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Container(
-                                width: 24.w,
-                                height: 24.w,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: isSelected ? const Color(0xFFFC8019) : Colors.grey.shade400,
-                                    width: 2,
-                                  ),
-                                  color: isSelected ? const Color(0xFFFC8019) : Colors.transparent,
-                                ),
-                                child: isSelected
-                                    ? const Icon(Icons.check, size: 14, color: Colors.white)
-                                    : null,
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                }
-
-                return const SizedBox.shrink();
-              },
-            ),
-          ],
-        ),
-      ),
-    );
+    return _buildGroceryOrdersTab();
   }
 
   Widget _buildGroceryOrdersTab() {
@@ -890,9 +557,9 @@ class _RaiseOrderComplaintScreenState extends State<RaiseOrderComplaintScreen>
                       color: Colors.orange.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10.w),
                     ),
-                    child: Icon(
-                      _selectedOrder!.isFood ? Icons.restaurant : Icons.shopping_basket,
-                      color: _selectedOrder!.isFood ? const Color(0xFFFC8019) : Colors.green,
+                    child: const Icon(
+                      Icons.shopping_basket,
+                      color: Colors.green,
                     ),
                   ),
                   SizedBox(width: 12.w),

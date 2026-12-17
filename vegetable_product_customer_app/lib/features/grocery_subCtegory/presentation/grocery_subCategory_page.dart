@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/utils/responsive_utils.dart';
 import '../../../config/injector_conf.dart';
+
 import 'package:vegetable_product_app/features/grocery_category/widget/grocery_product_card.dart';
 import 'package:vegetable_product_app/remote/models/category_model/homePage_model.dart';
 import 'package:vegetable_product_app/remote/models/category_model/category_filters_model.dart';
+
 import '../bloc/categoryProducts/category_products_bloc.dart';
 import '../bloc/categoryProducts/category_products_event.dart';
 import '../bloc/categoryProducts/category_products_state.dart';
@@ -14,6 +17,7 @@ import '../../../core/utils/logger.dart';
 import '../../../core/utils/location_service.dart';
 import '../../../widgets/shimmer_placeholder.dart';
 import '../../../widgets/floating_view_cart_bar.dart';
+
 import 'package:vegetable_product_app/features/cart/bloc/cart_bloc.dart';
 import 'package:vegetable_product_app/features/cart/bloc/cart_event.dart';
 import 'package:vegetable_product_app/features/cart/bloc/cart_state.dart';
@@ -386,14 +390,16 @@ class _GrocerySubCategoryPageState extends State<GrocerySubCategoryPage>
         ),
         delegate: SliverChildBuilderDelegate((context, index) {
           final product = products[index];
-          final imagesList = (product.images != null && product.images!.isNotEmpty)
+          final imagesList =
+              (product.images != null && product.images!.isNotEmpty)
               ? product.images!
-                  .map((img) => img.productImage ?? '')
-                  .where((s) => s.isNotEmpty)
-                  .toList()
-              : (product.productImage != null && product.productImage!.isNotEmpty
-                  ? [product.productImage!]
-                  : <String>[]);
+                    .map((img) => img.productImage ?? '')
+                    .where((s) => s.isNotEmpty)
+                    .toList()
+              : (product.productImage != null &&
+                        product.productImage!.isNotEmpty
+                    ? [product.productImage!]
+                    : <String>[]);
 
           return GroceryProductCard(
             isCompact: true,
@@ -514,7 +520,9 @@ class _GrocerySubCategoryProductsPageState
         if (state.currentPage < state.totalPages &&
             !state.isLoadingMore &&
             !state.isProductsLoading) {
-          logger.d('📜 Scroll reached bottom: fetching page ${state.currentPage + 1} of ${state.totalPages}');
+          logger.d(
+            '📜 Scroll reached bottom: fetching page ${state.currentPage + 1} of ${state.totalPages}',
+          );
           bloc.add(LoadMoreCategoryProductsEvent());
         }
       }
@@ -545,8 +553,8 @@ class _GrocerySubCategoryProductsPageState
             isFood: false,
             onClearAndAdd: () {
               context.read<CartBloc>().add(
-                    ClearCartAndRetryAddEvent(state.pendingEvent),
-                  );
+                ClearCartAndRetryAddEvent(state.pendingEvent),
+              );
             },
             onKeepExisting: () {
               context.read<CartBloc>().add(RestoreExistingCartEvent());
@@ -555,7 +563,9 @@ class _GrocerySubCategoryProductsPageState
         } else if (state is CartActionSuccess) {
           // Do not refresh the whole product list on cart action!
           // Individual GroceryProductCard widgets listen to CartBloc and update their buttons automatically.
-          logger.d('🛒 GrocerySubCategoryProductsPage: CartActionSuccess handled locally by product card.');
+          logger.d(
+            '🛒 GrocerySubCategoryProductsPage: CartActionSuccess handled locally by product card.',
+          );
         }
       },
       child: Scaffold(
@@ -564,7 +574,11 @@ class _GrocerySubCategoryProductsPageState
           backgroundColor: Colors.white,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
+            icon: const Icon(
+              Icons.arrow_back_ios_new,
+              color: Colors.black,
+              size: 20,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: Text(
@@ -598,10 +612,7 @@ class _GrocerySubCategoryProductsPageState
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(1),
-            child: Container(
-              color: Colors.grey.shade200,
-              height: 1,
-            ),
+            child: Container(color: Colors.grey.shade200, height: 1),
           ),
         ),
         body: SafeArea(
@@ -660,10 +671,7 @@ class _GrocerySubCategoryProductsPageState
           child: ListView.builder(
             itemCount: 6,
             itemBuilder: (context, index) => Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: 12.h,
-                horizontal: 8.w,
-              ),
+              padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 8.w),
               child: Column(
                 children: [
                   ShimmerPlaceholder.circular(height: 54.w, width: 54.w),
@@ -719,7 +727,6 @@ class _GrocerySubCategoryProductsPageState
     final subCategoriesCount = useDirectSubCategories
         ? directSubCategories.length
         : filterSubCategories.length;
-    final totalCount = 1 + subCategoriesCount;
 
     return Container(
       width: 84.w,
@@ -728,31 +735,10 @@ class _GrocerySubCategoryProductsPageState
         border: Border(right: BorderSide(color: Colors.grey.shade200)),
       ),
       child: ListView.builder(
-        itemCount: totalCount,
+        itemCount: subCategoriesCount,
         itemBuilder: (context, index) {
-          if (index == 0) {
-            // "All" option as 1st item always
-            final bool isSelected = state.selectedSubCategoryUuId == null ||
-                state.selectedSubCategoryUuId!.isEmpty;
-            final String? parentImage = widget.category.categoryImage;
-
-            return _buildSidebarItem(
-              label: 'All',
-              image: parentImage,
-              isSelected: isSelected,
-              onTap: () {
-                _resetScrollToTop();
-                context.read<CategoryProductsBloc>().add(
-                      FilterSubCategoryChangedEvent(null),
-                    );
-              },
-            );
-          }
-
-          final subIndex = index - 1;
-
           if (useDirectSubCategories) {
-            final sub = directSubCategories[subIndex];
+            final sub = directSubCategories[index];
             final isSelected = state.selectedSubCategoryUuId == sub.uuId;
 
             return _buildSidebarItem(
@@ -762,16 +748,17 @@ class _GrocerySubCategoryProductsPageState
               onTap: () {
                 _resetScrollToTop();
                 context.read<CategoryProductsBloc>().add(
-                      FilterSubCategoryChangedEvent(sub.uuId),
-                    );
+                  FilterSubCategoryChangedEvent(sub.uuId),
+                );
               },
             );
           }
 
-          final sub = filterSubCategories[subIndex];
+          final sub = filterSubCategories[index];
           final isSelected = state.selectedSubCategoryUuId == sub.key;
 
-          final matchedSub = widget.category.subCategories?.firstWhere(
+          final matchedSub =
+              widget.category.subCategories?.firstWhere(
                 (psub) => psub.uuId == sub.key,
                 orElse: () => productsSubCategories.firstWhere(
                   (psub) => psub.uuId == sub.key,
@@ -788,8 +775,8 @@ class _GrocerySubCategoryProductsPageState
             onTap: () {
               _resetScrollToTop();
               context.read<CategoryProductsBloc>().add(
-                    FilterSubCategoryChangedEvent(sub.key),
-                  );
+                FilterSubCategoryChangedEvent(sub.key),
+              );
             },
           );
         },
@@ -829,10 +816,7 @@ class _GrocerySubCategoryProductsPageState
                 ),
               ),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 6.w,
-                vertical: 8.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -843,12 +827,16 @@ class _GrocerySubCategoryProductsPageState
                       shape: BoxShape.circle,
                       color: Colors.white,
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF03B875) : Colors.white,
+                        color: isSelected
+                            ? const Color(0xFF03B875)
+                            : Colors.white,
                         width: isSelected ? 1.8 : 2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isSelected ? 0.05 : 0.08),
+                          color: Colors.black.withValues(
+                            alpha: isSelected ? 0.05 : 0.08,
+                          ),
                           blurRadius: isSelected ? 4 : 6,
                           offset: const Offset(0, 2),
                         ),
@@ -888,8 +876,12 @@ class _GrocerySubCategoryProductsPageState
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 10.5.sp,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                      color: isSelected ? const Color(0xFF028A58) : const Color(0xFF475569),
+                      fontWeight: isSelected
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                      color: isSelected
+                          ? const Color(0xFF028A58)
+                          : const Color(0xFF475569),
                       height: 1.15,
                     ),
                   ),
@@ -935,10 +927,7 @@ class _GrocerySubCategoryProductsPageState
     return GestureDetector(
       onTap: () => _showSortOptionsBottomSheet(context, state),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 6,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: activeSortBy != null
               ? const Color(0xFFE8F7F0)
@@ -1142,10 +1131,7 @@ class _GrocerySubCategoryProductsPageState
               ),
               width: double.infinity,
               child: Center(
-                child: ShimmerPlaceholder.rounded(
-                  height: 70.h,
-                  width: 70.w,
-                ),
+                child: ShimmerPlaceholder.rounded(height: 70.h, width: 70.w),
               ),
             ),
           ),
@@ -1164,7 +1150,8 @@ class _GrocerySubCategoryProductsPageState
     }
 
     final activeSubUuid = state.selectedSubCategoryUuId;
-    var products = (state.categoryProductsResponse.products ??
+    var products =
+        (state.categoryProductsResponse.products ??
         state.categoryProductsResponse.data?.subCategories
             ?.where((sub) => activeSubUuid == null || sub.uuId == activeSubUuid)
             .expand((sub) => sub.products ?? <ProductModel>[])
@@ -1201,10 +1188,12 @@ class _GrocerySubCategoryProductsPageState
     if (state.selectedSortBy != null) {
       final sortKey = state.selectedSortBy!.toLowerCase();
       products.sort((a, b) {
-        final priceA = a.variants?.firstOrNull?.sellingPrice ??
+        final priceA =
+            a.variants?.firstOrNull?.sellingPrice ??
             a.variants?.firstOrNull?.actualPrice ??
             0.0;
-        final priceB = b.variants?.firstOrNull?.sellingPrice ??
+        final priceB =
+            b.variants?.firstOrNull?.sellingPrice ??
             b.variants?.firstOrNull?.actualPrice ??
             0.0;
         final ratingA = a.rating?.avgRating ?? 0.0;
@@ -1227,7 +1216,8 @@ class _GrocerySubCategoryProductsPageState
       });
     }
 
-    if (state.productsErrorMessage != null && state.productsErrorMessage!.isNotEmpty) {
+    if (state.productsErrorMessage != null &&
+        state.productsErrorMessage!.isNotEmpty) {
       return _buildProductErrorState(state.productsErrorMessage!);
     }
 
@@ -1253,14 +1243,15 @@ class _GrocerySubCategoryProductsPageState
           return _buildSingleShimmerCard();
         }
         final product = products[index];
-        final imagesList = (product.images != null && product.images!.isNotEmpty)
+        final imagesList =
+            (product.images != null && product.images!.isNotEmpty)
             ? product.images!
-                .map((img) => img.productImage ?? '')
-                .where((s) => s.isNotEmpty)
-                .toList()
+                  .map((img) => img.productImage ?? '')
+                  .where((s) => s.isNotEmpty)
+                  .toList()
             : (product.productImage != null && product.productImage!.isNotEmpty
-                ? [product.productImage!]
-                : <String>[]);
+                  ? [product.productImage!]
+                  : <String>[]);
 
         return GroceryProductCard(
           isCompact: true,
@@ -1282,12 +1273,14 @@ class _GrocerySubCategoryProductsPageState
           productCartQuantity: product.cartQuantity ?? 0,
           tags: product.tags ?? [],
           siblingProducts: products
-              .map((p) => {
-                    'slug': p.slug ?? '',
-                    'variantId': p.variants?.firstOrNull?.id,
-                    'title': p.productName ?? '',
-                    'image': p.productImage ?? '',
-                  })
+              .map(
+                (p) => {
+                  'slug': p.slug ?? '',
+                  'variantId': p.variants?.firstOrNull?.id,
+                  'title': p.productName ?? '',
+                  'image': p.productImage ?? '',
+                },
+              )
               .toList(),
           siblingIndex: index,
         );
@@ -1330,10 +1323,7 @@ class _GrocerySubCategoryProductsPageState
             Text(
               'No items available in this section right now.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11.sp,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade600),
             ),
             SizedBox(height: 16.h),
             ElevatedButton.icon(
@@ -1342,7 +1332,11 @@ class _GrocerySubCategoryProductsPageState
                   RetryCategoryProductsEvent(),
                 );
               },
-              icon: Icon(Icons.refresh_rounded, size: 16.w, color: Colors.white),
+              icon: Icon(
+                Icons.refresh_rounded,
+                size: 16.w,
+                color: Colors.white,
+              ),
               label: Text(
                 'Retry',
                 style: TextStyle(
@@ -1403,10 +1397,7 @@ class _GrocerySubCategoryProductsPageState
             Text(
               'Try selecting another sub-category from the sidebar.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11.sp,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 11.sp, color: Colors.grey.shade600),
             ),
             SizedBox(height: 16.h),
             ElevatedButton.icon(
@@ -1415,7 +1406,11 @@ class _GrocerySubCategoryProductsPageState
                   RetryCategoryProductsEvent(),
                 );
               },
-              icon: Icon(Icons.refresh_rounded, size: 16.w, color: Colors.white),
+              icon: Icon(
+                Icons.refresh_rounded,
+                size: 16.w,
+                color: Colors.white,
+              ),
               label: Text(
                 'Retry',
                 style: TextStyle(
@@ -1470,21 +1465,27 @@ class _GrocerySubCategoryProductsPageState
               CartData? cart;
               if (cartState is CartLoaded) {
                 cart = cartState.cartData;
-              } else if (cartState is CartActionSuccess && cartState.cartData != null) {
+              } else if (cartState is CartActionSuccess &&
+                  cartState.cartData != null) {
                 cart = cartState.cartData;
-              } else if (cartState is CartLoading && cartState.cartData != null) {
+              } else if (cartState is CartLoading &&
+                  cartState.cartData != null) {
                 cart = cartState.cartData;
               } else if (cartState is CartError && cartState.cartData != null) {
                 cart = cartState.cartData;
               }
 
-              final hasCartItems = cart != null &&
+              final hasCartItems =
+                  cart != null &&
                   ((cart.items != null && cart.items!.isNotEmpty) ||
                       (cart.totalItems ?? 0) > 0);
 
               return SafeArea(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 16,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1514,15 +1515,16 @@ class _GrocerySubCategoryProductsPageState
                               Navigator.pop(context);
                               _resetScrollToTop();
                               this.context.read<CategoryProductsBloc>().add(
-                                    FilterSortChangedEvent(
-                                      isSelected ? null : sort.key,
-                                    ),
-                                  );
+                                FilterSortChangedEvent(
+                                  isSelected ? null : sort.key,
+                                ),
+                              );
                             },
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     sort.label ?? '',

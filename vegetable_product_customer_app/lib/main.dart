@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import './config/injector_conf.dart';
 import './routes/routes.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import './features/cart/bloc/cart_bloc.dart';
 import './features/cart/bloc/food_cart_bloc.dart';
 
@@ -12,7 +17,9 @@ import './features/wishlist/bloc/wishlist_bloc.dart';
 import './core/storage/secure_storage.dart';
 // removed unused imports
 import './routes/app_route_path.dart';
+
 import 'dart:convert';
+
 import './core/utils/logger.dart';
 import './core/utils/profile_image_notifier.dart';
 import './core/connectivity/connectivity_bloc.dart';
@@ -20,17 +27,19 @@ import './core/connectivity/connectivity_state.dart';
 import './core/connectivity/connectivity_event.dart';
 import 'widgets/no_internet_screen.dart';
 import './features/address/bloc/address_bloc.dart';
-import './features/address/bloc/address_event.dart';
 import './core/utils/responsive_utils.dart';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
 import './core/services/notification_service.dart';
 
 const AndroidNotificationChannel channel = AndroidNotificationChannel(
   'high_importance_channel', // id
   'High Importance Notifications', // title
-  description: 'This channel is used for important notifications.', // description
+  description:
+      'This channel is used for important notifications.', // description
   importance: Importance.high,
   playSound: true,
 );
@@ -56,24 +65,6 @@ Future<void> main() async {
 
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  NoficationService.initNotificationListener();
-
-  // ✅ Fetch FCM Token asynchronously without blocking app launch
-  NoficationService.getToken().timeout(const Duration(seconds: 3)).then((token) {
-    if (token != null && token.isNotEmpty) {
-      print("FCM token obtained: $token");
-      SecureStorage.saveFirebaseToken(token);
-    }
-  }).catchError((e) {
-    print("⚠️ Error getting FCM token on startup: $e");
-  });
-
-  // ✅ Initialize local notifications safely
-  try {
-    NoficationService.initLocalNotifications();
-  } catch (e) {
-    print("⚠️ Local notifications init error: $e");
-  }
 
   logger.i('🚀 App: Starting MyViggies...');
 
@@ -84,15 +75,35 @@ Future<void> main() async {
     logger.e('⚙️ App: Dependencies configuration error: $e');
   }
 
+  AppRoutes.initialRoute = AppRoutePath.splash;
+
+  runApp(const MyViggiesApp());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _initializeDeferredStartup();
+  });
+  // runApp(
+  //   DevicePreview(
+  //     enabled: !kReleaseMode,
+  //       builder: (context) => const MyViggiesApp(),
+  //   ),
+  // );
+}
+
+void _initializeDeferredStartup() {
+  unawaited(_restoreCartState());
+  unawaited(_loadProfileImage());
+
+  NoficationService.initNotificationListener();
+  NoficationService.initLocalNotifications();
+  unawaited(_requestNotificationPermission());
+  unawaited(_saveFirebaseToken());
+}
+
+Future<void> _restoreCartState() async {
   try {
     await loadCartFromStorage();
     logger.d('🛒 App: Local cart loaded — ${globalCart.length} item(s)');
-  } catch (e) {
-    logger.e('🛒 App: Error loading cart from storage: $e');
-  }
 
-  // Determine persistent isFoodCart state on startup
-  try {
     final foodData = await SecureStorage.getCartData(isFood: true);
     if (foodData != null && foodData.isNotEmpty) {
       final decoded = jsonDecode(foodData);
@@ -102,8 +113,7 @@ Future<void> main() async {
         logger.i('🛒 App: Startup cart mode set to FOOD (local items found)');
       }
     }
-    
-    // If food cart not found/empty, check grocery cart
+
     if (!isFoodCart) {
       final groceryData = await SecureStorage.getCartData(isFood: false);
       if (groceryData != null && groceryData.isNotEmpty) {
@@ -118,48 +128,42 @@ Future<void> main() async {
       }
     }
   } catch (e) {
-    logger.e('🛒 App: Error determining startup cart mode — $e');
+    logger.e('🛒 App: Error restoring cart state — $e');
   }
+}
 
-  AppRoutes.initialRoute = AppRoutePath.splash;
-
-  bool isLoggedIn = false;
-  try {
-    isLoggedIn = await SecureStorage.isLoggedIn();
-  } catch (e) {
-    logger.e('🔐 App: Error checking login status: $e');
-  }
-
-  logger.i(
-    '🔐 App: Login status = $isLoggedIn → initial route = ${AppRoutes.initialRoute}',
-  );
-
-  if (isLoggedIn) {
-    NoficationService.updateTokenOnServer();
-  }
-
-  // Load saved profile image into global notifier
+Future<void> _loadProfileImage() async {
   try {
     await ProfileImageNotifier.load();
     logger.d('👤 App: Profile image notifier initialized');
   } catch (e) {
     logger.e('👤 App: Error initializing profile image notifier: $e');
   }
+}
 
-  runApp(
-    MyViggiesApp(isLoggedIn: isLoggedIn),
-  );
-  // runApp(
-  //   DevicePreview(
-  //     enabled: !kReleaseMode,
-  //     builder: (context) => MyViggiesApp(isLoggedIn: isLoggedIn),
-  //   ),
-  // );
+Future<void> _requestNotificationPermission() async {
+  try {
+    await NoficationService.requestNotificationPermission();
+  } catch (e) {
+    logger.e('🔔 App: Error requesting notification permission: $e');
+  }
+}
+
+Future<void> _saveFirebaseToken() async {
+  try {
+    final token = await NoficationService.getToken().timeout(
+      const Duration(seconds: 3),
+    );
+    if (token != null && token.isNotEmpty) {
+      await SecureStorage.saveFirebaseToken(token);
+    }
+  } catch (e) {
+    logger.e('🔔 App: Error getting FCM token on startup: $e');
+  }
 }
 
 class MyViggiesApp extends StatelessWidget {
-  final bool? isLoggedIn;
-  const MyViggiesApp({super.key, this.isLoggedIn});
+  const MyViggiesApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -176,15 +180,9 @@ class MyViggiesApp extends StatelessWidget {
       providers: [
         BlocProvider.value(value: getIt<CartBloc>()),
         BlocProvider.value(value: getIt<FoodCartBloc>()),
-        BlocProvider.value(
-          value: getIt<WishlistBloc>(),
-        ),
+        BlocProvider.value(value: getIt<WishlistBloc>()),
         BlocProvider.value(value: getIt<ConnectivityBloc>()),
-        BlocProvider.value(
-          value: isLoggedIn!
-              ? (getIt<AddressBloc>()..add(FetchAddressList()))
-              : getIt<AddressBloc>(),
-        ),
+        BlocProvider.value(value: getIt<AddressBloc>()),
       ],
 
       child: MaterialApp.router(
@@ -197,9 +195,8 @@ class MyViggiesApp extends StatelessWidget {
             backgroundColor: Colors.white,
             surfaceTintColor: Colors.transparent,
           ),
-          textTheme: GoogleFonts.interTextTheme(
-            Theme.of(context).textTheme,
-          ).apply(bodyColor: Colors.black87, displayColor: Colors.black87),
+          textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme)
+              .apply(bodyColor: Colors.black87, displayColor: Colors.black87),
           appBarTheme: const AppBarTheme(
             backgroundColor: Colors.white,
             elevation: 0,

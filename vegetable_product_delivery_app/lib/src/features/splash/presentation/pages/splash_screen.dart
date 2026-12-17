@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gif_view/gif_view.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../configs/injector/injector.dart';
 import '../../../../routes/app_route_path.dart';
 
@@ -20,38 +21,17 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   late final SafeGifController _gifController;
   bool _authCheckDone = false;
-  bool _gifPlayDone = false;
   bool _hasNavigated = false;
   AuthLoginState? _authState;
 
   @override
   void initState() {
     super.initState();
-    _gifController = SafeGifController(
-      loop: false,
-      onFinish: () {
-        if (mounted) {
-          setState(() {
-            _gifPlayDone = true;
-          });
-          _navigateIfReady();
-        }
-      },
-    );
-
-    // Fallback timer to ensure we don't get stuck on splash screen if the GIF fails to play
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && !_gifPlayDone) {
-        setState(() {
-          _gifPlayDone = true;
-        });
-        _navigateIfReady();
-      }
-    });
+    _gifController = SafeGifController(loop: false);
   }
 
   void _navigateIfReady() {
-    if (_authCheckDone && _gifPlayDone && _authState != null && !_hasNavigated) {
+    if (_authCheckDone && _authState != null && !_hasNavigated) {
       _hasNavigated = true;
       SystemChrome.setEnabledSystemUIMode(
         SystemUiMode.edgeToEdge,
@@ -88,12 +68,14 @@ class _SplashScreenState extends State<SplashScreen> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => getIt<AuthLoginBloc>()..add(AuthCheckSignInStatusEvent()),
+          create: (_) =>
+              getIt<AuthLoginBloc>()..add(AuthCheckSignInStatusEvent()),
         ),
       ],
       child: BlocListener<AuthLoginBloc, AuthLoginState>(
         listenWhen: (_, current) =>
-            current is AuthCheckSignInStatusSuccessState || current is AuthCheckSignInStatusFailureState,
+            current is AuthCheckSignInStatusSuccessState ||
+            current is AuthCheckSignInStatusFailureState,
         listener: (context, state) {
           if (mounted) {
             setState(() {

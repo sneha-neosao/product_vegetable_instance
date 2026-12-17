@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:path_provider/path_provider.dart';
@@ -50,7 +51,9 @@ class NoficationService {
     // Explicitly request Android 13+ (API 33+) native POST_NOTIFICATIONS runtime permission
     try {
       final androidImplementation = _flutterLocalNotificationsPlugin
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       await androidImplementation?.requestNotificationsPermission();
     } catch (e) {
       print('Error requesting Android 13+ notification permission: $e');
@@ -70,18 +73,18 @@ class NoficationService {
   }
 
   /// ✅ Initialize local notifications and create the custom sound channel
-  static void initLocalNotifications() async {
+  static Future<void> initLocalNotifications() async {
     const AndroidInitializationSettings androidInitializationSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
     const InitializationSettings initializationSettings =
         InitializationSettings(android: androidInitializationSettings);
-    
+
     await _flutterLocalNotificationsPlugin.initialize(initializationSettings);
 
     // Create the Order Assignment Channels with the custom bell sound
     // This allows the sound to play even if the app is in the background or killed
     const AndroidNotificationChannel orderChannel = AndroidNotificationChannel(
-      'order_assignment_channel_v2', 
+      'order_assignment_channel_v2',
       'Order Assignments',
       description: 'Critical notifications for new order assignments',
       importance: Importance.max,
@@ -91,7 +94,7 @@ class NoficationService {
     );
 
     const AndroidNotificationChannel legacyChannel = AndroidNotificationChannel(
-      '1001', 
+      '1001',
       'Order Assignments',
       description: 'Critical notifications for new order assignments',
       importance: Importance.max,
@@ -101,7 +104,9 @@ class NoficationService {
     );
 
     final androidImplementation = _flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
 
     await androidImplementation?.createNotificationChannel(orderChannel);
     await androidImplementation?.createNotificationChannel(legacyChannel);
@@ -120,13 +125,15 @@ class NoficationService {
     if (Platform.isIOS) return;
 
     // Make sure local notifications are initialized even in background isolate
-    initLocalNotifications();
+    await initLocalNotifications();
 
-    final String title = message.notification?.title ??
+    final String title =
+        message.notification?.title ??
         message.data['title'] ??
         message.data['notification_title'] ??
         'New Order Assignment';
-    final String body = message.notification?.body ??
+    final String body =
+        message.notification?.body ??
         message.data['body'] ??
         message.data['message'] ??
         message.data['notification_body'] ??
@@ -134,8 +141,8 @@ class NoficationService {
     final Map<String, dynamic> data = message.data;
 
     // Check if this is an order assignment notification
-    final bool isOrderAssignment = 
-        (title.toLowerCase().contains('order')) || 
+    final bool isOrderAssignment =
+        (title.toLowerCase().contains('order')) ||
         (title.toLowerCase().contains('assign')) ||
         (title.toLowerCase().contains('new task')) ||
         data['type'] == 'order_assignment' ||
@@ -173,7 +180,9 @@ class NoficationService {
     if (isOrderAssignment) {
       channelId = 'order_assignment_channel_v2';
       channelName = 'Order Assignments';
-      customSound = const RawResourceAndroidNotificationSound('notification_bell');
+      customSound = const RawResourceAndroidNotificationSound(
+        'notification_bell',
+      );
     }
 
     final AndroidNotificationDetails androidDetails =
@@ -185,7 +194,9 @@ class NoficationService {
           priority: Priority.high,
           sound: customSound,
           playSound: true,
-          additionalFlags: isOrderAssignment ? Int32List.fromList([4]) : null, // FLAG_INSISTENT loops sound until user acts
+          additionalFlags: isOrderAssignment
+              ? Int32List.fromList([4])
+              : null, // FLAG_INSISTENT loops sound until user acts
           styleInformation:
               bigPictureStyleInformation ??
               const DefaultStyleInformation(true, true),
@@ -195,7 +206,10 @@ class NoficationService {
       android: androidDetails,
     );
 
-    final int notifId = (message.messageId ?? data['order_uu_id'] ?? data['order_id'] ?? title).hashCode.abs();
+    final int notifId =
+        (message.messageId ?? data['order_uu_id'] ?? data['order_id'] ?? title)
+            .hashCode
+            .abs();
 
     _flutterLocalNotificationsPlugin.show(
       notifId,

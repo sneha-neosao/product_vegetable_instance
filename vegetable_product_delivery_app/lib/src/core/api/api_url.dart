@@ -2,10 +2,10 @@ class ApiUrl {
   const ApiUrl._();
 
   // static const baseUrl = "http://192.168.1.17:8002/api/v1/delivery_boy"; // TEST
-  static const baseUrl = "https://delvapis.neosao.co.in/api/v1/delivery_boy"; // LIVE
+  static const baseUrl = "https://vegedelivery.neosao.co.in/api/v1/delivery_boy"; // LIVE
 
   // static const socketUrl = "http://192.168.1.28:8001"; // Socket
-  static const socketUrl = "https://delvapis.neosao.co.in"; // Socket
+  static const socketUrl = "https://vegedelivery.neosao.co.in"; // Socket
 
   static const login = "/auth/login";
 

@@ -388,27 +388,27 @@ class _LoginScreenState extends State<LoginScreen>
 
                               const SizedBox(height: 25),
 
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Text("Don't have account? "),
-                                  GestureDetector(
-                                    onTap: () {
-                                      logger.i(
-                                        '🔐 LoginScreen: "Sign Up" tapped — navigating to signup',
-                                      );
-                                      context.push(AppRoutePath.signup);
-                                    },
-                                    child: const Text(
-                                      'Sign Up',
-                                      style: TextStyle(
-                                        color: Colors.deepOrange,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              // Row(
+                              //   mainAxisAlignment: MainAxisAlignment.center,
+                              //   children: [
+                              //     const Text("Don't have account? "),
+                              //     GestureDetector(
+                              //       onTap: () {
+                              //         logger.i(
+                              //           '🔐 LoginScreen: "Sign Up" tapped — navigating to signup',
+                              //         );
+                              //         context.push(AppRoutePath.signup);
+                              //       },
+                              //       child: const Text(
+                              //         'Sign Up',
+                              //         style: TextStyle(
+                              //           color: Colors.deepOrange,
+                              //           fontWeight: FontWeight.bold,
+                              //         ),
+                              //       ),
+                              //     ),
+                              //   ],
+                              // ),
                             ],
                           ),
                         ),
