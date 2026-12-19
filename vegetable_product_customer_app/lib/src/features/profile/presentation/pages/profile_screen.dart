@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
 import '../../../../configs/injector/injector_conf.dart';
 import '../../../../core/extensions/integer_sizedbox_extension.dart';
 import '../../../../core/session/session_manager.dart';
@@ -148,12 +149,12 @@ class _ProfileScreenContentState extends State<_ProfileScreenContent> {
                   onRefresh: () async {
                     await _loadUserData();
                     if (context.mounted) {
-                      context
-                          .read<ProfileDetailsBloc>()
-                          .add(ProfileDetailsGetEvent());
-                      context
-                          .read<WalletSummaryBloc>()
-                          .add(WalletSummaryGetEvent());
+                      context.read<ProfileDetailsBloc>().add(
+                        ProfileDetailsGetEvent(),
+                      );
+                      context.read<WalletSummaryBloc>().add(
+                        WalletSummaryGetEvent(),
+                      );
                     }
                   },
                   child: SingleChildScrollView(
@@ -172,7 +173,8 @@ class _ProfileScreenContentState extends State<_ProfileScreenContent> {
                               if (data != null) {
                                 setState(() {
                                   if (data.name.isNotEmpty) _name = data.name;
-                                  if (data.contact.isNotEmpty) _mobile = data.contact;
+                                  if (data.contact.isNotEmpty)
+                                    _mobile = data.contact;
                                   _profileImage = data.profileImage;
                                 });
                               }
@@ -181,15 +183,17 @@ class _ProfileScreenContentState extends State<_ProfileScreenContent> {
                           builder: (context, profileState) {
                             final isLoading =
                                 profileState is ProfileDetailsLoadingState;
-                            final data = profileState is ProfileDetailsSuccessState
+                            final data =
+                                profileState is ProfileDetailsSuccessState
                                 ? profileState.data.data
                                 : null;
-                            final currentName =
-                                data?.name.isNotEmpty == true ? data!.name : _name;
+                            final currentName = data?.name.isNotEmpty == true
+                                ? data!.name
+                                : _name;
                             final currentPhone =
                                 data?.contact.isNotEmpty == true
-                                    ? data!.contact
-                                    : _mobile;
+                                ? data!.contact
+                                : _mobile;
                             final currentImage =
                                 data?.profileImage ?? _profileImage;
 
@@ -204,9 +208,9 @@ class _ProfileScreenContentState extends State<_ProfileScreenContent> {
                                     AppRoute.editProfile.name,
                                   );
                                   if (result == true && context.mounted) {
-                                    context
-                                        .read<ProfileDetailsBloc>()
-                                        .add(ProfileDetailsGetEvent());
+                                    context.read<ProfileDetailsBloc>().add(
+                                      ProfileDetailsGetEvent(),
+                                    );
                                   }
                                 },
                               ),
@@ -218,117 +222,134 @@ class _ProfileScreenContentState extends State<_ProfileScreenContent> {
                         // 2. Wallet Balance Card (with Skeletonizer & Real API Data)
                         BlocBuilder<WalletSummaryBloc, WalletSummaryState>(
                           builder: (context, walletState) {
+                            if (walletState is WalletSummarySuccessState) {
+                              final summaryData = walletState.data.data;
+                              final isWalletEnabled =
+                                  summaryData?.walletSettings?.isEnabled ??
+                                  false;
+
+                              if (!isWalletEnabled) {
+                                return const SizedBox.shrink();
+                              }
+
+                              final rupees =
+                                  summaryData?.walletBalanceRupees ?? 0;
+                              final points =
+                                  summaryData?.walletBalancePoints ?? 0;
+
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ProfileWalletCardWidget(
+                                    isLoading: false,
+                                    rupees: rupees,
+                                    points: points,
+                                    onAddMoneyTap: () {
+                                      appSnackBar(
+                                        context,
+                                        AppColor.deliveryButtonStart,
+                                        'Add Money to wallet',
+                                      );
+                                    },
+                                  ),
+                                  18.hS,
+                                ],
+                              );
+                            }
+
                             final isLoading =
                                 walletState is WalletSummaryLoadingState ||
-                                    walletState is WalletSummaryInitialState;
-                            final summaryData =
-                                walletState is WalletSummarySuccessState
-                                    ? walletState.data.data
-                                    : null;
+                                walletState is WalletSummaryInitialState;
+                            if (isLoading) {
+                              return const SizedBox.shrink();
+                            }
 
-                            final rupees =
-                                summaryData?.walletBalanceRupees ?? 0;
-                            final points =
-                                summaryData?.walletBalancePoints ?? 0;
+                            return const SizedBox.shrink();
+                          },
+                        ),
 
-                            return ProfileWalletCardWidget(
-                              isLoading: isLoading,
-                              rupees: rupees,
-                              points: points,
-                              onAddMoneyTap: () {
-                                appSnackBar(
-                                  context,
-                                  AppColor.deliveryButtonStart,
-                                  'Add Money to wallet',
-                                );
-                              },
+                        // 3. Quick Actions (2x2 Grid)
+                        ProfileQuickActionsWidget(
+                          onOrdersTap: () {
+                            appSnackBar(
+                              context,
+                              AppColor.deliveryButtonStart,
+                              'My Orders',
+                            );
+                          },
+                          onWishlistTap: () {
+                            appSnackBar(
+                              context,
+                              AppColor.deliveryButtonStart,
+                              'My Wishlist',
+                            );
+                          },
+                          onWalletHistoryTap: () {
+                            appSnackBar(
+                              context,
+                              AppColor.deliveryButtonStart,
+                              'Wallet History',
+                            );
+                          },
+                          onCouponsTap: () {
+                            appSnackBar(
+                              context,
+                              AppColor.deliveryButtonStart,
+                              'My Coupons',
                             );
                           },
                         ),
                         18.hS,
 
-                      // 3. Quick Actions (2x2 Grid)
-                      ProfileQuickActionsWidget(
-                        onOrdersTap: () {
-                          appSnackBar(
-                            context,
-                            AppColor.deliveryButtonStart,
-                            'My Orders',
-                          );
-                        },
-                        onWishlistTap: () {
-                          appSnackBar(
-                            context,
-                            AppColor.deliveryButtonStart,
-                            'My Wishlist',
-                          );
-                        },
-                        onWalletHistoryTap: () {
-                          appSnackBar(
-                            context,
-                            AppColor.deliveryButtonStart,
-                            'Wallet History',
-                          );
-                        },
-                        onCouponsTap: () {
-                          appSnackBar(
-                            context,
-                            AppColor.deliveryButtonStart,
-                            'My Coupons',
-                          );
-                        },
-                      ),
-                      18.hS,
+                        // 4. Settings & Support Section
+                        ProfileSettingsSupportWidget(
+                          onTermsTap: () {
+                            appSnackBar(
+                              context,
+                              AppColor.deliveryButtonStart,
+                              'Terms & Conditions',
+                            );
+                          },
+                          onPrivacyTap: () {
+                            appSnackBar(
+                              context,
+                              AppColor.deliveryButtonStart,
+                              'Privacy Policy',
+                            );
+                          },
+                          onRateUsTap: () {
+                            appSnackBar(
+                              context,
+                              AppColor.deliveryButtonStart,
+                              'Rate Us on App Store',
+                            );
+                          },
+                          onShareAppTap: () {
+                            appSnackBar(
+                              context,
+                              AppColor.deliveryButtonStart,
+                              'Share App with friends',
+                            );
+                          },
+                          onHelpSupportTap: () {
+                            appSnackBar(
+                              context,
+                              AppColor.deliveryButtonStart,
+                              'Help & Support',
+                            );
+                          },
+                        ),
+                        18.hS,
 
-                      // 4. Settings & Support Section
-                      ProfileSettingsSupportWidget(
-                        onTermsTap: () {
-                          appSnackBar(
-                            context,
-                            AppColor.deliveryButtonStart,
-                            'Terms & Conditions',
-                          );
-                        },
-                        onPrivacyTap: () {
-                          appSnackBar(
-                            context,
-                            AppColor.deliveryButtonStart,
-                            'Privacy Policy',
-                          );
-                        },
-                        onRateUsTap: () {
-                          appSnackBar(
-                            context,
-                            AppColor.deliveryButtonStart,
-                            'Rate Us on App Store',
-                          );
-                        },
-                        onShareAppTap: () {
-                          appSnackBar(
-                            context,
-                            AppColor.deliveryButtonStart,
-                            'Share App with friends',
-                          );
-                        },
-                        onHelpSupportTap: () {
-                          appSnackBar(
-                            context,
-                            AppColor.deliveryButtonStart,
-                            'Help & Support',
-                          );
-                        },
-                      ),
-                      18.hS,
-
-                      // 5. Account Management Section (Logout & Delete Account)
-                      ProfileAccountManagementWidget(
-                        onLogoutTap: _handleLogout,
-                        onDeleteAccountTap: _handleDeleteAccount,
-                      ),
-                      12.hS, // 12 px space after delete account
-                    ],
+                        // 5. Account Management Section (Logout & Delete Account)
+                        ProfileAccountManagementWidget(
+                          onLogoutTap: _handleLogout,
+                          onDeleteAccountTap: _handleDeleteAccount,
+                        ),
+                        12.hS, // 12 px space after delete account
+                      ],
+                    ),
                   ),
-                ),
                 ),
               ),
             ],

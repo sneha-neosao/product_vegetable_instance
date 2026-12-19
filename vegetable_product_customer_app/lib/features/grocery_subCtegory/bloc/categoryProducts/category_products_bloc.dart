@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/logger.dart';
 
 import 'package:vegetable_product_app/remote/models/category_model/homePage_model.dart';
+import 'package:vegetable_product_app/remote/models/category_model/category_filters_model.dart';
 
 import '../../usecases/get_category_products_usecase.dart';
 import '../../usecases/get_category_filters_usecase.dart';
@@ -31,6 +32,50 @@ class CategoryProductsBloc
     on<FilterSortChangedEvent>(_onFilterSortChanged);
     on<RetryCategoryProductsEvent>(_onRetryCategoryProducts);
     on<LoadMoreCategoryProductsEvent>(_onLoadMoreCategoryProducts);
+  }
+
+  bool _isAllSubCategory(
+    String? subCategoryUuid,
+    List<SubCategoryModel> subCategories,
+    List<FilterOption> filterSubCategories,
+  ) {
+    if (subCategoryUuid == null || subCategoryUuid.isEmpty) return true;
+
+    for (final subCategory in subCategories) {
+      if (subCategory.uuId == subCategoryUuid) {
+        final name = subCategory.subCategoryName?.trim().toLowerCase();
+        final slug = subCategory.slug?.trim().toLowerCase();
+        return name == 'all' || slug == 'all';
+      }
+    }
+
+    for (final subCategory in filterSubCategories) {
+      if (subCategory.key == subCategoryUuid) {
+        final label = subCategory.label?.trim().toLowerCase();
+        return label == 'all';
+      }
+    }
+
+    return false;
+  }
+
+  String? _subCategoryUuidForApi(
+    String? subCategoryUuid,
+    CategoryProductsLoaded? state,
+  ) {
+    if (subCategoryUuid == null || subCategoryUuid.isEmpty) return null;
+    if (state == null) return subCategoryUuid;
+
+    final filterSubCategories =
+        state.categoryFiltersResponse.data?.subCategories ?? [];
+    if (_isAllSubCategory(
+      subCategoryUuid,
+      state.subCategories,
+      filterSubCategories,
+    )) {
+      return null;
+    }
+    return subCategoryUuid;
   }
 
   void _onFetchProductsAndFilters(
@@ -72,12 +117,20 @@ class CategoryProductsBloc
             : filterSubCategories.isNotEmpty
             ? filterSubCategories.first.key
             : null;
+        final initialSubCategoryUuidForApi =
+            _isAllSubCategory(
+              initialSubCategoryUuId,
+              subCategoriesList,
+              filterSubCategories,
+            )
+            ? null
+            : initialSubCategoryUuId;
         final productsResult = await getCategoryProductsUseCase.call(
           GetCategoryProductsParams(
             lat: event.lat,
             lng: event.lng,
             categorySlug: event.categorySlug,
-            subCategoryUuId: initialSubCategoryUuId,
+            subCategoryUuId: initialSubCategoryUuidForApi,
             page: 1,
             limit: 10,
           ),
@@ -226,8 +279,10 @@ class CategoryProductsBloc
     final String? subId = currentState.selectedSubCategoryUuId;
     final String? tagId = currentState.selectedTagUuId;
     final String? sort = currentState.selectedSortBy;
-    final bool isAll = subId == null || subId.isEmpty;
-    final String? subCategoryUuidToSend = isAll ? null : subId;
+    final String? subCategoryUuidToSend = _subCategoryUuidForApi(
+      subId,
+      currentState,
+    );
 
     final result = await getCategoryProductsUseCase.call(
       GetCategoryProductsParams(
@@ -289,10 +344,12 @@ class CategoryProductsBloc
     final String? tagId = currentState.selectedTagUuId;
     final String? sort = currentState.selectedSortBy;
 
-    // For "All" (subId is null or empty): subCategoryUuId is null.
-    // For other subcategories: send subCategoryUuId.
-    final bool isAll = subId == null || subId.isEmpty;
-    final String? subCategoryUuidToSend = isAll ? null : subId;
+    // The "All" subcategory represents the whole category and must not be sent
+    // as a subcategory filter.
+    final String? subCategoryUuidToSend = _subCategoryUuidForApi(
+      subId,
+      currentState,
+    );
 
     final result = await getCategoryProductsUseCase.call(
       GetCategoryProductsParams(

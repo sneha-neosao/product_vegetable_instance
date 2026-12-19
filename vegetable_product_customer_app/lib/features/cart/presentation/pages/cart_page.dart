@@ -626,6 +626,10 @@ class _CartPageState extends State<CartPage> {
             : const WalletDataState();
         final int availablePoints =
             walletData.summary?.walletBalancePoints ?? 0;
+        final bool isWalletEnabled =
+            cartData.walletSettings?.isEnabled ??
+            walletData.summary?.walletSettings?.isEnabled ??
+            false;
 
         final bool isWalletApplied;
         if (walletData.applyStatus == WalletApplyStatus.failed) {
@@ -837,240 +841,251 @@ class _CartPageState extends State<CartPage> {
                 ),
               ),
 
-              Divider(color: Colors.grey.shade100, height: 1, thickness: 1),
+              if (isWalletEnabled) ...[
+                Divider(color: Colors.grey.shade100, height: 1, thickness: 1),
 
-              // 2. Wallet Row
-              Material(
-                color: isWalletApplied
-                    ? _themeTintBg(cartData)
-                    : Colors.transparent,
-                child: InkWell(
-                  onTap: (isWalletApplied || availablePoints <= 0)
-                      ? null
-                      : () => _showApplyWalletDialog(context, availablePoints),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 14.h,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: EdgeInsets.all(7.w),
-                                decoration: BoxDecoration(
-                                  color: isWalletApplied
-                                      ? _themeAppliedBg(cartData)
-                                      : _themeLightBg(cartData),
-                                  shape: BoxShape.circle,
+                // 2. Wallet Row
+                Material(
+                  color: isWalletApplied
+                      ? _themeTintBg(cartData)
+                      : Colors.transparent,
+                  child: InkWell(
+                    onTap: (isWalletApplied || availablePoints <= 0)
+                        ? null
+                        : () =>
+                              _showApplyWalletDialog(context, availablePoints),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 14.h,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(7.w),
+                                  decoration: BoxDecoration(
+                                    color: isWalletApplied
+                                        ? _themeAppliedBg(cartData)
+                                        : _themeLightBg(cartData),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    isWalletApplied
+                                        ? Icons.account_balance_wallet_rounded
+                                        : Icons.account_balance_wallet_outlined,
+                                    color: _themePrimary(cartData),
+                                    size: 18.sp,
+                                  ),
                                 ),
-                                child: Icon(
-                                  isWalletApplied
-                                      ? Icons.account_balance_wallet_rounded
-                                      : Icons.account_balance_wallet_outlined,
-                                  color: _themePrimary(cartData),
-                                  size: 18.sp,
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      isWalletApplied
-                                          ? (pointsUsed > 0
-                                                ? "Wallet Points Applied ($pointsUsed pts)"
-                                                : "Wallet Points Applied")
-                                          : 'Use Wallet Points',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 14.5.sp,
-                                        fontWeight: FontWeight.w700,
-                                        color: isWalletApplied
-                                            ? _themeAppliedText(cartData)
-                                            : const Color(0xFF1E242B),
+                                SizedBox(width: 12.w),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        isWalletApplied
+                                            ? (pointsUsed > 0
+                                                  ? "Wallet Points Applied ($pointsUsed pts)"
+                                                  : "Wallet Points Applied")
+                                            : 'Use Wallet Points',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14.5.sp,
+                                          fontWeight: FontWeight.w700,
+                                          color: isWalletApplied
+                                              ? _themeAppliedText(cartData)
+                                              : const Color(0xFF1E242B),
+                                        ),
                                       ),
-                                    ),
-                                    SizedBox(height: 2.h),
-                                    if (isWalletApplied && walletDiscount > 0)
-                                      isLoading
-                                          ? ShimmerPlaceholder.rounded(
-                                              height: 12,
-                                              width: 90,
-                                            )
-                                          : Text(
-                                              "₹${walletDiscount.toStringAsFixed(2)} discount active",
+                                      SizedBox(height: 2.h),
+                                      if (isWalletApplied && walletDiscount > 0)
+                                        isLoading
+                                            ? ShimmerPlaceholder.rounded(
+                                                height: 12,
+                                                width: 90,
+                                              )
+                                            : Text(
+                                                "₹${walletDiscount.toStringAsFixed(2)} discount active",
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 12.sp,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: _themePrimary(
+                                                    cartData,
+                                                  ),
+                                                ),
+                                              )
+                                      else
+                                        Builder(
+                                          builder: (_) {
+                                            final double availRs =
+                                                walletData
+                                                    .summary
+                                                    ?.walletBalanceRupees ??
+                                                0.0;
+                                            final String rsFormatted =
+                                                (availRs ==
+                                                    availRs.roundToDouble())
+                                                ? availRs.toInt().toString()
+                                                : availRs.toStringAsFixed(1);
+                                            final double perPointAmt =
+                                                _getEffectivePerPointAmount(
+                                                  cartData,
+                                                  walletData,
+                                                );
+                                            final String ppFormatted =
+                                                (perPointAmt ==
+                                                    perPointAmt.roundToDouble())
+                                                ? perPointAmt.toInt().toString()
+                                                : perPointAmt.toStringAsFixed(
+                                                    2,
+                                                  );
+                                            return Text.rich(
+                                              TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text:
+                                                        'Available: $availablePoints Pts',
+                                                    style: TextStyle(
+                                                      fontSize: 11.5.sp,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: const Color(
+                                                        0xFF1E242B,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text:
+                                                        ' (Worth ₹$rsFormatted)',
+                                                    style: TextStyle(
+                                                      fontSize: 11.sp,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      color: const Color(
+                                                        0xFF64748B,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text:
+                                                        ' • 1 Pts = ₹$ppFormatted',
+                                                    style: TextStyle(
+                                                      fontSize: 10.5.sp,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: _themePrimary(
+                                                        cartData,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 12.sp,
-                                                fontWeight: FontWeight.w600,
-                                                color: _themePrimary(cartData),
-                                              ),
-                                            )
-                                    else
-                                      Builder(
-                                        builder: (_) {
-                                          final double availRs =
-                                              walletData
-                                                  .summary
-                                                  ?.walletBalanceRupees ??
-                                              0.0;
-                                          final String rsFormatted =
-                                              (availRs ==
-                                                  availRs.roundToDouble())
-                                              ? availRs.toInt().toString()
-                                              : availRs.toStringAsFixed(1);
-                                          final double perPointAmt =
-                                              _getEffectivePerPointAmount(
-                                                cartData,
-                                                walletData,
-                                              );
-                                          final String ppFormatted =
-                                              (perPointAmt ==
-                                                  perPointAmt.roundToDouble())
-                                              ? perPointAmt.toInt().toString()
-                                              : perPointAmt.toStringAsFixed(2);
-                                          return Text.rich(
-                                            TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text:
-                                                      'Available: $availablePoints Pts',
-                                                  style: TextStyle(
-                                                    fontSize: 11.5.sp,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: const Color(
-                                                      0xFF1E242B,
-                                                    ),
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text:
-                                                      ' (Worth ₹$rsFormatted)',
-                                                  style: TextStyle(
-                                                    fontSize: 11.sp,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: const Color(
-                                                      0xFF64748B,
-                                                    ),
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text:
-                                                      ' • 1 Pts = ₹$ppFormatted',
-                                                  style: TextStyle(
-                                                    fontSize: 10.5.sp,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: _themePrimary(
-                                                      cartData,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          );
-                                        },
+                                            );
+                                          },
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          if (isWalletApplied)
+                            TextButton(
+                              onPressed: walletData.isActionLoading
+                                  ? null
+                                  : () async {
+                                      logger.w(
+                                        '🗑️ CartPage: User tapped "Remove Wallet"',
+                                      );
+                                      setState(() {
+                                        _appliedWalletPoints = 0;
+                                      });
+                                      await SecureStorage.saveAppliedWalletPoints(
+                                        0,
+                                      );
+                                      _walletBloc.add(RemoveWalletPoints());
+                                    },
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w,
+                                  vertical: 4.h,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: walletData.isActionLoading
+                                  ? SizedBox(
+                                      height: 12.sp,
+                                      width: 12.sp,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 1.8,
+                                        color: Colors.red.shade600,
                                       ),
-                                  ],
+                                    )
+                                  : Text(
+                                      'Remove',
+                                      style: TextStyle(
+                                        fontSize: 13.5.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.red.shade600,
+                                      ),
+                                    ),
+                            )
+                          else
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 12.w,
+                                vertical: 5.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: availablePoints > 0
+                                    ? _themeLightBg(cartData)
+                                    : Colors.grey.shade100,
+                                borderRadius: BorderRadius.circular(20.w),
+                                border: Border.all(
+                                  color: availablePoints > 0
+                                      ? _themeBorder(cartData)
+                                      : Colors.grey.shade300,
+                                  width: 0.8,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        if (isWalletApplied)
-                          TextButton(
-                            onPressed: walletData.isActionLoading
-                                ? null
-                                : () async {
-                                    logger.w(
-                                      '🗑️ CartPage: User tapped "Remove Wallet"',
-                                    );
-                                    setState(() {
-                                      _appliedWalletPoints = 0;
-                                    });
-                                    await SecureStorage.saveAppliedWalletPoints(
-                                      0,
-                                    );
-                                    _walletBloc.add(RemoveWalletPoints());
-                                  },
-                            style: TextButton.styleFrom(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 10.w,
-                                vertical: 4.h,
-                              ),
-                              minimumSize: Size.zero,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              child: walletData.isActionLoading
+                                  ? SizedBox(
+                                      height: 12.sp,
+                                      width: 12.sp,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 1.8,
+                                        color: _themePrimary(cartData),
+                                      ),
+                                    )
+                                  : Text(
+                                      'Apply',
+                                      style: TextStyle(
+                                        fontSize: 12.5.sp,
+                                        fontWeight: FontWeight.w800,
+                                        color: availablePoints > 0
+                                            ? _themePrimary(cartData)
+                                            : Colors.grey.shade400,
+                                      ),
+                                    ),
                             ),
-                            child: walletData.isActionLoading
-                                ? SizedBox(
-                                    height: 12.sp,
-                                    width: 12.sp,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 1.8,
-                                      color: Colors.red.shade600,
-                                    ),
-                                  )
-                                : Text(
-                                    'Remove',
-                                    style: TextStyle(
-                                      fontSize: 13.5.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.red.shade600,
-                                    ),
-                                  ),
-                          )
-                        else
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 12.w,
-                              vertical: 5.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: availablePoints > 0
-                                  ? _themeLightBg(cartData)
-                                  : Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(20.w),
-                              border: Border.all(
-                                color: availablePoints > 0
-                                    ? _themeBorder(cartData)
-                                    : Colors.grey.shade300,
-                                width: 0.8,
-                              ),
-                            ),
-                            child: walletData.isActionLoading
-                                ? SizedBox(
-                                    height: 12.sp,
-                                    width: 12.sp,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 1.8,
-                                      color: _themePrimary(cartData),
-                                    ),
-                                  )
-                                : Text(
-                                    'Apply',
-                                    style: TextStyle(
-                                      fontSize: 12.5.sp,
-                                      fontWeight: FontWeight.w800,
-                                      color: availablePoints > 0
-                                          ? _themePrimary(cartData)
-                                          : Colors.grey.shade400,
-                                    ),
-                                  ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         );

@@ -1156,13 +1156,6 @@ class _GrocerySubCategoryProductsPageState
             .toList() ??
         []);
 
-    // Filter by subcategory client-side to ensure only products of selected subcategory are shown
-    if (activeSubUuid != null) {
-      products = products
-          .where((p) => p.subCategoryUuId == activeSubUuid)
-          .toList();
-    }
-
     if (widget.searchQuery.isNotEmpty) {
       products = products
           .where(

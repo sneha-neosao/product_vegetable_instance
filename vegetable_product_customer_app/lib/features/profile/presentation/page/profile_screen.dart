@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import 'package:vegetable_product_app/features/profile/bloc/profile_blocs/profil
 import 'package:vegetable_product_app/features/wallet/bloc/wallet_bloc.dart';
 import 'package:vegetable_product_app/features/wallet/bloc/wallet_event.dart';
 import 'package:vegetable_product_app/features/wallet/bloc/wallet_state.dart';
+
 import '../../../../routes/app_route_path.dart';
 import '../../../../widgets/custom_bottom_nav_bar.dart';
 import '../../../../core/storage/secure_storage.dart';
@@ -25,6 +27,7 @@ import './edit_profile.dart';
 import '../../../../core/utils/responsive_utils.dart';
 import '../../../../widgets/shimmer_placeholder.dart';
 import '../../../../core/utils/app_share_helper.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -48,7 +51,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _walletBloc = getIt<WalletBloc>()..add(FetchWalletSummary());
-    _mainCategoriesBloc = getIt<MainCategoriesBloc>()..add(FetchMainCategories());
+    _mainCategoriesBloc = getIt<MainCategoriesBloc>()
+      ..add(FetchMainCategories());
     logger.i("👤 ProfileScreen: Initializing");
     _loadUserData();
   }
@@ -118,7 +122,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 centerTitle: true,
                 elevation: 0,
                 leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new,
+                    color: Colors.black,
+                  ),
                   onPressed: () {
                     context.go(AppRoutePath.home);
                   },
@@ -132,597 +139,746 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   context.go(AppRoutePath.home);
                 },
                 child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ================= USER HEADER =================
-                    Container(
-                      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                      padding: EdgeInsets.all(16.w),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20.w),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                           ValueListenableBuilder<String?>(
-                             valueListenable: profileImageNotifier,
-                             builder: (context, imagePath, _) {
-                               final hasImage =
-                                   imagePath != null && imagePath.isNotEmpty;
-                               return Container(
-                                 width: 64.w,
-                                 height: 64.w,
-                                 decoration: BoxDecoration(
-                                   color: hasImage
-                                       ? Colors.grey[200]
-                                       : const Color(0xFFFC8019),
-                                   shape: BoxShape.circle,
-                                 ),
-                                 child: hasImage
-                                     ? ClipOval(
-                                         child: imagePath.startsWith('http')
-                                             ? Image.network(
-                                                 imagePath,
-                                                 width: 64.w,
-                                                 height: 64.w,
-                                                 fit: BoxFit.cover,
-                                                 errorBuilder: (_, __, ___) =>
-                                                     const Icon(
-                                                       Icons.person,
-                                                       size: 36,
-                                                       color: Colors.white,
-                                                     ),
-                                               )
-                                             : Image.file(
-                                                 File(imagePath),
-                                                 width: 64.w,
-                                                 height: 64.w,
-                                                 fit: BoxFit.cover,
-                                                 errorBuilder: (_, __, ___) =>
-                                                     const Icon(
-                                                       Icons.person,
-                                                       size: 36,
-                                                       color: Colors.white,
-                                                     ),
-                                               ),
-                                       )
-                                     : const Center(
-                                         child: Icon(
-                                           Icons.person,
-                                           color: Colors.white,
-                                           size: 36,
-                                         ),
-                                       ),
-                               );
-                             },
-                           ),
-                          SizedBox(width: 16.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _isUserLoading
-                                    ? ShimmerPlaceholder.rounded(
-                                        height: 18.h,
-                                        width: 120.w,
-                                        borderRadius: 4.w,
-                                        baseColor: Colors.white.withValues(alpha: 0.3),
-                                        highlightColor: Colors.white.withValues(alpha: 0.15),
-                                      )
-                                    : Text(
-                                        _name,
-                                        style: TextStyle(
-                                          fontSize: 18.sp,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.black87,
-                                        ),
-                                      ),
-                                SizedBox(height: 6.h),
-                                Row(
-                                  children: [
-                                    Icon(Icons.phone, size: 14.w, color: Colors.grey),
-                                    SizedBox(width: 6.w),
-                                    _isUserLoading
-                                        ? ShimmerPlaceholder.rounded(
-                                            height: 13.h,
-                                            width: 100.w,
-                                            borderRadius: 4.w,
-                                            baseColor: Colors.white.withValues(alpha: 0.3),
-                                            highlightColor: Colors.white.withValues(alpha: 0.15),
-                                          )
-                                        : Text(
-                                            _contact,
-                                            style: TextStyle(
-                                              color: Colors.grey[600],
-                                              fontSize: 13.sp,
-                                            ),
-                                          ),
-                                  ],
-                                ),
-                                if (_isUserLoading) ...[
-                                  SizedBox(height: 4.h),
-                                  Row(
-                                    children: [
-                                      Icon(Icons.mail_outline_rounded, size: 14.w, color: Colors.grey),
-                                      SizedBox(width: 6.w),
-                                      ShimmerPlaceholder.rounded(
-                                        height: 13.h,
-                                        width: 140.w,
-                                        borderRadius: 4.w,
-                                        baseColor: Colors.white.withValues(alpha: 0.3),
-                                        highlightColor: Colors.white.withValues(alpha: 0.15),
-                                      ),
-                                    ],
-                                  ),
-                                ] else if (_email.isNotEmpty) ...[
-                                  SizedBox(height: 4.h),
-                                  Row(
-                                    children: [
-                                      Icon(Icons.mail_outline_rounded, size: 14.w, color: Colors.grey),
-                                      SizedBox(width: 6.w),
-                                      Expanded(
-                                        child: Text(
-                                          _email,
-                                          style: TextStyle(
-                                            color: Colors.grey[600],
-                                            fontSize: 13.sp,
-                                          ),
-                                          softWrap: true,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () async {
-                              logger.i("👤 ProfileScreen: Edit Profile clicked");
-                              final updated = await showEditProfile(
-                                innerContext,
-                                name: _name,
-                                email: _email,
-                                contact: _contact,
-                                alternateNumber: _alternateNumber,
-                                imagePath: profileImageNotifier.value,
-                              );
-                              if (updated == true) {
-                                await _loadUserData();
-                              }
-                            },
-                            child: Container(
-                              width: 40.w,
-                              height: 40.w,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.grey.shade200),
-                              ),
-                              child: const Icon(
-                                Icons.edit_outlined,
-                                color: Color(0xFFFC8019),
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // ================= WALLET CARD =================
-                    GestureDetector(
-                      onTap: () {
-                        logger.i("👤 ProfileScreen: Wallet Card clicked");
-                        context.push(AppRoutePath.wallet);
-                      },
-                      child: Container(
-                        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                        padding: EdgeInsets.all(20.w),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // ================= USER HEADER =================
+                      Container(
+                        margin: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 10.h,
+                        ),
+                        padding: EdgeInsets.all(16.w),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFC8019), Color(0xFFFFAB40)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20.w),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFC8019).withValues(alpha: 0.3),
+                              color: Colors.black.withValues(alpha: 0.03),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
                           ],
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
+                            ValueListenableBuilder<String?>(
+                              valueListenable: profileImageNotifier,
+                              builder: (context, imagePath, _) {
+                                final hasImage =
+                                    imagePath != null && imagePath.isNotEmpty;
+                                return Container(
+                                  width: 64.w,
+                                  height: 64.w,
+                                  decoration: BoxDecoration(
+                                    color: hasImage
+                                        ? Colors.grey[200]
+                                        : const Color(0xFFFC8019),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: hasImage
+                                      ? ClipOval(
+                                          child: imagePath.startsWith('http')
+                                              ? Image.network(
+                                                  imagePath,
+                                                  width: 64.w,
+                                                  height: 64.w,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (_, __, ___) =>
+                                                      const Icon(
+                                                        Icons.person,
+                                                        size: 36,
+                                                        color: Colors.white,
+                                                      ),
+                                                )
+                                              : Image.file(
+                                                  File(imagePath),
+                                                  width: 64.w,
+                                                  height: 64.w,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (_, __, ___) =>
+                                                      const Icon(
+                                                        Icons.person,
+                                                        size: 36,
+                                                        color: Colors.white,
+                                                      ),
+                                                ),
+                                        )
+                                      : const Center(
+                                          child: Icon(
+                                            Icons.person,
+                                            color: Colors.white,
+                                            size: 36,
+                                          ),
+                                        ),
+                                );
+                              },
+                            ),
+                            SizedBox(width: 16.w),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    "Wallet Balance",
-                                    style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.9),
-                                      fontSize: 13.sp,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  SizedBox(height: 6.h),
-                                  BlocBuilder<WalletBloc, WalletState>(
-                                    bloc: _walletBloc,
-                                    builder: (context, state) {
-                                      final isLoading = state is WalletInitial ||
-                                          (state is WalletDataState &&
-                                              state.isSummaryLoading &&
-                                              state.summary == null);
-
-                                      if (isLoading) {
-                                        return ShimmerPlaceholder.rounded(
-                                          height: 32.h,
-                                          width: 140.w,
-                                          borderRadius: 6.w,
-                                          baseColor: Colors.white.withValues(alpha: 0.3),
-                                          highlightColor: Colors.white.withValues(alpha: 0.15),
-                                        );
-                                      }
-
-                                      final int points = (state is WalletDataState)
-                                          ? (state.summary?.walletBalancePoints ?? 0)
-                                          : 0;
-                                      final double rupees = (state is WalletDataState)
-                                          ? (state.summary?.walletBalanceRupees ?? 0.0)
-                                          : 0.0;
-                                      final String rupeesFormatted = (rupees == rupees.roundToDouble())
-                                          ? rupees.toInt().toString()
-                                          : rupees.toStringAsFixed(1);
-
-                                      return FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Row(
-                                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                                          textBaseline: TextBaseline.alphabetic,
-                                          children: [
-                                            Text(
-                                              "$points Pts",
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 26.sp,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                            SizedBox(width: 8.w),
-                                            Text(
-                                              "(Worth ₹$rupeesFormatted)",
-                                              style: TextStyle(
-                                                color: Colors.white.withValues(alpha: 0.9),
-                                                fontSize: 12.5.sp,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  SizedBox(height: 12.h),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 8,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          "View History",
+                                  _isUserLoading
+                                      ? ShimmerPlaceholder.rounded(
+                                          height: 18.h,
+                                          width: 120.w,
+                                          borderRadius: 4.w,
+                                          baseColor: Colors.white.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          highlightColor: Colors.white
+                                              .withValues(alpha: 0.15),
+                                        )
+                                      : Text(
+                                          _name,
                                           style: TextStyle(
-                                            color: Colors.black87,
-                                            fontSize: 12.sp,
+                                            fontSize: 18.sp,
                                             fontWeight: FontWeight.bold,
+                                            color: Colors.black87,
                                           ),
                                         ),
-                                        const SizedBox(width: 4),
-                                        const Icon(
-                                          Icons.chevron_right_rounded,
-                                          color: Colors.black87,
-                                          size: 14,
+                                  SizedBox(height: 6.h),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.phone,
+                                        size: 14.w,
+                                        color: Colors.grey,
+                                      ),
+                                      SizedBox(width: 6.w),
+                                      _isUserLoading
+                                          ? ShimmerPlaceholder.rounded(
+                                              height: 13.h,
+                                              width: 100.w,
+                                              borderRadius: 4.w,
+                                              baseColor: Colors.white
+                                                  .withValues(alpha: 0.3),
+                                              highlightColor: Colors.white
+                                                  .withValues(alpha: 0.15),
+                                            )
+                                          : Text(
+                                              _contact,
+                                              style: TextStyle(
+                                                color: Colors.grey[600],
+                                                fontSize: 13.sp,
+                                              ),
+                                            ),
+                                    ],
+                                  ),
+                                  if (_isUserLoading) ...[
+                                    SizedBox(height: 4.h),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.mail_outline_rounded,
+                                          size: 14.w,
+                                          color: Colors.grey,
+                                        ),
+                                        SizedBox(width: 6.w),
+                                        ShimmerPlaceholder.rounded(
+                                          height: 13.h,
+                                          width: 140.w,
+                                          borderRadius: 4.w,
+                                          baseColor: Colors.white.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          highlightColor: Colors.white
+                                              .withValues(alpha: 0.15),
                                         ),
                                       ],
                                     ),
-                                  ),
+                                  ] else if (_email.isNotEmpty) ...[
+                                    SizedBox(height: 4.h),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.mail_outline_rounded,
+                                          size: 14.w,
+                                          color: Colors.grey,
+                                        ),
+                                        SizedBox(width: 6.w),
+                                        Expanded(
+                                          child: Text(
+                                            _email,
+                                            style: TextStyle(
+                                              color: Colors.grey[600],
+                                              fontSize: 13.sp,
+                                            ),
+                                            softWrap: true,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
-                            SizedBox(width: 12.w),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Container(
-                                  width: 54.w,
-                                  height: 54.w,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.18),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.account_balance_wallet_outlined,
-                                    color: Colors.white,
-                                    size: 28,
+                            GestureDetector(
+                              onTap: () async {
+                                logger.i(
+                                  "👤 ProfileScreen: Edit Profile clicked",
+                                );
+                                final updated = await showEditProfile(
+                                  innerContext,
+                                  name: _name,
+                                  email: _email,
+                                  contact: _contact,
+                                  alternateNumber: _alternateNumber,
+                                  imagePath: profileImageNotifier.value,
+                                );
+                                if (updated == true) {
+                                  await _loadUserData();
+                                }
+                              },
+                              child: Container(
+                                width: 40.w,
+                                height: 40.w,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.grey.shade200,
                                   ),
                                 ),
-                                SizedBox(height: 14.h),
-                                BlocBuilder<WalletBloc, WalletState>(
-                                  bloc: _walletBloc,
-                                  builder: (context, state) {
-                                    double perPointAmount = 1.0;
-                                    if (state is WalletDataState && state.summary != null) {
-                                      if (state.summary!.walletSettings?.perPointAmount != null && state.summary!.walletSettings!.perPointAmount > 0) {
-                                        perPointAmount = state.summary!.walletSettings!.perPointAmount;
-                                      } else {
-                                        final pts = state.summary!.walletBalancePoints;
-                                        final rs = state.summary!.walletBalanceRupees;
-                                        if (pts > 0 && rs > 0) {
-                                          perPointAmount = rs / pts;
-                                        }
-                                      }
-                                    }
-                                    final String ppFormatted = (perPointAmount == perPointAmount.roundToDouble())
-                                        ? perPointAmount.toInt().toString()
-                                        : perPointAmount.toStringAsFixed(2);
-
-                                    return Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 8.w,
-                                        vertical: 4.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.2),
-                                        borderRadius: BorderRadius.circular(6.w),
-                                        border: Border.all(
-                                          color: Colors.white.withValues(alpha: 0.35),
-                                          width: 0.8,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        "1 Pts = ₹$ppFormatted",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 10.sp,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: 0.2,
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                child: const Icon(
+                                  Icons.edit_outlined,
+                                  color: Color(0xFFFC8019),
+                                  size: 20,
                                 ),
-                              ],
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ),
 
-                    SizedBox(height: 10.h),
+                      // ================= WALLET CARD =================
+                      BlocBuilder<WalletBloc, WalletState>(
+                        bloc: _walletBloc,
+                        builder: (context, walletState) {
+                          final isWalletEnabled =
+                              walletState is WalletDataState &&
+                              walletState.summary?.walletSettings?.isEnabled ==
+                                  true;
 
-                    // ================= QUICK ACTIONS =================
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Text(
-                        'Quick Actions',
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-
-                    SizedBox(height: 14.h),
-
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: BlocBuilder<MainCategoriesBloc, MainCategoriesState>(
-                        bloc: _mainCategoriesBloc,
-                        builder: (context, state) {
-                          bool showWishlist = true;
-                          if (state is MainCategoriesLoaded) {
-                            final activeCategories = (state.data.data ?? [])
-                                .where((c) => c.isActive)
-                                .toList();
-                            final hasOnlyFood = activeCategories.isNotEmpty &&
-                                activeCategories.every((c) => c.slug.trim().toLowerCase() == 'food');
-                            showWishlist = !hasOnlyFood;
+                          if (!isWalletEnabled) {
+                            return const SizedBox.shrink();
                           }
 
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              _buildQuickAction(
-                                Icons.shopping_bag_outlined,
-                                "Orders",
-                                Colors.purple,
-                                Colors.purple.withValues(alpha: 0.08),
-                                () {
-                                  logger.i("👤 ProfileScreen: Orders clicked");
-                                  context.push(AppRoutePath.ordersList);
-                                },
+                          return GestureDetector(
+                            onTap: () {
+                              logger.i("👤 ProfileScreen: Wallet Card clicked");
+                              context.push(AppRoutePath.wallet);
+                            },
+                            child: Container(
+                              margin: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 8.h,
                               ),
-                              if (showWishlist) ...[
-                                SizedBox(width: 16.w),
-                                _buildQuickAction(
-                                  Icons.favorite_border,
-                                  "Wishlist",
-                                  Colors.red,
-                                  Colors.red.withValues(alpha: 0.08),
-                                  () {
-                                    logger.i("👤 ProfileScreen: Wishlist clicked");
-                                    context.push(AppRoutePath.wishlist);
-                                  },
+                              padding: EdgeInsets.all(20.w),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFFC8019),
+                                    Color(0xFFFFAB40),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
                                 ),
-                              ],
-                              SizedBox(width: 16.w),
-                              _buildQuickAction(
-                                Icons.location_on_outlined,
-                                "Address",
-                                Colors.blue,
-                                Colors.blue.withValues(alpha: 0.08),
-                                () {
-                                  logger.i("👤 ProfileScreen: Navigating to Address List");
-                                  context.push(AppRoutePath.address);
-                                },
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFFC8019)
+                                        .withValues(alpha: 0.3),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
-                            ],
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Wallet Balance",
+                                          style: TextStyle(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.9,
+                                            ),
+                                            fontSize: 13.sp,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        SizedBox(height: 6.h),
+                                        BlocBuilder<WalletBloc, WalletState>(
+                                          bloc: _walletBloc,
+                                          builder: (context, state) {
+                                            final isLoading =
+                                                state is WalletInitial ||
+                                                (state is WalletDataState &&
+                                                    state.isSummaryLoading &&
+                                                    state.summary == null);
+
+                                            if (isLoading) {
+                                              return ShimmerPlaceholder.rounded(
+                                                height: 32.h,
+                                                width: 140.w,
+                                                borderRadius: 6.w,
+                                                baseColor: Colors.white
+                                                    .withValues(alpha: 0.3),
+                                                highlightColor: Colors.white
+                                                    .withValues(alpha: 0.15),
+                                              );
+                                            }
+
+                                            final int points =
+                                                (state is WalletDataState)
+                                                ? (state
+                                                          .summary
+                                                          ?.walletBalancePoints ??
+                                                      0)
+                                                : 0;
+                                            final double rupees =
+                                                (state is WalletDataState)
+                                                ? (state
+                                                          .summary
+                                                          ?.walletBalanceRupees ??
+                                                      0.0)
+                                                : 0.0;
+                                            final String rupeesFormatted =
+                                                (rupees ==
+                                                    rupees.roundToDouble())
+                                                ? rupees.toInt().toString()
+                                                : rupees.toStringAsFixed(1);
+
+                                            return FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              alignment: Alignment.centerLeft,
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.baseline,
+                                                textBaseline:
+                                                    TextBaseline.alphabetic,
+                                                children: [
+                                                  Text(
+                                                    "$points Pts",
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 26.sp,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 8.w),
+                                                  Text(
+                                                    "(Worth ₹$rupeesFormatted)",
+                                                    style: TextStyle(
+                                                      color: Colors.white
+                                                          .withValues(
+                                                            alpha: 0.9,
+                                                          ),
+                                                      fontSize: 12.5.sp,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                        SizedBox(height: 12.h),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 8,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                "View History",
+                                                style: TextStyle(
+                                                  color: Colors.black87,
+                                                  fontSize: 12.sp,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              const Icon(
+                                                Icons.chevron_right_rounded,
+                                                color: Colors.black87,
+                                                size: 14,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Container(
+                                        width: 54.w,
+                                        height: 54.w,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.18,
+                                          ),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.account_balance_wallet_outlined,
+                                          color: Colors.white,
+                                          size: 28,
+                                        ),
+                                      ),
+                                      SizedBox(height: 14.h),
+                                      BlocBuilder<WalletBloc, WalletState>(
+                                        bloc: _walletBloc,
+                                        builder: (context, state) {
+                                          double perPointAmount = 1.0;
+                                          if (state is WalletDataState &&
+                                              state.summary != null) {
+                                            if (state
+                                                        .summary!
+                                                        .walletSettings
+                                                        ?.perPointAmount !=
+                                                    null &&
+                                                state
+                                                        .summary!
+                                                        .walletSettings!
+                                                        .perPointAmount >
+                                                    0) {
+                                              perPointAmount = state
+                                                  .summary!
+                                                  .walletSettings!
+                                                  .perPointAmount;
+                                            } else {
+                                              final pts = state
+                                                  .summary!
+                                                  .walletBalancePoints;
+                                              final rs = state
+                                                  .summary!
+                                                  .walletBalanceRupees;
+                                              if (pts > 0 && rs > 0) {
+                                                perPointAmount = rs / pts;
+                                              }
+                                            }
+                                          }
+                                          final String ppFormatted =
+                                              (perPointAmount ==
+                                                  perPointAmount
+                                                      .roundToDouble())
+                                              ? perPointAmount
+                                                    .toInt()
+                                                    .toString()
+                                              : perPointAmount.toStringAsFixed(
+                                                  2,
+                                                );
+
+                                          return Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 8.w,
+                                              vertical: 4.h,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.2,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(6.w),
+                                              border: Border.all(
+                                                color: Colors.white.withValues(
+                                                  alpha: 0.35,
+                                                ),
+                                                width: 0.8,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              "1 Pts = ₹$ppFormatted",
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 10.sp,
+                                                fontWeight: FontWeight.w600,
+                                                letterSpacing: 0.2,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
                           );
                         },
                       ),
-                    ),
 
-                    SizedBox(height: 20.h),
+                      BlocBuilder<WalletBloc, WalletState>(
+                        bloc: _walletBloc,
+                        builder: (context, walletState) {
+                          final isWalletEnabled =
+                              walletState is WalletDataState &&
+                              walletState.summary?.walletSettings?.isEnabled ==
+                                  true;
+                          return isWalletEnabled
+                              ? SizedBox(height: 10.h)
+                              : const SizedBox.shrink();
+                        },
+                      ),
 
-                    // ================= SUPPORT =================
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Text(
-                        'Support',
-                        style: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
+                      // ================= QUICK ACTIONS =================
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Text(
+                          'Quick Actions',
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    ),
 
-                    Container(
-                      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20.w),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          _buildSettingsTile(
-                            icon: Icons.headset_mic_outlined,
-                            title: 'Help & Support',
-                            subtitle: 'FAQs and support',
-                            iconColor: Colors.purple,
-                            bgColor: Colors.purple.withValues(alpha: 0.08),
-                            onTap: () {
-                              logger.i("👤 ProfileScreen: Help & Support clicked");
-                              context.push(AppRoutePath.helpAndSupport);
-                            },
-                          ),
-                          _divider(),
-                          _buildSettingsTile(
-                            icon: Icons.shield_outlined,
-                            title: 'Privacy & Security',
-                            subtitle: 'Manage your data',
-                            iconColor: Colors.blue,
-                            bgColor: Colors.blue.withValues(alpha: 0.08),
-                            onTap: () {
-                              logger.i("👤 ProfileScreen: Privacy & Security clicked");
-                              context.push(AppRoutePath.privacyAndSecurity);
-                            },
-                          ),
-                          _divider(),
-                          _buildSettingsTile(
-                            icon: Icons.description_outlined,
-                            title: 'Refund Policy',
-                            subtitle: 'Refund',
-                            iconColor: Colors.green,
-                            bgColor: Colors.green.withValues(alpha: 0.08),
-                            onTap: () {
-                              logger.i("👤 ProfileScreen: Refund Policy clicked");
-                              context.push(AppRoutePath.refundPolicy);
-                            },
-                          ),
-                          _divider(),
-                          _buildSettingsTile(
-                            icon: Icons.gavel_outlined,
-                            title: 'Terms & Conditions',
-                            subtitle: 'Terms of service',
-                            iconColor: Colors.teal,
-                            bgColor: Colors.teal.withValues(alpha: 0.08),
-                            onTap: () {
-                              logger.i("👤 ProfileScreen: Terms & Conditions clicked");
-                              context.push(AppRoutePath.termsAndConditions);
-                            },
-                          ),
-                          _divider(),
-                          _buildSettingsTile(
-                            icon: Icons.star_outline_rounded,
-                            title: 'Rate Us',
-                            subtitle: 'Share your feedback on Play Store',
-                            iconColor: Colors.amber,
-                            bgColor: Colors.amber.withValues(alpha: 0.08),
-                            onTap: () {
-                              logger.i("👤 ProfileScreen: Rate Us clicked — opening Play Store");
-                              _openStoreForRating();
-                            },
-                          ),
-                          _divider(),
-                          _buildSettingsTile(
-                            icon: Icons.share_outlined,
-                            title: 'Share App',
-                            subtitle: 'Share with friends & family',
-                            iconColor: Colors.deepPurple,
-                            bgColor: Colors.deepPurple.withValues(alpha: 0.08),
-                            onTap: () {
-                              logger.i("👤 ProfileScreen: Share App clicked");
-                              _shareApp();
-                            },
-                          ),
-                          _divider(),
-                          _buildSettingsTile(
-                            icon: Icons.logout,
-                            title: 'Logout',
-                            subtitle: 'Sign out from this device',
-                            iconColor: Colors.red,
-                            bgColor: Colors.red.withValues(alpha: 0.08),
-                            onTap: () {
-                              _showLogoutDialog(innerContext);
-                            },
-                          ),
-                          _divider(),
-                          _buildSettingsTile(
-                            icon: Icons.delete_outline,
-                            title: 'Delete Account',
-                            subtitle: 'Permanently remove account',
-                            iconColor: Colors.red,
-                            bgColor: Colors.red.withValues(alpha: 0.08),
-                            onTap: () {
-                              logger.w("👤 ProfileScreen: Delete Account clicked");
-                              _showDeleteAccountDialog(innerContext);
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
+                      SizedBox(height: 14.h),
 
-                    SizedBox(height: 40.h),
-                  ],
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child:
+                            BlocBuilder<
+                              MainCategoriesBloc,
+                              MainCategoriesState
+                            >(
+                              bloc: _mainCategoriesBloc,
+                              builder: (context, state) {
+                                bool showWishlist = true;
+                                if (state is MainCategoriesLoaded) {
+                                  final activeCategories =
+                                      (state.data.data ?? [])
+                                          .where((c) => c.isActive)
+                                          .toList();
+                                  final hasOnlyFood =
+                                      activeCategories.isNotEmpty &&
+                                      activeCategories.every(
+                                        (c) =>
+                                            c.slug.trim().toLowerCase() ==
+                                            'food',
+                                      );
+                                  showWishlist = !hasOnlyFood;
+                                }
+
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    _buildQuickAction(
+                                      Icons.shopping_bag_outlined,
+                                      "Orders",
+                                      Colors.purple,
+                                      Colors.purple.withValues(alpha: 0.08),
+                                      () {
+                                        logger.i(
+                                          "👤 ProfileScreen: Orders clicked",
+                                        );
+                                        context.push(AppRoutePath.ordersList);
+                                      },
+                                    ),
+                                    if (showWishlist) ...[
+                                      SizedBox(width: 16.w),
+                                      _buildQuickAction(
+                                        Icons.favorite_border,
+                                        "Wishlist",
+                                        Colors.red,
+                                        Colors.red.withValues(alpha: 0.08),
+                                        () {
+                                          logger.i(
+                                            "👤 ProfileScreen: Wishlist clicked",
+                                          );
+                                          context.push(AppRoutePath.wishlist);
+                                        },
+                                      ),
+                                    ],
+                                    SizedBox(width: 16.w),
+                                    _buildQuickAction(
+                                      Icons.location_on_outlined,
+                                      "Address",
+                                      Colors.blue,
+                                      Colors.blue.withValues(alpha: 0.08),
+                                      () {
+                                        logger.i(
+                                          "👤 ProfileScreen: Navigating to Address List",
+                                        );
+                                        context.push(AppRoutePath.address);
+                                      },
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                      ),
+
+                      SizedBox(height: 20.h),
+
+                      // ================= SUPPORT =================
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Text(
+                          'Support',
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+
+                      Container(
+                        margin: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 10.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20.w),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.03),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            _buildSettingsTile(
+                              icon: Icons.headset_mic_outlined,
+                              title: 'Help & Support',
+                              subtitle: 'FAQs and support',
+                              iconColor: Colors.purple,
+                              bgColor: Colors.purple.withValues(alpha: 0.08),
+                              onTap: () {
+                                logger.i(
+                                  "👤 ProfileScreen: Help & Support clicked",
+                                );
+                                context.push(AppRoutePath.helpAndSupport);
+                              },
+                            ),
+                            _divider(),
+                            _buildSettingsTile(
+                              icon: Icons.shield_outlined,
+                              title: 'Privacy & Security',
+                              subtitle: 'Manage your data',
+                              iconColor: Colors.blue,
+                              bgColor: Colors.blue.withValues(alpha: 0.08),
+                              onTap: () {
+                                logger.i(
+                                  "👤 ProfileScreen: Privacy & Security clicked",
+                                );
+                                context.push(AppRoutePath.privacyAndSecurity);
+                              },
+                            ),
+                            _divider(),
+                            _buildSettingsTile(
+                              icon: Icons.description_outlined,
+                              title: 'Refund Policy',
+                              subtitle: 'Refund',
+                              iconColor: Colors.green,
+                              bgColor: Colors.green.withValues(alpha: 0.08),
+                              onTap: () {
+                                logger.i(
+                                  "👤 ProfileScreen: Refund Policy clicked",
+                                );
+                                context.push(AppRoutePath.refundPolicy);
+                              },
+                            ),
+                            _divider(),
+                            _buildSettingsTile(
+                              icon: Icons.gavel_outlined,
+                              title: 'Terms & Conditions',
+                              subtitle: 'Terms of service',
+                              iconColor: Colors.teal,
+                              bgColor: Colors.teal.withValues(alpha: 0.08),
+                              onTap: () {
+                                logger.i(
+                                  "👤 ProfileScreen: Terms & Conditions clicked",
+                                );
+                                context.push(AppRoutePath.termsAndConditions);
+                              },
+                            ),
+                            _divider(),
+                            _buildSettingsTile(
+                              icon: Icons.star_outline_rounded,
+                              title: 'Rate Us',
+                              subtitle: 'Share your feedback on Play Store',
+                              iconColor: Colors.amber,
+                              bgColor: Colors.amber.withValues(alpha: 0.08),
+                              onTap: () {
+                                logger.i(
+                                  "👤 ProfileScreen: Rate Us clicked — opening Play Store",
+                                );
+                                _openStoreForRating();
+                              },
+                            ),
+                            _divider(),
+                            _buildSettingsTile(
+                              icon: Icons.share_outlined,
+                              title: 'Share App',
+                              subtitle: 'Share with friends & family',
+                              iconColor: Colors.deepPurple,
+                              bgColor: Colors.deepPurple.withValues(
+                                alpha: 0.08,
+                              ),
+                              onTap: () {
+                                logger.i("👤 ProfileScreen: Share App clicked");
+                                _shareApp();
+                              },
+                            ),
+                            _divider(),
+                            _buildSettingsTile(
+                              icon: Icons.logout,
+                              title: 'Logout',
+                              subtitle: 'Sign out from this device',
+                              iconColor: Colors.red,
+                              bgColor: Colors.red.withValues(alpha: 0.08),
+                              onTap: () {
+                                _showLogoutDialog(innerContext);
+                              },
+                            ),
+                            _divider(),
+                            _buildSettingsTile(
+                              icon: Icons.delete_outline,
+                              title: 'Delete Account',
+                              subtitle: 'Permanently remove account',
+                              iconColor: Colors.red,
+                              bgColor: Colors.red.withValues(alpha: 0.08),
+                              onTap: () {
+                                logger.w(
+                                  "👤 ProfileScreen: Delete Account clicked",
+                                );
+                                _showDeleteAccountDialog(innerContext);
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(height: 40.h),
+                    ],
+                  ),
                 ),
               ),
-            ),
 
               bottomNavigationBar: const CustomBottomNavBar(currentIndex: 3),
             );
@@ -814,7 +970,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade500),
           ),
         ),
-        trailing: Icon(Icons.chevron_right, size: 20.w, color: Colors.grey.shade400),
+        trailing: Icon(
+          Icons.chevron_right,
+          size: 20.w,
+          color: Colors.grey.shade400,
+        ),
         onTap: onTap,
       ),
     );
@@ -835,7 +995,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           : 'com.nsdelivery.customer';
 
       final Uri marketUri = Uri.parse("market://details?id=$packageName");
-      final Uri webUri = Uri.parse("https://play.google.com/store/apps/details?id=$packageName");
+      final Uri webUri = Uri.parse(
+        "https://play.google.com/store/apps/details?id=$packageName",
+      );
 
       if (Platform.isAndroid) {
         if (await canLaunchUrl(marketUri)) {
@@ -843,10 +1005,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         } else if (await canLaunchUrl(webUri)) {
           await launchUrl(webUri, mode: LaunchMode.externalApplication);
         } else {
-          await launchUrl(webUri, mode: LaunchMode.externalNonBrowserApplication);
+          await launchUrl(
+            webUri,
+            mode: LaunchMode.externalNonBrowserApplication,
+          );
         }
       } else if (Platform.isIOS) {
-        final Uri iosUri = Uri.parse("https://apps.apple.com/app/id$packageName");
+        final Uri iosUri = Uri.parse(
+          "https://apps.apple.com/app/id$packageName",
+        );
         if (await canLaunchUrl(iosUri)) {
           await launchUrl(iosUri, mode: LaunchMode.externalApplication);
         } else if (await canLaunchUrl(webUri)) {
@@ -894,7 +1061,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 24,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -906,7 +1076,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           color: Colors.red.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.logout, color: Colors.red, size: 30),
+                        child: const Icon(
+                          Icons.logout,
+                          color: Colors.red,
+                          size: 30,
+                        ),
                       ),
 
                       SizedBox(height: 20.h),
@@ -943,7 +1117,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       Navigator.pop(dialogContext);
                                     },
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
@@ -961,12 +1137,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ? null
                                   : () {
                                       logger.i("👤 Logout confirmed");
-                                      context.read<LogoutBloc>().add(const LogoutButtonPressed());
+                                      context.read<LogoutBloc>().add(
+                                        const LogoutButtonPressed(),
+                                      );
                                     },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.red,
-                                disabledBackgroundColor: Colors.red.withValues(alpha: 0.6),
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                disabledBackgroundColor: Colors.red.withValues(
+                                  alpha: 0.6,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
@@ -977,7 +1159,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       width: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2.2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              Colors.white,
+                                            ),
                                       ),
                                     )
                                   : Text(
@@ -1023,7 +1208,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: BlocConsumer<ProfileBloc, ProfileState>(
             listener: (context, state) {
               if (state is ProfileDeleteSuccess) {
-                logger.i('👤 ProfileScreen: Account deleted — closing alert dialog');
+                logger.i(
+                  '👤 ProfileScreen: Account deleted — closing alert dialog',
+                );
                 if (Navigator.of(dialogContext).canPop()) {
                   Navigator.of(dialogContext).pop();
                 }
@@ -1039,7 +1226,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 24,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1059,7 +1249,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       SizedBox(height: 20.h),
                       const Text(
                         "Delete Account",
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       SizedBox(height: 10.h),
                       const Text(
@@ -1072,9 +1265,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           Expanded(
                             child: OutlinedButton(
-                              onPressed: isLoading ? null : () => Navigator.pop(dialogContext),
+                              onPressed: isLoading
+                                  ? null
+                                  : () => Navigator.pop(dialogContext),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
@@ -1091,12 +1288,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       logger.i(
                                         "👤 Delete Account confirmed — dispatching event",
                                       );
-                                      context.read<ProfileBloc>().add(DeleteAccountEvent());
+                                      context.read<ProfileBloc>().add(
+                                        DeleteAccountEvent(),
+                                      );
                                     },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.red,
-                                disabledBackgroundColor: Colors.red.withValues(alpha: 0.6),
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                disabledBackgroundColor: Colors.red.withValues(
+                                  alpha: 0.6,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),

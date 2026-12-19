@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import '../checkout_model/checkout_model.dart';
 
 double? _toDouble(dynamic val) {
@@ -31,7 +32,9 @@ class CartResponse {
       if (json["data"] is Map<String, dynamic>) {
         cartData = CartData.fromJson(json["data"] as Map<String, dynamic>);
       } else if (json["data"] is Map) {
-        cartData = CartData.fromJson(Map<String, dynamic>.from(json["data"] as Map));
+        cartData = CartData.fromJson(
+          Map<String, dynamic>.from(json["data"] as Map),
+        );
       } else if (json["data"] is List) {
         cartData = CartData.fromJson({"items": json["data"]});
       }
@@ -115,7 +118,8 @@ class CartData {
   });
 
   factory CartData.fromJson(Map<String, dynamic> json) {
-    var itemsList = json["items"] ??
+    var itemsList =
+        json["items"] ??
         json["cart_items"] ??
         json["products"] ??
         json["vendor_items"] ??
@@ -144,69 +148,96 @@ class CartData {
       }
     }
 
-    final parsedTotalItems = _toInt(json["total_items"]) ??
+    final parsedTotalItems =
+        _toInt(json["total_items"]) ??
         (parsedItems != null && parsedItems.isNotEmpty
             ? parsedItems.fold<int>(0, (sum, it) => sum + it.quantity)
             : null);
 
-    final parsedGrandTotal = _toDouble(json["grand_total"] ??
-            json["total_amount"] ??
-            json["total_price"] ??
-            json["products_total"]) ??
+    final parsedGrandTotal =
+        _toDouble(
+          json["grand_total"] ??
+              json["total_amount"] ??
+              json["total_price"] ??
+              json["products_total"],
+        ) ??
         (parsedItems != null && parsedItems.isNotEmpty
             ? parsedItems.fold<double>(0.0, (sum, it) => sum + it.totalPrice)
             : null);
 
     return CartData(
       cartId: _toInt(json["cart_id"]),
-      productVariantId: _toInt(json["product_variant_id"] ?? json["vendor_item_id"]),
+      productVariantId: _toInt(
+        json["product_variant_id"] ?? json["vendor_item_id"],
+      ),
       cartItemId: _toInt(json["cart_item_id"] ?? json["id"]),
-      quantity: _toInt(json["quantity"] ?? json["qty"] ?? json["cart_quantity"]),
+      quantity: _toInt(
+        json["quantity"] ?? json["qty"] ?? json["cart_quantity"],
+      ),
       price: _toDouble(json["price"] ?? json["sale_price"]),
       totalPrice: _toDouble(json["total_price"]),
       totalAmount: _toDouble(json["total_amount"]),
       productsTotal: _toDouble(json["products_total"]),
       grandTotal: parsedGrandTotal,
       totalItems: parsedTotalItems,
-      deliveryInfo: json["delivery_info"] != null && json["delivery_info"] is Map
-          ? DeliveryInfo.fromJson(Map<String, dynamic>.from(json["delivery_info"] as Map))
+      deliveryInfo:
+          json["delivery_info"] != null && json["delivery_info"] is Map
+          ? DeliveryInfo.fromJson(
+              Map<String, dynamic>.from(json["delivery_info"] as Map),
+            )
           : null,
       item: json["item"] != null && json["item"] is Map
           ? CartItem.fromJson(Map<String, dynamic>.from(json["item"] as Map))
           : null,
       items: parsedItems,
-      couponCode: json["coupon_code"]?.toString() ??
+      couponCode:
+          json["coupon_code"]?.toString() ??
           json["applied_coupon"]?["coupon_code"]?.toString() ??
           json["coupon"]?["coupon_code"]?.toString() ??
           json["applied_coupon_code"]?.toString(),
-      couponType: json["coupon_type"]?.toString() ??
+      couponType:
+          json["coupon_type"]?.toString() ??
           json["applied_coupon"]?["coupon_type"]?.toString() ??
           json["coupon"]?["coupon_type"]?.toString(),
-      discountAmount: _toDouble(json["discount_amount"] ??
-          json["coupon_discount"] ??
-          json["applied_coupon"]?["discount_amount"]),
-      discountedTotal: _toDouble(json["discounted_total"] ??
-          json["applied_coupon"]?["discounted_total"]),
-      walletPointsUsed: _toInt(json["wallet_points_used"] ??
-          json["applied_wallet_points"] ??
-          json["wallet_points"] ??
-          json["points_used"]),
-      walletDiscountAmount: _toDouble(json["wallet_discount_amount"] ??
-          json["wallet_discount"]),
+      discountAmount: _toDouble(
+        json["discount_amount"] ??
+            json["coupon_discount"] ??
+            json["applied_coupon"]?["discount_amount"],
+      ),
+      discountedTotal: _toDouble(
+        json["discounted_total"] ?? json["applied_coupon"]?["discounted_total"],
+      ),
+      walletPointsUsed: _toInt(
+        json["wallet_points_used"] ??
+            json["applied_wallet_points"] ??
+            json["wallet_points"] ??
+            json["points_used"],
+      ),
+      walletDiscountAmount: _toDouble(
+        json["wallet_discount_amount"] ?? json["wallet_discount"],
+      ),
       appliedWalletPoints: _toInt(json["applied_wallet_points"]),
       mrpTotal: _toDouble(json["mrp_total"] ?? json["total_mrp"]),
-      productDiscount: _toDouble(json["product_discount"] ??
-          json["total_product_discount"] ??
-          json["savings"]),
+      productDiscount: _toDouble(
+        json["product_discount"] ??
+            json["total_product_discount"] ??
+            json["savings"],
+      ),
       taxAmount: _toDouble(json["tax_amount"] ?? json["total_tax"]),
       packingCharge: _toDouble(json["packing_charge"]),
-      platformCharges: _toDouble(json["platform_charges"] ?? json["platform_charge"]),
-      autoAssignMode: json["mode"]?.toString() ??
+      platformCharges: _toDouble(
+        json["platform_charges"] ?? json["platform_charge"],
+      ),
+      autoAssignMode:
+          json["mode"]?.toString() ??
           json["auto_assign_mode"]?.toString() ??
           json["auto_assign"]?.toString() ??
           json["autoAssignMode"]?.toString(),
-      walletSettings: json["wallet_settings"] != null && json["wallet_settings"] is Map
-          ? WalletSettings.fromJson(Map<String, dynamic>.from(json["wallet_settings"] as Map))
+      walletSettings:
+          json["wallet_settings"] != null && json["wallet_settings"] is Map
+          ? WalletSettings.fromJson(
+              Map<String, dynamic>.from(json["wallet_settings"] as Map),
+            )
           : null,
     );
   }
@@ -264,12 +295,17 @@ class CartData {
         seasonName: deliveryInfo?.seasonName,
         baseDistanceKm: deliveryInfo?.baseDistanceKm,
         baseCharge: deliveryInfo?.baseCharge,
-        minOrderAmountForFreeDelivery: deliveryInfo?.minOrderAmountForFreeDelivery,
+        minOrderAmountForFreeDelivery:
+            deliveryInfo?.minOrderAmountForFreeDelivery,
       ),
       item: item,
       items: items,
-      couponCode: (couponCode != null && couponCode.trim().isNotEmpty) ? couponCode.trim() : null,
-      couponType: (couponCode != null && couponCode.trim().isNotEmpty) ? couponType : null,
+      couponCode: (couponCode != null && couponCode.trim().isNotEmpty)
+          ? couponCode.trim()
+          : null,
+      couponType: (couponCode != null && couponCode.trim().isNotEmpty)
+          ? couponType
+          : null,
       discountAmount: totals.couponDiscount,
       discountedTotal: totals.discountedTotal,
       walletPointsUsed: totals.walletPointsUsed,
@@ -298,18 +334,18 @@ class WalletSettings {
   });
 
   factory WalletSettings.fromJson(Map<String, dynamic> json) => WalletSettings(
-        isEnabled: json["is_enabled"] is bool
-            ? json["is_enabled"]
-            : (json["is_enabled"]?.toString() == 'true' || json["is_enabled"] == 1),
-        perPointAmount: _toDouble(json["per_point_amount"]) ?? 1.0,
-        maxUsagePercent: _toDouble(json["max_usage_percent"]) ?? 100.0,
-      );
+    isEnabled: json["is_enabled"] is bool
+        ? json["is_enabled"]
+        : (json["is_enabled"]?.toString() == 'true' || json["is_enabled"] == 1),
+    perPointAmount: _toDouble(json["per_point_amount"]) ?? 1.0,
+    maxUsagePercent: _toDouble(json["max_usage_percent"]) ?? 100.0,
+  );
 
   Map<String, dynamic> toJson() => {
-        "is_enabled": isEnabled,
-        "per_point_amount": perPointAmount,
-        "max_usage_percent": maxUsagePercent,
-      };
+    "is_enabled": isEnabled,
+    "per_point_amount": perPointAmount,
+    "max_usage_percent": maxUsagePercent,
+  };
 }
 
 class DeliveryInfo {
@@ -346,7 +382,9 @@ class DeliveryInfo {
     seasonName: json["season_name"]?.toString(),
     baseDistanceKm: _toDouble(json["base_distance_km"]),
     baseCharge: _toDouble(json["base_charge"]),
-    minOrderAmountForFreeDelivery: _toDouble(json["min_order_amount_for_free_delivery"]),
+    minOrderAmountForFreeDelivery: _toDouble(
+      json["min_order_amount_for_free_delivery"],
+    ),
   );
 
   Map<String, dynamic> toJson() => {
@@ -393,14 +431,14 @@ class CartAddonLineEntry {
       );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'uu_id': uuId,
-        'sub_category_title': subCategoryTitle,
-        'price': price,
-        'is_enabled': isEnabled,
-        'selected': selected,
-        'is_selected': isSelected,
-      };
+    'id': id,
+    'uu_id': uuId,
+    'sub_category_title': subCategoryTitle,
+    'price': price,
+    'is_enabled': isEnabled,
+    'selected': selected,
+    'is_selected': isSelected,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -444,7 +482,9 @@ class CartAddonCategory {
         if (e is Map<String, dynamic>) {
           entries.add(CartAddonLineEntry.fromJson(e));
         } else if (e is Map) {
-          entries.add(CartAddonLineEntry.fromJson(Map<String, dynamic>.from(e)));
+          entries.add(
+            CartAddonLineEntry.fromJson(Map<String, dynamic>.from(e)),
+          );
         }
       }
     }
@@ -461,15 +501,15 @@ class CartAddonCategory {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'uu_id': uuId,
-        'category_title': categoryTitle,
-        'category_type': categoryType,
-        'is_enabled': isEnabled,
-        'selected': selected,
-        'is_selected': isSelected,
-        'line_entries': lineEntries.map((e) => e.toJson()).toList(),
-      };
+    'id': id,
+    'uu_id': uuId,
+    'category_title': categoryTitle,
+    'category_type': categoryType,
+    'is_enabled': isEnabled,
+    'selected': selected,
+    'is_selected': isSelected,
+    'line_entries': lineEntries.map((e) => e.toJson()).toList(),
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -503,24 +543,28 @@ class CartAddonData {
   });
 
   factory CartAddonData.fromJson(Map<String, dynamic> json) => CartAddonData(
-        id: _toInt(json['id']) ?? _toInt(json['addon_id']) ?? 0,
-        uuId: json['uu_id']?.toString() ?? '',
-        categoryTitle: json['category_title']?.toString() ?? json['category_name']?.toString() ?? '',
-        subCategoryTitle: json['sub_category_title']?.toString() ??
-            json['name']?.toString() ??
-            json['title']?.toString() ??
-            json['addon_name']?.toString() ??
-            '',
-        price: _toDouble(json['price'] ?? json['addon_price']) ?? 0.0,
-      );
+    id: _toInt(json['id']) ?? _toInt(json['addon_id']) ?? 0,
+    uuId: json['uu_id']?.toString() ?? '',
+    categoryTitle:
+        json['category_title']?.toString() ??
+        json['category_name']?.toString() ??
+        '',
+    subCategoryTitle:
+        json['sub_category_title']?.toString() ??
+        json['name']?.toString() ??
+        json['title']?.toString() ??
+        json['addon_name']?.toString() ??
+        '',
+    price: _toDouble(json['price'] ?? json['addon_price']) ?? 0.0,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'uu_id': uuId,
-        'category_title': categoryTitle,
-        'sub_category_title': subCategoryTitle,
-        'price': price,
-      };
+    'id': id,
+    'uu_id': uuId,
+    'category_title': categoryTitle,
+    'sub_category_title': subCategoryTitle,
+    'price': price,
+  };
 }
 
 class CartVendorItem {
@@ -569,7 +613,9 @@ class CartVendorItem {
         if (img is Map<String, dynamic>) {
           parsedImages.add(CartProductImage.fromJson(img));
         } else if (img is Map) {
-          parsedImages.add(CartProductImage.fromJson(Map<String, dynamic>.from(img)));
+          parsedImages.add(
+            CartProductImage.fromJson(Map<String, dynamic>.from(img)),
+          );
         }
       }
     }
@@ -581,7 +627,9 @@ class CartVendorItem {
           if (e is Map<String, dynamic>) {
             result.add(CartAddonCategory.fromJson(e));
           } else if (e is Map) {
-            result.add(CartAddonCategory.fromJson(Map<String, dynamic>.from(e)));
+            result.add(
+              CartAddonCategory.fromJson(Map<String, dynamic>.from(e)),
+            );
           }
         }
       }
@@ -602,11 +650,13 @@ class CartVendorItem {
       isCustomizable: json['is_customizable'] == true,
       customizedCategories: parseCategories(json['customized_categories']),
       addons: parseCategories(json['addons']),
-      vendorId: (vendor is Map ? _toInt(vendor['id']) : null) ??
+      vendorId:
+          (vendor is Map ? _toInt(vendor['id']) : null) ??
           _toInt(json['vendor_id']) ??
           _toInt(json['vendorId']) ??
           _toInt(json['entity_id']),
-      vendorUuId: (vendor is Map ? vendor['uu_id']?.toString() : null) ??
+      vendorUuId:
+          (vendor is Map ? vendor['uu_id']?.toString() : null) ??
           json['vendor_uu_id']?.toString() ??
           json['vendorUuid']?.toString(),
       entityName: vendor is Map ? vendor['entity_name']?.toString() : null,
@@ -616,32 +666,33 @@ class CartVendorItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'uu_id': uuId,
-        'item_name': itemName,
-        'sale_price': salePrice,
-        'packing_charges': packingCharges,
-        'cuisine_type': cuisineType,
-        'description': description,
-        'item_image': itemImage,
-        'images': images.map((e) => e.toJson()).toList(),
-        'is_customizable': isCustomizable,
-        'customized_categories': customizedCategories.map((e) => e.toJson()).toList(),
-        'addons': addons.map((e) => e.toJson()).toList(),
-        'vendor_id': vendorId,
-        'max_order_quantity': maxOrderQuantity,
-        'vendor': {
-          'id': vendorId,
-          'uu_id': vendorUuId,
-          'entity_name': entityName,
-          'entity_image': entityImage,
-        },
-      };
+    'id': id,
+    'uu_id': uuId,
+    'item_name': itemName,
+    'sale_price': salePrice,
+    'packing_charges': packingCharges,
+    'cuisine_type': cuisineType,
+    'description': description,
+    'item_image': itemImage,
+    'images': images.map((e) => e.toJson()).toList(),
+    'is_customizable': isCustomizable,
+    'customized_categories': customizedCategories
+        .map((e) => e.toJson())
+        .toList(),
+    'addons': addons.map((e) => e.toJson()).toList(),
+    'vendor_id': vendorId,
+    'max_order_quantity': maxOrderQuantity,
+    'vendor': {
+      'id': vendorId,
+      'uu_id': vendorUuId,
+      'entity_name': entityName,
+      'entity_image': entityImage,
+    },
+  };
 
-  String get displayImage =>
-      itemImage.isNotEmpty
-          ? itemImage
-          : (images.isNotEmpty ? images.first.productImage : '');
+  String get displayImage => itemImage.isNotEmpty
+      ? itemImage
+      : (images.isNotEmpty ? images.first.productImage : '');
 }
 
 class CartItem {
@@ -730,7 +781,10 @@ class CartItem {
 
   String get addonSummary {
     if (addonData.isEmpty) return '';
-    return addonData.map((e) => e.subCategoryTitle).where((s) => s.isNotEmpty).join(', ');
+    return addonData
+        .map((e) => e.subCategoryTitle)
+        .where((s) => s.isNotEmpty)
+        .join(', ');
   }
 
   String get displayInformation {
@@ -769,7 +823,8 @@ class CartItem {
     if (addonData.isNotEmpty) return true;
     if (addonId.isNotEmpty) return true;
     if (vendorItem != null && vendorItem!.isCustomizable) return true;
-    if (vendorItem != null && vendorItem!.customizedCategories.isNotEmpty) return true;
+    if (vendorItem != null && vendorItem!.customizedCategories.isNotEmpty)
+      return true;
     return false;
   }
 
@@ -782,77 +837,110 @@ class CartItem {
   }
 
   factory CartItem.fromJson(Map<String, dynamic> json) {
-    final idVal = _toInt(json["id"] ?? json["cart_item_id"] ?? json["item_id"]) ?? 0;
-    final pvIdVal = _toInt(json["product_variant_id"] ??
-            json["vendor_item_id"] ??
-            json["item_id"] ??
-            (json["vendor_item"] is Map ? json["vendor_item"]["id"] : null)) ??
+    final idVal =
+        _toInt(json["id"] ?? json["cart_item_id"] ?? json["item_id"]) ?? 0;
+    final pvIdVal =
+        _toInt(
+          json["product_variant_id"] ??
+              json["vendor_item_id"] ??
+              json["item_id"] ??
+              (json["vendor_item"] is Map ? json["vendor_item"]["id"] : null),
+        ) ??
         0;
-    final rawVendorItemId = json["vendor_item_id"]?.toString() ??
-        (json["vendor_item"] is Map ? json["vendor_item"]["id"]?.toString() : null);
+    final rawVendorItemId =
+        json["vendor_item_id"]?.toString() ??
+        (json["vendor_item"] is Map
+            ? json["vendor_item"]["id"]?.toString()
+            : null);
     final rawProductVariantId = json["product_variant_id"]?.toString();
 
     // An item is a food item if it has vendor_item, cuisine, food type, addons, or vendor_item_id without product_variant_id
-    final bool isFoodItem = json["vendor_item"] != null ||
+    final bool isFoodItem =
+        json["vendor_item"] != null ||
         json["cuisine_type"] != null ||
         json["food_type"] != null ||
-        (json["addon_data"] != null && json["addon_data"] != '[]' && json["addon_data"] != []) ||
+        (json["addon_data"] != null &&
+            json["addon_data"] != '[]' &&
+            json["addon_data"] != []) ||
         (rawVendorItemId != null && rawProductVariantId == null);
 
     final vItemId = isFoodItem ? rawVendorItemId : null;
 
-    int parsedQuantity = _toInt(json["quantity"] ??
-            json["qty"] ??
-            json["cart_quantity"] ??
-            json["count"] ??
-            (json["vendor_item"] is Map
-                ? (json["vendor_item"]["cart_quantity"] ?? json["vendor_item"]["quantity"])
-                : null)) ??
+    int parsedQuantity =
+        _toInt(
+          json["quantity"] ??
+              json["qty"] ??
+              json["cart_quantity"] ??
+              json["count"] ??
+              (json["vendor_item"] is Map
+                  ? (json["vendor_item"]["cart_quantity"] ??
+                        json["vendor_item"]["quantity"])
+                  : null),
+        ) ??
         0;
     if (parsedQuantity <= 0) {
       parsedQuantity = 1;
     }
 
-    final hasSalePrice = json["sale_price"] != null ||
-        (json["vendor_item"] is Map && json["vendor_item"]["sale_price"] != null);
+    final hasSalePrice =
+        json["sale_price"] != null ||
+        (json["vendor_item"] is Map &&
+            json["vendor_item"]["sale_price"] != null);
 
-    final rawSellingPrice = _toDouble(json["selling_price"] ??
-            json["sale_price"] ??
-            json["price"] ??
-            (json["vendor_item"] is Map
-                ? (json["vendor_item"]["sale_price"] ??
-                    json["vendor_item"]["selling_price"] ??
-                    json["vendor_item"]["price"])
-                : null)) ??
+    final rawSellingPrice =
+        _toDouble(
+          json["selling_price"] ??
+              json["sale_price"] ??
+              json["price"] ??
+              (json["vendor_item"] is Map
+                  ? (json["vendor_item"]["sale_price"] ??
+                        json["vendor_item"]["selling_price"] ??
+                        json["vendor_item"]["price"])
+                  : null),
+        ) ??
         0.0;
-    final rawActualPrice = _toDouble(json["actual_price"] ??
-            json["mrp"] ??
-            json["regular_price"] ??
-            (hasSalePrice
-                ? (json["price"] ??
-                    (json["vendor_item"] is Map ? json["vendor_item"]["price"] : null))
-                : null) ??
-            (json["vendor_item"] is Map
-                ? (json["vendor_item"]["actual_price"] ??
-                    json["vendor_item"]["mrp"] ??
-                    json["vendor_item"]["regular_price"])
-                : null)) ??
+    final rawActualPrice =
+        _toDouble(
+          json["actual_price"] ??
+              json["mrp"] ??
+              json["regular_price"] ??
+              (hasSalePrice
+                  ? (json["price"] ??
+                        (json["vendor_item"] is Map
+                            ? json["vendor_item"]["price"]
+                            : null))
+                  : null) ??
+              (json["vendor_item"] is Map
+                  ? (json["vendor_item"]["actual_price"] ??
+                        json["vendor_item"]["mrp"] ??
+                        json["vendor_item"]["regular_price"])
+                  : null),
+        ) ??
         0.0;
-    final rawPrice = _toDouble(json["price"] ??
-            json["sale_price"] ??
-            (json["vendor_item"] is Map
-                ? (json["vendor_item"]["price"] ?? json["vendor_item"]["sale_price"])
-                : null)) ??
+    final rawPrice =
+        _toDouble(
+          json["price"] ??
+              json["sale_price"] ??
+              (json["vendor_item"] is Map
+                  ? (json["vendor_item"]["price"] ??
+                        json["vendor_item"]["sale_price"])
+                  : null),
+        ) ??
         0.0;
 
     double sPrice = rawSellingPrice > 0.0 ? rawSellingPrice : rawPrice;
     double pPrice = rawPrice > 0.0 ? rawPrice : sPrice;
-    double aPrice = rawActualPrice > 0.0 ? rawActualPrice : (sPrice > 0.0 ? sPrice : pPrice);
+    double aPrice = rawActualPrice > 0.0
+        ? rawActualPrice
+        : (sPrice > 0.0 ? sPrice : pPrice);
 
-    double parsedTotalPrice = _toDouble(json["total_price"] ??
-            json["total_amount"] ??
-            json["item_total"] ??
-            json["subtotal"]) ??
+    double parsedTotalPrice =
+        _toDouble(
+          json["total_price"] ??
+              json["total_amount"] ??
+              json["item_total"] ??
+              json["subtotal"],
+        ) ??
         0.0;
     if (parsedTotalPrice <= 0.0) {
       parsedTotalPrice = (sPrice > 0.0 ? sPrice : pPrice) * parsedQuantity;
@@ -860,12 +948,17 @@ class CartItem {
 
     CartProduct? parsedProduct;
     if (json["product"] != null && json["product"] is Map) {
-      parsedProduct = CartProduct.fromJson(Map<String, dynamic>.from(json["product"] as Map));
+      parsedProduct = CartProduct.fromJson(
+        Map<String, dynamic>.from(json["product"] as Map),
+      );
     } else if (json["vendor_item"] != null && json["vendor_item"] is Map) {
-      parsedProduct = CartProduct.fromJson(Map<String, dynamic>.from(json["vendor_item"] as Map));
+      parsedProduct = CartProduct.fromJson(
+        Map<String, dynamic>.from(json["vendor_item"] as Map),
+      );
     } else {
       final candidate = CartProduct.fromJson(json);
-      if (candidate.productName.isNotEmpty || candidate.productImage.isNotEmpty) {
+      if (candidate.productName.isNotEmpty ||
+          candidate.productImage.isNotEmpty) {
         parsedProduct = candidate;
       }
     }
@@ -878,28 +971,61 @@ class CartItem {
       if (pName.isEmpty) {
         if (json["vendor_item"] is Map) {
           final vi = json["vendor_item"] as Map;
-          pName = (vi["item_name"] ?? vi["vendor_item_name"] ?? vi["name"] ?? vi["title"])?.toString() ?? "";
+          pName =
+              (vi["item_name"] ??
+                      vi["vendor_item_name"] ??
+                      vi["name"] ??
+                      vi["title"])
+                  ?.toString() ??
+              "";
         }
         if (pName.isEmpty) {
-          pName = (json["item_name"] ?? json["vendor_item_name"] ?? json["name"] ?? json["title"])?.toString() ?? "";
+          pName =
+              (json["item_name"] ??
+                      json["vendor_item_name"] ??
+                      json["name"] ??
+                      json["title"])
+                  ?.toString() ??
+              "";
         }
       }
 
       if (pImage.isEmpty) {
         if (json["vendor_item"] is Map) {
           final vi = json["vendor_item"] as Map;
-          pImage = (vi["primary_image"] ?? vi["item_image"] ?? vi["image"] ?? vi["product_image"])?.toString() ?? "";
+          pImage =
+              (vi["primary_image"] ??
+                      vi["item_image"] ??
+                      vi["image"] ??
+                      vi["product_image"])
+                  ?.toString() ??
+              "";
         }
         if (pImage.isEmpty) {
-          pImage = (json["primary_image"] ?? json["item_image"] ?? json["image"] ?? json["product_image"])?.toString() ?? "";
+          pImage =
+              (json["primary_image"] ??
+                      json["item_image"] ??
+                      json["image"] ??
+                      json["product_image"])
+                  ?.toString() ??
+              "";
         }
       }
 
       if (pImages.isEmpty && pImage.isNotEmpty) {
-        pImages.add(CartProductImage(id: 0, productImage: pImage, isPrimary: true, publicId: ""));
+        pImages.add(
+          CartProductImage(
+            id: 0,
+            productImage: pImage,
+            isPrimary: true,
+            publicId: "",
+          ),
+        );
       }
 
-      if (pName != parsedProduct.productName || pImage != parsedProduct.productImage || pImages.length != parsedProduct.images.length) {
+      if (pName != parsedProduct.productName ||
+          pImage != parsedProduct.productImage ||
+          pImages.length != parsedProduct.images.length) {
         parsedProduct = CartProduct(
           id: parsedProduct.id,
           uuId: parsedProduct.uuId,
@@ -938,46 +1064,56 @@ class CartItem {
       variantUuId: json["variant_uu_id"]?.toString() ?? "",
       sellingPrice: sPrice,
       actualPrice: aPrice,
-      subUomName: json["sub_uom_name"]?.toString() ??
+      subUomName:
+          json["sub_uom_name"]?.toString() ??
           (json["product_variant"] is Map
               ? json["product_variant"]["sub_uom_name"]?.toString()
               : (json["variant"] is Map
-                  ? json["variant"]["sub_uom_name"]?.toString()
-                  : null)) ??
+                    ? json["variant"]["sub_uom_name"]?.toString()
+                    : null)) ??
           "",
-      subUomShortName: json["sub_uom_short_name"]?.toString() ??
+      subUomShortName:
+          json["sub_uom_short_name"]?.toString() ??
           (json["product_variant"] is Map
               ? json["product_variant"]["sub_uom_short_name"]?.toString()
               : (json["variant"] is Map
-                  ? json["variant"]["sub_uom_short_name"]?.toString()
-                  : null)) ??
+                    ? json["variant"]["sub_uom_short_name"]?.toString()
+                    : null)) ??
           "",
       conversionFactor: _toDouble(json["conversion_factor"]) ?? 0.0,
-      uomName: json["uom_name"]?.toString() ??
+      uomName:
+          json["uom_name"]?.toString() ??
           (json["product_variant"] is Map
               ? json["product_variant"]["uom_name"]?.toString()
               : (json["variant"] is Map
-                  ? json["variant"]["uom_name"]?.toString()
-                  : null)) ??
+                    ? json["variant"]["uom_name"]?.toString()
+                    : null)) ??
           "",
-      uomShortName: json["uom_short_name"]?.toString() ??
+      uomShortName:
+          json["uom_short_name"]?.toString() ??
           (json["product_variant"] is Map
               ? json["product_variant"]["uom_short_name"]?.toString()
               : (json["variant"] is Map
-                  ? json["variant"]["uom_short_name"]?.toString()
-                  : null)) ??
+                    ? json["variant"]["uom_short_name"]?.toString()
+                    : null)) ??
           "",
       product: parsedProduct,
       vendorItemId: vItemId,
       vendorItem: json["vendor_item"] is Map<String, dynamic>
           ? CartVendorItem.fromJson(json["vendor_item"] as Map<String, dynamic>)
           : (json["vendor_item"] is Map
-              ? CartVendorItem.fromJson(Map<String, dynamic>.from(json["vendor_item"] as Map))
-              : null),
-      variantQty: _toDouble(json["variant_qty"] ??
-          json["variant_quantity"] ??
-          (json["product_variant"] is Map ? json["product_variant"]["quantity"] : null) ??
-          (json["variant"] is Map ? json["variant"]["quantity"] : null)),
+                ? CartVendorItem.fromJson(
+                    Map<String, dynamic>.from(json["vendor_item"] as Map),
+                  )
+                : null),
+      variantQty: _toDouble(
+        json["variant_qty"] ??
+            json["variant_quantity"] ??
+            (json["product_variant"] is Map
+                ? json["product_variant"]["quantity"]
+                : null) ??
+            (json["variant"] is Map ? json["variant"]["quantity"] : null),
+      ),
       addonId: () {
         final raw = json["addon_id"];
         if (raw is List) {
@@ -986,7 +1122,10 @@ class CartItem {
           try {
             final decoded = jsonDecode(raw);
             if (decoded is List) {
-              return decoded.map((e) => _toInt(e) ?? 0).where((id) => id > 0).toList();
+              return decoded
+                  .map((e) => _toInt(e) ?? 0)
+                  .where((id) => id > 0)
+                  .toList();
             }
           } catch (_) {}
           return raw
@@ -1007,11 +1146,15 @@ class CartItem {
           } catch (_) {}
         }
         if (raw is List) {
-          return raw.map((e) {
-            if (e is Map<String, dynamic>) return CartAddonData.fromJson(e);
-            if (e is Map) return CartAddonData.fromJson(Map<String, dynamic>.from(e));
-            return null;
-          }).whereType<CartAddonData>().toList();
+          return raw
+              .map((e) {
+                if (e is Map<String, dynamic>) return CartAddonData.fromJson(e);
+                if (e is Map)
+                  return CartAddonData.fromJson(Map<String, dynamic>.from(e));
+                return null;
+              })
+              .whereType<CartAddonData>()
+              .toList();
         }
         return <CartAddonData>[];
       }(),
@@ -1019,24 +1162,43 @@ class CartItem {
       description: desc,
       foodType: fType,
       categoryName: catName,
-      isCustomize: (json["is_customize"] as bool?) ??
-          (json["vendor_item"] is Map ? json["vendor_item"]["is_customize"] as bool? : null),
-      isCustomizable: json["is_customizable"] == true ||
-          (json["vendor_item"] is Map && json["vendor_item"]["is_customizable"] == true),
+      isCustomize:
+          (json["is_customize"] as bool?) ??
+          (json["vendor_item"] is Map
+              ? json["vendor_item"]["is_customize"] as bool?
+              : null),
+      isCustomizable:
+          json["is_customizable"] == true ||
+          (json["vendor_item"] is Map &&
+              json["vendor_item"]["is_customizable"] == true),
       customizedCategories: () {
-        final raw = json["customized_categories"] ??
-            (json["vendor_item"] is Map ? json["vendor_item"]["customized_categories"] : null);
+        final raw =
+            json["customized_categories"] ??
+            (json["vendor_item"] is Map
+                ? json["vendor_item"]["customized_categories"]
+                : null);
         if (raw is List) {
-          return raw.map((e) {
-            if (e is Map<String, dynamic>) return CartAddonCategory.fromJson(e);
-            if (e is Map) return CartAddonCategory.fromJson(Map<String, dynamic>.from(e));
-            return null;
-          }).whereType<CartAddonCategory>().toList();
+          return raw
+              .map((e) {
+                if (e is Map<String, dynamic>)
+                  return CartAddonCategory.fromJson(e);
+                if (e is Map)
+                  return CartAddonCategory.fromJson(
+                    Map<String, dynamic>.from(e),
+                  );
+                return null;
+              })
+              .whereType<CartAddonCategory>()
+              .toList();
         }
         return <CartAddonCategory>[];
       }(),
-      maxOrderQuantity: _toInt(json["max_order_quantity"] ??
-          (json["vendor_item"] is Map ? json["vendor_item"]["max_order_quantity"] : null)),
+      maxOrderQuantity: _toInt(
+        json["max_order_quantity"] ??
+            (json["vendor_item"] is Map
+                ? json["vendor_item"]["max_order_quantity"]
+                : null),
+      ),
     );
   }
 
@@ -1055,10 +1217,8 @@ class CartItem {
     final subUom = subUomShortName.isNotEmpty
         ? subUomShortName
         : (subUomName.isNotEmpty
-            ? subUomName
-            : (uomShortName.isNotEmpty
-                ? uomShortName
-                : uomName));
+              ? subUomName
+              : (uomShortName.isNotEmpty ? uomShortName : uomName));
 
     final label = '$qtyStr $subUom'.trim();
     return label.isNotEmpty ? label : (subUom.isNotEmpty ? subUom : '');
@@ -1090,7 +1250,9 @@ class CartItem {
     "category_name": categoryName,
     "is_customize": isCustomize,
     "is_customizable": isCustomizable,
-    "customized_categories": customizedCategories.map((e) => e.toJson()).toList(),
+    "customized_categories": customizedCategories
+        .map((e) => e.toJson())
+        .toList(),
     "max_order_quantity": maxOrderQuantity,
     "item_name": title,
     "primary_image": imageUrl,
@@ -1115,14 +1277,16 @@ class CartProduct {
   });
 
   factory CartProduct.fromJson(Map<String, dynamic> json) {
-    final pName = json["product_name"] ??
+    final pName =
+        json["product_name"] ??
         json["item_name"] ??
         json["vendor_item_name"] ??
         json["name"] ??
         json["title"] ??
         "";
 
-    String mainImage = json["product_image"] ??
+    String mainImage =
+        json["product_image"] ??
         json["primary_image"] ??
         json["item_image"] ??
         json["image"] ??
@@ -1132,33 +1296,41 @@ class CartProduct {
     if (json["images"] != null && json["images"] is List) {
       for (var img in json["images"]) {
         if (img is String && img.isNotEmpty) {
-          parsedImages.add(CartProductImage(
-            id: 0,
-            productImage: img,
-            isPrimary: parsedImages.isEmpty,
-            publicId: "",
-          ));
+          parsedImages.add(
+            CartProductImage(
+              id: 0,
+              productImage: img,
+              isPrimary: parsedImages.isEmpty,
+              publicId: "",
+            ),
+          );
         } else if (img is Map<String, dynamic>) {
           parsedImages.add(CartProductImage.fromJson(img));
         } else if (img is Map) {
-          parsedImages.add(CartProductImage.fromJson(Map<String, dynamic>.from(img)));
+          parsedImages.add(
+            CartProductImage.fromJson(Map<String, dynamic>.from(img)),
+          );
         }
       }
     }
 
     if (mainImage.isNotEmpty && parsedImages.isEmpty) {
-      parsedImages.add(CartProductImage(
-        id: 0,
-        productImage: mainImage,
-        isPrimary: true,
-        publicId: "",
-      ));
+      parsedImages.add(
+        CartProductImage(
+          id: 0,
+          productImage: mainImage,
+          isPrimary: true,
+          publicId: "",
+        ),
+      );
     } else if (mainImage.isEmpty && parsedImages.isNotEmpty) {
       mainImage = parsedImages.first.productImage;
     }
 
     return CartProduct(
-      id: _toInt(json["id"] ?? json["vendor_item_id"] ?? json["product_id"]) ?? 0,
+      id:
+          _toInt(json["id"] ?? json["vendor_item_id"] ?? json["product_id"]) ??
+          0,
       uuId: json["uu_id"]?.toString() ?? "",
       productName: pName.toString(),
       slug: json["slug"]?.toString() ?? "",
@@ -1193,7 +1365,8 @@ class CartProductImage {
   });
 
   factory CartProductImage.fromJson(Map<String, dynamic> json) {
-    final img = json["product_image"] ??
+    final img =
+        json["product_image"] ??
         json["item_image"] ??
         json["primary_image"] ??
         json["image"] ??
@@ -1205,7 +1378,8 @@ class CartProductImage {
       productImage: img.toString(),
       isPrimary: json["is_primary"] is bool
           ? json["is_primary"]
-          : (json["is_primary"]?.toString() == 'true' || json["is_primary"] == 1),
+          : (json["is_primary"]?.toString() == 'true' ||
+                json["is_primary"] == 1),
       publicId: json["public_id"]?.toString() ?? "",
     );
   }
