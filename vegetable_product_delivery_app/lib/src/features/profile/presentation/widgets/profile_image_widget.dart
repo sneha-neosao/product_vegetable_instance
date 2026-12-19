@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// A self-contained widget that shows the profile avatar circle with an edit
@@ -58,43 +59,73 @@ class _ProfileImageWidgetState extends State<ProfileImageWidget> {
 
   /// Picks an image from [source], launches the cropper, and – on success –
   /// dispatches the upload event to [ProfileImageUpdateBloc].
-  Future<void> _pickAndCrop(BuildContext blocContext, ImageSource source) async {
+  Future<void> _pickAndCrop(
+    BuildContext blocContext,
+    ImageSource source,
+  ) async {
     // Capture the bloc reference BEFORE any await to avoid BuildContext async gaps.
     final imageBloc = blocContext.read<ProfileImageUpdateBloc>();
+    if (source == ImageSource.camera) {
+      final permission = await Permission.camera.request();
+      if (!permission.isGranted) {
+        if (!mounted) return;
+        appSnackBar(
+          context,
+          AppColor.bright_red,
+          'Camera permission is required to take a profile photo.',
+        );
+        return;
+      }
+    }
 
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: source, imageQuality: 90);
-    if (picked == null) return;
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        imageQuality: 90,
+        maxWidth: 2048,
+        maxHeight: 2048,
+      );
+      if (picked == null || !mounted) return;
 
-    // Crop the image with app-matching colours.
-    final cropped = await ImageCropper().cropImage(
-      sourcePath: picked.path,
-      uiSettings: [
-        AndroidUiSettings(
-          toolbarTitle: 'Crop Photo',
-          toolbarColor: AppColor.darkOrange,
-          toolbarWidgetColor: Colors.white,
-          activeControlsWidgetColor: AppColor.darkOrange,
-          backgroundColor: const Color(0xFFFFF7F0),
-          dimmedLayerColor: Colors.black87,
-          initAspectRatio: CropAspectRatioPreset.square,
-          lockAspectRatio: false,
-        ),
-        IOSUiSettings(
-          title: 'Crop Photo',
-          doneButtonTitle: 'Done',
-          cancelButtonTitle: 'Cancel',
-        ),
-      ],
-    );
+      // Crop the image with app-matching colours.
+      final cropped = await ImageCropper().cropImage(
+        sourcePath: picked.path,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Crop Photo',
+            toolbarColor: AppColor.darkOrange,
+            toolbarWidgetColor: Colors.white,
+            activeControlsWidgetColor: AppColor.darkOrange,
+            backgroundColor: const Color(0xFFFFF7F0),
+            dimmedLayerColor: Colors.black87,
+            initAspectRatio: CropAspectRatioPreset.square,
+            lockAspectRatio: false,
+          ),
+          IOSUiSettings(
+            title: 'Crop Photo',
+            doneButtonTitle: 'Done',
+            cancelButtonTitle: 'Cancel',
+          ),
+        ],
+      );
 
-    if (cropped == null) return;
+      if (cropped == null || !mounted) return;
 
-    // Show the chosen image immediately (optimistic UI).
-    setState(() => _localImage = File(cropped.path));
+      // Show the chosen image immediately (optimistic UI).
+      setState(() => _localImage = File(cropped.path));
 
-    // Fire the BLoC event using the pre-captured reference.
-    imageBloc.add(PhotoUpdateGetEvent(cropped.path));
+      // Fire the BLoC event using the pre-captured reference.
+      imageBloc.add(PhotoUpdateGetEvent(cropped.path));
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _localImage = null);
+      appSnackBar(
+        context,
+        AppColor.bright_red,
+        'Unable to select or crop the profile photo. Please try again.',
+      );
+    }
   }
 
   // ──────────────────────────────────────────────
@@ -166,11 +197,7 @@ class _ProfileImageWidgetState extends State<ProfileImageWidget> {
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.edit,
-                    color: Colors.white,
-                    size: 16,
-                  ),
+                  child: const Icon(Icons.edit, color: Colors.white, size: 16),
                 ),
               ),
           ],
@@ -224,7 +251,7 @@ class _ProfileImageWidgetState extends State<ProfileImageWidget> {
           if (loadingProgress == null) return child;
           return _buildShimmer();
         },
-        errorBuilder: (_, __, ___) => _placeholder(),
+        errorBuilder: (_, _, _) => _placeholder(),
       );
     }
 
@@ -264,10 +291,7 @@ class _ImageSourceSheet extends StatelessWidget {
   final VoidCallback onCamera;
   final VoidCallback onGallery;
 
-  const _ImageSourceSheet({
-    required this.onCamera,
-    required this.onGallery,
-  });
+  const _ImageSourceSheet({required this.onCamera, required this.onGallery});
 
   @override
   Widget build(BuildContext context) {
