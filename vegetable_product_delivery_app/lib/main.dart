@@ -24,8 +24,10 @@ const AndroidNotificationChannel channel = AndroidNotificationChannel(
   'High Importance Notifications', // title
   description:
       'This channel is used for important notifications.', // description
-  importance: Importance.high,
+  importance: Importance.max,
   playSound: true,
+  sound: RawResourceAndroidNotificationSound('notification_bell'),
+  enableVibration: true,
 );
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =

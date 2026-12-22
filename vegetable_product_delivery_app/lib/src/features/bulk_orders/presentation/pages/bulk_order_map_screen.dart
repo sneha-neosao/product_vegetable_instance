@@ -95,7 +95,7 @@ class _BulkOrderMapScreenState extends State<BulkOrderMapScreen> with TickerProv
     _positionStreamSubscription = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 10,
+        distanceFilter: 1,
       ),
     ).listen((Position position) {
       if (mounted) {

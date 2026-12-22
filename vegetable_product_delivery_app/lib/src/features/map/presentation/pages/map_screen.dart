@@ -53,7 +53,7 @@ class _MapScreenState extends State<MapScreen> with TickerProviderStateMixin {
     _positionStreamSubscription = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
-        distanceFilter: 10,
+        distanceFilter: 1,
       ),
     ).listen((Position position) {
       if (mounted) {

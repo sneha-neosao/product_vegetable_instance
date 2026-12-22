@@ -947,7 +947,7 @@ class TrackingSocketService {
       if (defaultTargetPlatform == TargetPlatform.android) {
         locationSettings = AndroidSettings(
           accuracy: LocationAccuracy.high,
-          distanceFilter: 10, // 10-meter movement threshold to prevent stationary GPS battery drain
+          distanceFilter: 1,
           forceLocationManager: false,
           intervalDuration: const Duration(seconds: 10), // 10s polling interval when stationary
           foregroundNotificationConfig: const ForegroundNotificationConfig(
@@ -962,14 +962,14 @@ class TrackingSocketService {
         locationSettings = AppleSettings(
           accuracy: LocationAccuracy.high,
           activityType: ActivityType.fitness,
-          distanceFilter: 10,
+          distanceFilter: 1,
           showBackgroundLocationIndicator: true,
           allowBackgroundLocationUpdates: true,
         );
       } else {
         locationSettings = const LocationSettings(
           accuracy: LocationAccuracy.high,
-          distanceFilter: 10,
+          distanceFilter: 1,
         );
       }
 

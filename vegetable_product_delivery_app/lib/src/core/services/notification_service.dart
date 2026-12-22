@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class NoficationService {
   /// Stream controller for incoming foreground / opened notifications
@@ -81,8 +82,32 @@ class NoficationService {
 
     await _flutterLocalNotificationsPlugin.initialize(initializationSettings);
 
-    // Create the Order Assignment Channels with the custom bell sound
-    // This allows the sound to play even if the app is in the background or killed
+    final androidImplementation = _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+
+    const AndroidNotificationChannel highImportanceChannel =
+        AndroidNotificationChannel(
+      'high_importance_channel',
+      'High Importance Notifications',
+      description: 'Critical notifications for new order assignments',
+      importance: Importance.max,
+      playSound: true,
+      sound: RawResourceAndroidNotificationSound('notification_bell'),
+      enableVibration: true,
+    );
+
+    const AndroidNotificationChannel generalChannel =
+        AndroidNotificationChannel(
+      'general_channel',
+      'General',
+      description: 'General app notifications',
+      importance: Importance.low,
+      playSound: true,
+      enableVibration: true,
+    );
+
     const AndroidNotificationChannel orderChannel = AndroidNotificationChannel(
       'order_assignment_channel_v2',
       'Order Assignments',
@@ -93,25 +118,19 @@ class NoficationService {
       enableVibration: true,
     );
 
-    const AndroidNotificationChannel legacyChannel = AndroidNotificationChannel(
-      '1001',
-      'Order Assignments',
-      description: 'Critical notifications for new order assignments',
-      importance: Importance.max,
-      playSound: true,
-      sound: RawResourceAndroidNotificationSound('notification_bell'),
-      enableVibration: true,
-    );
+    final prefs = await SharedPreferences.getInstance();
+    if (!prefs.containsKey('high_importance_channel_bell_v1')) {
+      await androidImplementation?.deleteNotificationChannel(
+        'high_importance_channel',
+      );
+      await prefs.setBool('high_importance_channel_bell_v1', true);
+    }
 
-    final androidImplementation = _flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-
+    await androidImplementation?.createNotificationChannel(highImportanceChannel);
+    await androidImplementation?.createNotificationChannel(generalChannel);
     await androidImplementation?.createNotificationChannel(orderChannel);
-    await androidImplementation?.createNotificationChannel(legacyChannel);
 
-    print("Notification channels initialized with custom sound.");
+    print("Notification channels initialized.");
   }
 
   /// Stop all active notification sounds/alerts
@@ -140,18 +159,17 @@ class NoficationService {
         'You have received a new order assignment';
     final Map<String, dynamic> data = message.data;
 
-    // Check if this is an order assignment notification
-    final bool isOrderAssignment =
-        (title.toLowerCase().contains('order')) ||
-        (title.toLowerCase().contains('assign')) ||
-        (title.toLowerCase().contains('new task')) ||
-        data['type'] == 'order_assignment' ||
-        data['notification_type'] == 'ASSIGNED' ||
-        data['status'] == 'assigned' ||
-        true; // Default order & assignment alerts to high-importance bell channel
+    final String notificationChannelId =
+        message.notification?.android?.channelId ??
+        data['channel_id']?.toString() ??
+        data['android_channel_id']?.toString() ??
+        '';
+    final bool shouldRingBell =
+        notificationChannelId == 'high_importance_channel';
 
     print("🔔 Processing notification: '$title'");
-    print("🔔 Is Order Assignment: $isOrderAssignment");
+    print("🔔 Notification channel: $notificationChannelId");
+    print("🔔 Bell enabled: $shouldRingBell");
 
     final String? imageUrl =
         message.notification?.android?.imageUrl ??
@@ -176,10 +194,10 @@ class NoficationService {
     String channelName = 'General';
     AndroidNotificationSound? customSound;
 
-    // Assignment Channel
-    if (isOrderAssignment) {
-      channelId = 'order_assignment_channel_v2';
-      channelName = 'Order Assignments';
+    // Ring the bell only for the server's high importance channel.
+    if (shouldRingBell) {
+      channelId = 'high_importance_channel';
+      channelName = 'High Importance Notifications';
       customSound = const RawResourceAndroidNotificationSound(
         'notification_bell',
       );
@@ -194,7 +212,7 @@ class NoficationService {
           priority: Priority.high,
           sound: customSound,
           playSound: true,
-          additionalFlags: isOrderAssignment
+          additionalFlags: shouldRingBell
               ? Int32List.fromList([4])
               : null, // FLAG_INSISTENT loops sound until user acts
           styleInformation:
