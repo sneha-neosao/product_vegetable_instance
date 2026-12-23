@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:vegetable_product_delivery_app/src/configs/injector/injector.dart';
 import 'package:vegetable_product_delivery_app/src/configs/injector/injector_conf.dart';
 import 'package:vegetable_product_delivery_app/src/core/services/notification_service.dart';
@@ -29,7 +30,8 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
+class _DashboardScreenState extends State<DashboardScreen>
+    with WidgetsBindingObserver {
   bool _isOnline = false;
   bool _isTogglingStatus = false;
   bool _isStartingAssignment = false;
@@ -47,6 +49,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   num? _totalEarning;
   num? _todaysEarning;
   num? _todaysCashOrderTotal;
+  String? _deliveryBoyPerKmCommission;
   double? _avgRating;
   int? _deliveredCount;
   int? _pendingCount;
@@ -80,7 +83,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     _firebaseTokenUpdateBloc = getIt<FirebaseTokenUpdateBloc>();
 
     // Listen for incoming notifications to refresh immediately
-    _notificationSubscription = NoficationService.onMessageStream.listen((message) {
+    _notificationSubscription = NoficationService.onMessageStream.listen((
+      message,
+    ) {
       _refreshDashboardAndAssignments();
     });
 
@@ -117,12 +122,15 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       _sendFirebaseToken();
     });
 
-    SessionManager.refreshDashboardNotifier.addListener(_refreshDashboardAndAssignments);
+    SessionManager.refreshDashboardNotifier.addListener(
+      _refreshDashboardAndAssignments,
+    );
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _lastLifecycleState == AppLifecycleState.paused) {
+    if (state == AppLifecycleState.resumed &&
+        _lastLifecycleState == AppLifecycleState.paused) {
       // Reconnect single socket if dropped while in background
       getIt<TrackingSocketService>().checkAndReconnect();
       _refreshDashboardAndAssignments();
@@ -139,7 +147,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    SessionManager.refreshDashboardNotifier.removeListener(_refreshDashboardAndAssignments);
+    SessionManager.refreshDashboardNotifier.removeListener(
+      _refreshDashboardAndAssignments,
+    );
     _notificationSubscription?.cancel();
     _socketMessageSubscription?.cancel();
     super.dispose();
@@ -175,12 +185,12 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     if (newToken == null) return;
 
     // if (savedToken == null || savedToken != newToken) {
-      // Send to API only if different
-      _firebaseTokenUpdateBloc.add(FirebaseTokenUpdateGetEvent(newToken));
+    // Send to API only if different
+    _firebaseTokenUpdateBloc.add(FirebaseTokenUpdateGetEvent(newToken));
 
-      // Save only after API call is made
-      await SessionManager.saveFirebaseToken(newToken);
-      print("New Firebase token saved and sent to API");
+    // Save only after API call is made
+    await SessionManager.saveFirebaseToken(newToken);
+    print("New Firebase token saved and sent to API");
     // } else {
     //   print("Firebase token unchanged. No need to call API.");
     // }
@@ -220,9 +230,12 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                   session.data?.deliveryBoy?.name = profileData.name;
                   session.data?.deliveryBoy?.phone = profileData.phone;
                   session.data?.deliveryBoy?.email = profileData.email;
-                  session.data?.deliveryBoy?.vehicleType = profileData.vehicleType;
-                  session.data?.deliveryBoy?.vehicleNumber = profileData.vehicleNumber;
-                  session.data?.deliveryBoy?.profileImage = profileData.profileImage;
+                  session.data?.deliveryBoy?.vehicleType =
+                      profileData.vehicleType;
+                  session.data?.deliveryBoy?.vehicleNumber =
+                      profileData.vehicleNumber;
+                  session.data?.deliveryBoy?.profileImage =
+                      profileData.profileImage;
                   session.data?.deliveryBoy?.isActive = profileData.isActive;
                   session.data?.deliveryBoy?.isAvailable = profileData.isOnline;
                   await SessionManager.saveUserSession(session);
@@ -257,6 +270,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                     _totalEarning = d.totalEarning;
                     _todaysEarning = d.todaysEarning;
                     _todaysCashOrderTotal = d.todaysCashOrderTotal;
+                    _deliveryBoyPerKmCommission = d.deliveryBoyPerKmCommission;
                     _avgRating = d.avgRating;
                     _deliveredCount = d.completedOrdersCount;
                     _pendingCount = d.pendingOrdersCount;
@@ -277,7 +291,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             listener: (context, state) {
               if (state is OrderCurrentAssignmentSuccessState) {
                 final assignment = state.data.data;
-                final autoAssignMode = assignment?.effectiveAutoAssignMode.isNotEmpty == true
+                final autoAssignMode =
+                    assignment?.effectiveAutoAssignMode.isNotEmpty == true
                     ? assignment!.effectiveAutoAssignMode
                     : state.data.autoAssignMode;
                 if (autoAssignMode.isNotEmpty) {
@@ -318,7 +333,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                       ? state.data.message
                       : 'Assignment updated successfully',
                 );
-                
+
                 final assignmentUuid = state.data.data?.assignmentUuid;
                 final updatedOrders = state.data.data?.updatedOrders ?? [];
                 final orderUuids = updatedOrders
@@ -328,12 +343,13 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 final targetOrders = orderUuids.isNotEmpty
                     ? orderUuids
                     : (assignmentUuid != null && assignmentUuid.isNotEmpty
-                        ? [assignmentUuid]
-                        : <String>[]);
+                          ? [assignmentUuid]
+                          : <String>[]);
 
                 if (targetOrders.isNotEmpty) {
                   final session = await SessionManager.getUserSession();
-                  final boyId = _deliveryBoyId ?? session?.data?.deliveryBoy?.id;
+                  final boyId =
+                      _deliveryBoyId ?? session?.data?.deliveryBoy?.id;
                   if (boyId != null) {
                     getIt<TrackingSocketService>().acceptDelivery(
                       deliveryId: boyId,
@@ -349,7 +365,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 }
 
                 // Refresh current assignment and dashboard stats
-                _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
+                _orderCurrentAssignmentBloc.add(
+                  const OrderCurrentAssignmentGetEvent(),
+                );
                 _dashboardBloc.add(DashboardGetEvent());
               } else if (state is OrderStartAssignmentFailureState) {
                 setState(() => _isStartingAssignment = false);
@@ -363,7 +381,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                 setState(() => _isStartingAssignment = true);
               } else if (state is OrderAssignmentSuccessState) {
                 setState(() => _isStartingAssignment = false);
-                
+
                 // Stop any ringing notification sound
                 NoficationService.cancelAll();
 
@@ -386,19 +404,28 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                       : (session?.data?.deliveryBoy?.id ?? _deliveryBoyId);
 
                   if (boyId != null) {
-                    logger.i("DashboardScreen: Sending delivery:accepted for order ${orderAssignment.orderUuId}");
+                    logger.i(
+                      "DashboardScreen: Sending delivery:accepted for order ${orderAssignment.orderUuId}",
+                    );
                     getIt<TrackingSocketService>().acceptDelivery(
                       deliveryId: boyId,
                       orderIds: [orderAssignment.orderUuId],
                     );
                   }
-                } else if (orderAssignment != null && (statusUpper == 'REJECTED' || statusUpper == 'RELEASED')) {
-                  logger.i("DashboardScreen: Order rejected/released. Removing from socket tracking: ${orderAssignment.orderUuId}");
-                  getIt<TrackingSocketService>().releaseOrder(orderAssignment.orderUuId);
+                } else if (orderAssignment != null &&
+                    (statusUpper == 'REJECTED' || statusUpper == 'RELEASED')) {
+                  logger.i(
+                    "DashboardScreen: Order rejected/released. Removing from socket tracking: ${orderAssignment.orderUuId}",
+                  );
+                  getIt<TrackingSocketService>().releaseOrder(
+                    orderAssignment.orderUuId,
+                  );
                 }
 
                 // Refresh current assignment and dashboard stats
-                _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
+                _orderCurrentAssignmentBloc.add(
+                  const OrderCurrentAssignmentGetEvent(),
+                );
                 _dashboardBloc.add(DashboardGetEvent());
               } else if (state is OrderAssignmentFailureState) {
                 setState(() => _isStartingAssignment = false);
@@ -418,37 +445,49 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               }
             },
           ),
-          BlocListener<CurrentAssignmentOrdersBloc, CurrentAssignmentOrdersState>(
+          BlocListener<
+            CurrentAssignmentOrdersBloc,
+            CurrentAssignmentOrdersState
+          >(
             listener: (context, state) {
               if (state is CurrentAssignmentOrdersSuccessState) {
                 final orders = state.data.data;
                 if (orders.isNotEmpty) {
                   final orderIds = orders.map((o) => o.uuId).toList();
-                    
+
                   SessionManager.getAuthToken().then((token) async {
                     if (token != null && token.isNotEmpty) {
                       final session = await SessionManager.getUserSession();
-                      final deliveryId = _deliveryBoyId ?? session?.data?.deliveryBoy?.id;
+                      final deliveryId =
+                          _deliveryBoyId ?? session?.data?.deliveryBoy?.id;
                       if (deliveryId == null) {
-                        logger.w("DashboardScreen: Delivery boy ID is missing.");
+                        logger.w(
+                          "DashboardScreen: Delivery boy ID is missing.",
+                        );
                         return;
                       }
                       final wsUrl = "${ApiUrl.socketUrl}?token=$token";
-                        
-                      logger.i("DashboardScreen: Connecting to Socket for Bulk/Mart at $wsUrl");
+
+                      logger.i(
+                        "DashboardScreen: Connecting to Socket for Bulk/Mart at $wsUrl",
+                      );
                       final socketService = getIt<TrackingSocketService>();
                       await socketService.startTracking(
                         socketUrl: wsUrl,
                         jwtToken: token,
                       );
-                        
-                      logger.i("DashboardScreen: Sending delivery:accepted for vegetable orders: $orderIds");
+
+                      logger.i(
+                        "DashboardScreen: Sending delivery:accepted for vegetable orders: $orderIds",
+                      );
                       socketService.acceptDelivery(
                         deliveryId: deliveryId,
                         orderIds: orderIds,
                       );
                     } else {
-                      logger.w("DashboardScreen: Auth token is empty, cannot connect socket.");
+                      logger.w(
+                        "DashboardScreen: Auth token is empty, cannot connect socket.",
+                      );
                     }
                   });
                 }
@@ -472,16 +511,15 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                       state.data.message.isNotEmpty
                           ? state.data.message
                           : _isOnline
-                              ? 'You are now Online'
-                              : 'You are now Offline',
+                          ? 'You are now Online'
+                          : 'You are now Offline',
                     );
                   } else if (state is OnlineStatusFailureState) {
                     setState(() {
                       _isTogglingStatus = false;
                       _isOnline = !_isOnline;
                     });
-                    appSnackBar(
-                        context, AppColor.bright_red, state.message);
+                    appSnackBar(context, AppColor.bright_red, state.message);
                   }
                 },
                 child: Scaffold(
@@ -493,7 +531,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                         onRefresh: () async {
                           _profileBloc.add(ProfileGetEvent());
                           _dashboardBloc.add(DashboardGetEvent());
-                          _orderCurrentAssignmentBloc.add(const OrderCurrentAssignmentGetEvent());
+                          _orderCurrentAssignmentBloc.add(
+                            const OrderCurrentAssignmentGetEvent(),
+                          );
                           // Give it a little time to show the indicator
                           await Future.delayed(const Duration(seconds: 1));
                         },
@@ -503,7 +543,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                             children: [
                               BlocBuilder<ProfileBloc, ProfileState>(
                                 builder: (context, profileState) {
-                                  final isProfileLoading = profileState is ProfileLoadingState;
+                                  final isProfileLoading =
+                                      profileState is ProfileLoadingState;
                                   return InfoCardWidget(
                                     isOnline: _isOnline,
                                     userName: _userName,
@@ -514,8 +555,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                     onOnlineToggle: (value) {
                                       setState(() => _isOnline = value);
                                       blocContext.read<OnlineStatusBloc>().add(
-                                            OnlineStatusGetEvent(value),
-                                          );
+                                        OnlineStatusGetEvent(value),
+                                      );
                                     },
                                   );
                                 },
@@ -525,14 +566,21 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
                               // Wallet / Earnings Card
                               Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 20.0),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20.0,
+                                ),
                                 child: WalletCardWidget(
                                   totalEarning: _totalEarning,
                                   todaysEarning: _todaysEarning,
                                   todaysCashOrderTotal: _todaysCashOrderTotal,
                                   avgRating: _avgRating,
                                   totalDeliveries: _totalDeliveries,
+                                  showEarnings:
+                                      (double.tryParse(
+                                            _deliveryBoyPerKmCommission ?? '0',
+                                          ) ??
+                                          0) >
+                                      0,
                                 ),
                               ),
 
@@ -540,8 +588,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
                               // Order History Overview Cards
                               Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 20.0),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20.0,
+                                ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -566,45 +615,65 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                               const SizedBox(height: 20),
 
                               // Active Assignment Banner
-                              BlocBuilder<OrderCurrentAssignmentBloc, OrderCurrentAssignmentState>(
-                                  builder: (context, state) {
-                                    if (state is OrderCurrentAssignmentLoadingState) {
-                                      return _buildShimmerBanner();
-                                    }
+                              BlocBuilder<
+                                OrderCurrentAssignmentBloc,
+                                OrderCurrentAssignmentState
+                              >(
+                                builder: (context, state) {
+                                  if (state
+                                      is OrderCurrentAssignmentLoadingState) {
+                                    return _buildShimmerBanner();
+                                  }
 
-                                    if (state is OrderCurrentAssignmentSuccessState) {
-                                      final assignment = state.data.data;
-                                      if (assignment == null || assignment.orderCount == 0 || assignment.orderIds.isEmpty) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      final autoAssignMode = assignment.effectiveAutoAssignMode.isNotEmpty
-                                          ? assignment.effectiveAutoAssignMode
-                                          : state.data.autoAssignMode;
-                                      
-                                      return BlocBuilder<CurrentAssignmentOrdersBloc, CurrentAssignmentOrdersState>(
-                                        builder: (context, ordersState) {
-                                          String paymentMode = '';
-                                          Order? order;
-                                          if (ordersState is CurrentAssignmentOrdersSuccessState && ordersState.data.data.isNotEmpty) {
-                                            paymentMode = ordersState.data.data.first.paymentMode;
-                                            order = ordersState.data.data.first.toOrder();
-                                          }
-                                          return VegetableOrderActiveAssignmentWidget(
-                                            orderCount: assignment.orderCount,
-                                            status: assignment.status,
-                                            uuid: assignment.uuid,
-                                            paymentMode: paymentMode,
-                                            autoAssignMode: autoAssignMode,
-                                            assignment: assignment,
-                                            order: order,
-                                          );
-                                        },
-                                      );
+                                  if (state
+                                      is OrderCurrentAssignmentSuccessState) {
+                                    final assignment = state.data.data;
+                                    if (assignment == null ||
+                                        assignment.orderCount == 0 ||
+                                        assignment.orderIds.isEmpty) {
+                                      return const SizedBox.shrink();
                                     }
+                                    final autoAssignMode =
+                                        assignment
+                                            .effectiveAutoAssignMode
+                                            .isNotEmpty
+                                        ? assignment.effectiveAutoAssignMode
+                                        : state.data.autoAssignMode;
 
-                                    return const SizedBox.shrink();
-                                  },
-                                ),
+                                    return BlocBuilder<
+                                      CurrentAssignmentOrdersBloc,
+                                      CurrentAssignmentOrdersState
+                                    >(
+                                      builder: (context, ordersState) {
+                                        String paymentMode = '';
+                                        Order? order;
+                                        if (ordersState
+                                                is CurrentAssignmentOrdersSuccessState &&
+                                            ordersState.data.data.isNotEmpty) {
+                                          paymentMode = ordersState
+                                              .data
+                                              .data
+                                              .first
+                                              .paymentMode;
+                                          order = ordersState.data.data.first
+                                              .toOrder();
+                                        }
+                                        return VegetableOrderActiveAssignmentWidget(
+                                          orderCount: assignment.orderCount,
+                                          status: assignment.status,
+                                          uuid: assignment.uuid,
+                                          paymentMode: paymentMode,
+                                          autoAssignMode: autoAssignMode,
+                                          assignment: assignment,
+                                          order: order,
+                                        );
+                                      },
+                                    );
+                                  }
+
+                                  return const SizedBox.shrink();
+                                },
+                              ),
 
                               const SizedBox(height: 100),
                             ],

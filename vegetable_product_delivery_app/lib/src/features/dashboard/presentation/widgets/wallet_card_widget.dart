@@ -9,6 +9,7 @@ class WalletCardWidget extends StatelessWidget {
   final num? todaysCashOrderTotal;
   final num? avgRating;
   final int? totalDeliveries;
+  final bool showEarnings;
 
   const WalletCardWidget({
     super.key,
@@ -17,6 +18,7 @@ class WalletCardWidget extends StatelessWidget {
     this.todaysCashOrderTotal,
     this.avgRating,
     this.totalDeliveries,
+    this.showEarnings = true,
   });
 
   @override
@@ -30,8 +32,9 @@ class WalletCardWidget extends StatelessWidget {
     final todaysEarnDisplay = todaysEarning != null
         ? '₹${todaysEarning!.toStringAsFixed(0)}'
         : '₹0';
-    final ratingDisplay =
-        avgRating != null ? avgRating!.toStringAsFixed(1) : '0.0';
+    final ratingDisplay = avgRating != null
+        ? avgRating!.toStringAsFixed(1)
+        : '0.0';
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -52,94 +55,98 @@ class WalletCardWidget extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColor.orangeTint,
-                        borderRadius: BorderRadius.circular(14),
+          if (showEarnings)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColor.orangeTint,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.account_balance_wallet_rounded,
+                          color: AppColor.darkOrange,
+                          size: 24,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: AppColor.darkOrange,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'drawer_total_earnings'.tr(),
-                            style: const TextStyle(
-                              color: AppColor.textSecondary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'drawer_total_earnings'.tr(),
+                              style: const TextStyle(
+                                color: AppColor.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          totalEarning != null
-                              ? Text(
-                                  totalDisplay,
-                                  style: const TextStyle(
-                                    color: AppColor.textPrimary,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                )
-                              : Shimmer.fromColors(
-                                  baseColor: Colors.grey.shade200,
-                                  highlightColor: Colors.white,
-                                  child: Container(
-                                    width: 70,
-                                    height: 22,
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.shade300,
-                                      borderRadius: BorderRadius.circular(4),
+                            const SizedBox(height: 2),
+                            totalEarning != null
+                                ? Text(
+                                    totalDisplay,
+                                    style: const TextStyle(
+                                      color: AppColor.textPrimary,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  )
+                                : Shimmer.fromColors(
+                                    baseColor: Colors.grey.shade200,
+                                    highlightColor: Colors.white,
+                                    child: Container(
+                                      width: 70,
+                                      height: 22,
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade300,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
                                     ),
                                   ),
-                                ),
-                        ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: () {},
+                  borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColor.darkOrange,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Wallet',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              InkWell(
-                onTap: () {},
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColor.darkOrange,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    'Wallet',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
 
-          const SizedBox(height: 16),
-          const Divider(color: Color(0xFFFFDFC2)),
-          const SizedBox(height: 12),
+          if (showEarnings) ...[
+            const SizedBox(height: 16),
+            const Divider(color: Color(0xFFFFDFC2)),
+            const SizedBox(height: 12),
+          ] else
+            const SizedBox(height: 4),
 
           // Daily Metrics Row
           Row(
@@ -151,14 +158,17 @@ class WalletCardWidget extends StatelessWidget {
                 Icons.payments_rounded,
                 todaysCashOrderTotal == null,
               ),
-              Container(height: 30, width: 1, color: Colors.grey.shade200),
-              _buildMetricItem(
-                "Today's Earn",
-                todaysEarnDisplay,
-                Icons.currency_rupee_rounded,
-                todaysEarning == null,
-              ),
-              Container(height: 30, width: 1, color: Colors.grey.shade200),
+              if (showEarnings) ...[
+                Container(height: 30, width: 1, color: Colors.grey.shade200),
+                _buildMetricItem(
+                  "Today's Earn",
+                  todaysEarnDisplay,
+                  Icons.currency_rupee_rounded,
+                  todaysEarning == null,
+                ),
+                Container(height: 30, width: 1, color: Colors.grey.shade200),
+              ] else
+                Container(height: 30, width: 1, color: Colors.grey.shade200),
               _buildMetricItem(
                 'Rating',
                 '$ratingDisplay ★',

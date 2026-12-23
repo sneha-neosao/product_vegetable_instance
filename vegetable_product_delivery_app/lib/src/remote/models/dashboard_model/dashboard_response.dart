@@ -38,6 +38,7 @@ class DashboardStatsData {
   final int failedOrdersCount;
   final num totalEarning;
   final num todaysEarning;
+  final String deliveryBoyPerKmCommission;
   final double avgRating;
   final num todaysAllOrderTotal;
   final num todaysCashOrderTotal;
@@ -49,6 +50,7 @@ class DashboardStatsData {
     required this.failedOrdersCount,
     required this.totalEarning,
     required this.todaysEarning,
+    required this.deliveryBoyPerKmCommission,
     required this.avgRating,
     this.todaysAllOrderTotal = 0,
     this.todaysCashOrderTotal = 0,
@@ -62,6 +64,8 @@ class DashboardStatsData {
         failedOrdersCount: json["failed_orders_count"] ?? 0,
         totalEarning: json["total_earning"] ?? 0,
         todaysEarning: json["todays_earning"] ?? 0,
+        deliveryBoyPerKmCommission:
+            json["delivery_boy_per_km_commission"]?.toString() ?? "0",
         avgRating: json["avg_rating"] != null
             ? (json["avg_rating"] as num).toDouble()
             : 0.0,
@@ -76,6 +80,7 @@ class DashboardStatsData {
     "failed_orders_count": failedOrdersCount,
     "total_earning": totalEarning,
     "todays_earning": todaysEarning,
+    "delivery_boy_per_km_commission": deliveryBoyPerKmCommission,
     "avg_rating": avgRating,
     "todays_all_order_total": todaysAllOrderTotal,
     "todays_cash_order_total": todaysCashOrderTotal,
