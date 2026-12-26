@@ -6,9 +6,10 @@
         android:label="VegCartN"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Google Maps API Key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="${MAPS_API_KEY}" />
+            android:value="AIzaSyBGe6efxkUaU5Kv-WZA_9iOp50LdfBWnUk" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -55,48 +55,53 @@ class TagProductsSection extends StatelessWidget {
   }
 
   Widget _buildProducts(BuildContext context, List<ProductModel> products) {
-    return SizedBox(
-      height: 255.h,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
-        itemCount: products.length,
-        separatorBuilder: (_, _) => SizedBox(width: 8.w),
-        itemBuilder: (context, index) {
-          final product = products[index];
-          final images =
-              product.images
-                  ?.map((image) => image.productImage ?? '')
-                  .where((image) => image.isNotEmpty)
-                  .toList() ??
-              const <String>[];
-          final variant = product.variants?.firstOrNull;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (int index = 0; index < products.length; index++) ...[
+            if (index > 0) SizedBox(width: 8.w),
+            Builder(
+              builder: (context) {
+                final product = products[index];
+                final images =
+                    product.images
+                        ?.map((image) => image.productImage ?? '')
+                        .where((image) => image.isNotEmpty)
+                        .toList() ??
+                    const <String>[];
+                final variant = product.variants?.firstOrNull;
 
-          return SizedBox(
-            width: 135.w,
-            child: GroceryProductCard(
-              key: ValueKey('tag-${product.id}'),
-              productId: product.id,
-              image: product.productImage ?? '',
-              images: images,
-              title: product.productName ?? 'Product',
-              rating: product.rating?.avgRating ?? 0.0,
-              totalReviews: product.rating?.totalReviews ?? 0,
-              views: product.productViews ?? 0,
-              price: variant?.sellingPrice ?? 0.0,
-              originalPrice: variant?.actualPrice ?? 0.0,
-              slug: product.slug ?? '',
-              variantId: variant?.id,
-              cartQuantity: variant?.cartQuantity ?? 0,
-              variants: product.variants ?? const [],
-              isWishlisted: product.isWishlisted ?? false,
-              productCartQuantity: product.cartQuantity ?? 0,
-              tags: product.tags ?? const [],
-              siblingProducts: products,
-              siblingIndex: index,
+                return SizedBox(
+                  width: 135.w,
+                  child: GroceryProductCard(
+                    key: ValueKey('tag-${product.id}'),
+                    productId: product.id,
+                    image: product.productImage ?? '',
+                    images: images,
+                    title: product.productName ?? 'Product',
+                    rating: product.rating?.avgRating ?? 0.0,
+                    totalReviews: product.rating?.totalReviews ?? 0,
+                    views: product.productViews ?? 0,
+                    price: variant?.sellingPrice ?? 0.0,
+                    originalPrice: variant?.actualPrice ?? 0.0,
+                    slug: product.slug ?? '',
+                    variantId: variant?.id,
+                    cartQuantity: variant?.cartQuantity ?? 0,
+                    variants: product.variants ?? const [],
+                    isWishlisted: product.isWishlisted ?? false,
+                    productCartQuantity: product.cartQuantity ?? 0,
+                    tags: product.tags ?? const [],
+                    siblingProducts: products,
+                    siblingIndex: index,
+                  ),
+                );
+              },
             ),
-          );
-        },
+          ],
+        ],
       ),
     );
   }
@@ -113,9 +118,9 @@ class TagProductsSection extends StatelessWidget {
             borderRadius: 4.w,
           ),
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 16.h),
         SizedBox(
-          height: 255.h,
+          height: 236.h,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: 16.w),

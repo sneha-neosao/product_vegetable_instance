@@ -43,15 +43,15 @@ class _GetStartedScreenState extends State<GetStartedScreen> {
                       height: 1.1,
                     ),
                   ),
-                  Text(
-                    'get_started_title_part2'.tr(),
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      color: AppColor.charcoal, // Dark Charcoal
-                      height: 1.1,
-                    ),
-                  ),
+                  // Text(
+                  //   'get_started_title_part2'.tr(),
+                  //   style: const TextStyle(
+                  //     fontSize: 32,
+                  //     fontWeight: FontWeight.w900,
+                  //     color: AppColor.charcoal, // Dark Charcoal
+                  //     height: 1.1,
+                  //   ),
+                  // ),
                   Text(
                     'get_started_title_part3'.tr(),
                     style: const TextStyle(

@@ -1026,7 +1026,10 @@ class TrackingSocketService {
     try {
       _socket?.emit('location:update', payload);
       _lastLocationSentAt = now;
-      logger.d('SocketManager: location:update emitted for $primaryOrderId');
+      logger.d(
+        'SocketManager: location:update emitted for $primaryOrderId '
+        'lat=${position.latitude}, lng=${position.longitude}',
+      );
     } catch (e) {
       logger.e('SocketManager: Failed to emit location:update: $e');
     }
