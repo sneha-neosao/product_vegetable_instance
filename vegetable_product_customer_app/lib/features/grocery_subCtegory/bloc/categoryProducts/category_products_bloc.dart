@@ -100,83 +100,71 @@ class CategoryProductsBloc
       );
     }
 
-    final filtersResult = await getCategoryFiltersUseCase.call(
-      GetCategoryFiltersParams(categorySlug: event.categorySlug),
+    final filtersData = CategoryFiltersResponse();
+    final filterSubCategories = filtersData.data?.subCategories ?? [];
+    final initialSubCategoryUuId = subCategoriesList.isNotEmpty
+        ? subCategoriesList.first.uuId
+        : filterSubCategories.isNotEmpty
+        ? filterSubCategories.first.key
+        : null;
+    final initialSubCategoryUuidForApi =
+        _isAllSubCategory(
+          initialSubCategoryUuId,
+          subCategoriesList,
+          filterSubCategories,
+        )
+        ? null
+        : initialSubCategoryUuId;
+    final productsResult = await getCategoryProductsUseCase.call(
+      GetCategoryProductsParams(
+        lat: event.lat,
+        lng: event.lng,
+        categorySlug: event.categorySlug,
+        subCategoryUuId: initialSubCategoryUuidForApi,
+        page: 1,
+        limit: 10,
+      ),
     );
 
-    await filtersResult.fold(
-      (failure) async {
-        final err = failure.message;
-        logger.e("📦 CategoryFilters error: $err");
-        emit(CategoryProductsError(err));
-      },
-      (filtersData) async {
-        final filterSubCategories = filtersData.data?.subCategories ?? [];
-        final initialSubCategoryUuId = subCategoriesList.isNotEmpty
-            ? subCategoriesList.first.uuId
-            : filterSubCategories.isNotEmpty
-            ? filterSubCategories.first.key
-            : null;
-        final initialSubCategoryUuidForApi =
-            _isAllSubCategory(
-              initialSubCategoryUuId,
-              subCategoriesList,
-              filterSubCategories,
-            )
-            ? null
-            : initialSubCategoryUuId;
-        final productsResult = await getCategoryProductsUseCase.call(
-          GetCategoryProductsParams(
-            lat: event.lat,
-            lng: event.lng,
-            categorySlug: event.categorySlug,
-            subCategoryUuId: initialSubCategoryUuidForApi,
-            page: 1,
-            limit: 10,
+    productsResult.fold(
+      (failure) {
+        final msg = failure.message;
+        logger.e("📦 CategoryProducts error: $msg");
+        emit(
+          CategoryProductsLoaded(
+            categoryProductsResponse: CategoryProductsResponse(
+              status: 300,
+              message: msg,
+              products: [],
+            ),
+            categoryFiltersResponse: filtersData,
+            subCategories: subCategoriesList,
+            selectedSubCategoryUuId: initialSubCategoryUuId,
+            selectedTagUuId: null,
+            selectedSortBy: null,
+            isProductsLoading: false,
+            productsErrorMessage: msg,
+            currentPage: 1,
+            totalPages: 1,
+            isLoadingMore: false,
           ),
         );
-
-        productsResult.fold(
-          (failure) {
-            final msg = failure.message;
-            logger.e("📦 CategoryProducts error: $msg");
-            emit(
-              CategoryProductsLoaded(
-                categoryProductsResponse: CategoryProductsResponse(
-                  status: 300,
-                  message: msg,
-                  products: [],
-                ),
-                categoryFiltersResponse: filtersData,
-                subCategories: subCategoriesList,
-                selectedSubCategoryUuId: initialSubCategoryUuId,
-                selectedTagUuId: null,
-                selectedSortBy: null,
-                isProductsLoading: false,
-                productsErrorMessage: msg,
-                currentPage: 1,
-                totalPages: 1,
-                isLoadingMore: false,
-              ),
-            );
-          },
-          (productsData) {
-            final pagination = productsData.pagination;
-            emit(
-              CategoryProductsLoaded(
-                categoryProductsResponse: productsData,
-                categoryFiltersResponse: filtersData,
-                subCategories: subCategoriesList,
-                selectedSubCategoryUuId: initialSubCategoryUuId,
-                selectedTagUuId: null,
-                selectedSortBy: null,
-                isProductsLoading: false,
-                currentPage: pagination?.currentPage ?? 1,
-                totalPages: pagination?.totalPages ?? 1,
-                isLoadingMore: false,
-              ),
-            );
-          },
+      },
+      (productsData) {
+        final pagination = productsData.pagination;
+        emit(
+          CategoryProductsLoaded(
+            categoryProductsResponse: productsData,
+            categoryFiltersResponse: filtersData,
+            subCategories: subCategoriesList,
+            selectedSubCategoryUuId: initialSubCategoryUuId,
+            selectedTagUuId: null,
+            selectedSortBy: null,
+            isProductsLoading: false,
+            currentPage: pagination?.currentPage ?? 1,
+            totalPages: pagination?.totalPages ?? 1,
+            isLoadingMore: false,
+          ),
         );
       },
     );
